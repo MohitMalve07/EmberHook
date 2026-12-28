@@ -1,0 +1,186 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3f61df225722d64cab109181f854006, type: 3}
+  m_Name: Rooms
+  m_EditorClassIdentifier: EmberHook.Runtime::EmberHook.RoomSet
+  rooms:
+  - name: Ladder
+    tier: 0
+    height: 12
+    rings:
+    - {x: 0, y: 1.4}
+    - {x: -2, y: 4.2}
+    - {x: 1.8, y: 5}
+    - {x: 0, y: 8}
+    - {x: 2.2, y: 10.6}
+    ledges:
+    - top: {x: 2.9, y: 7.2}
+      halfWidth: 1.2
+    enemies:
+    - type: 0
+      at: {x: -2, y: 9.8}
+    hiddenCoins:
+    - {x: -3.4, y: 6.2}
+    - {x: -3.4, y: 7}
+    - {x: -3.4, y: 7.8}
+  - name: Sprite Bridge
+    tier: 0
+    height: 12
+    rings:
+    - {x: 1.2, y: 1.5}
+    - {x: -1, y: 4.6}
+    - {x: 1.5, y: 8.2}
+    - {x: -0.5, y: 10.9}
+    ledges:
+    - top: {x: -2.9, y: 2.6}
+      halfWidth: 1.2
+    enemies:
+    - type: 0
+      at: {x: 2.4, y: 4.8}
+    - type: 0
+      at: {x: -2.4, y: 7.6}
+    hiddenCoins:
+    - {x: 0, y: 6.2}
+    - {x: 0.4, y: 6.8}
+    - {x: 0.8, y: 7.4}
+  - name: Two Ways
+    tier: 0
+    height: 14
+    rings:
+    - {x: 0, y: 1.5}
+    - {x: -2.6, y: 4.4}
+    - {x: 2.6, y: 4.4}
+    - {x: -2.4, y: 7.8}
+    - {x: 2.4, y: 7.8}
+    - {x: 0, y: 10.6}
+    - {x: 0.5, y: 12.9}
+    ledges:
+    - top: {x: 0, y: 6.2}
+      halfWidth: 1.3
+    enemies:
+    - type: 0
+      at: {x: 0, y: 8.7}
+    hiddenCoins:
+    - {x: -3.6, y: 6}
+    - {x: -3.6, y: 6.7}
+    - {x: 3.6, y: 6}
+    - {x: 3.6, y: 6.7}
+  - name: Guard Post
+    tier: 1
+    height: 13
+    rings:
+    - {x: -1, y: 1.5}
+    - {x: 2, y: 4.4}
+    - {x: -2, y: 6}
+    - {x: 1.5, y: 9}
+    - {x: -1, y: 11.6}
+    ledges:
+    - top: {x: 3, y: 6.7}
+      halfWidth: 1.1
+    - top: {x: -2.9, y: 8}
+      halfWidth: 1.1
+    enemies:
+    - type: 1
+      at: {x: -2.8, y: 9}
+    - type: 0
+      at: {x: 0.3, y: 7.2}
+    hiddenCoins:
+    - {x: -3.4, y: 10.4}
+    - {x: -2.8, y: 10.9}
+  - name: Pendulum
+    tier: 1
+    height: 13
+    rings:
+    - {x: 0, y: 1.5}
+    - {x: -2.4, y: 4.6}
+    - {x: 2.4, y: 4.6}
+    - {x: 0, y: 8.2}
+    - {x: -1.4, y: 11.4}
+    ledges:
+    - top: {x: -3.1, y: 9.6}
+      halfWidth: 1
+    enemies:
+    - type: 3
+      at: {x: 0, y: 7.4}
+    - type: 0
+      at: {x: 2.4, y: 9.6}
+    hiddenCoins:
+    - {x: 0, y: 3.4}
+    - {x: 0, y: 4}
+  - name: Moth Flight
+    tier: 1
+    height: 13
+    rings:
+    - {x: 1, y: 1.4}
+    - {x: -1.8, y: 4.4}
+    - {x: 1.8, y: 7.4}
+    - {x: -1, y: 10.2}
+    - {x: 1.6, y: 12.2}
+    ledges:
+    - top: {x: -3, y: 7.2}
+      halfWidth: 1.1
+    enemies:
+    - type: 2
+      at: {x: 0, y: 6}
+    - type: 2
+      at: {x: 1, y: 11.2}
+    hiddenCoins:
+    - {x: 3.4, y: 9}
+    - {x: 3.4, y: 9.7}
+    - {x: 3.4, y: 10.4}
+  - name: Shield Wall
+    tier: 2
+    height: 14
+    rings:
+    - {x: 0, y: 1.5}
+    - {x: -2.6, y: 4.8}
+    - {x: 2.2, y: 6}
+    - {x: -1.5, y: 9}
+    - {x: 1.2, y: 11.8}
+    ledges:
+    - top: {x: -3, y: 7}
+      halfWidth: 1
+    - top: {x: 2.9, y: 8.4}
+      halfWidth: 1.1
+    enemies:
+    - type: 1
+      at: {x: 2.9, y: 9.4}
+    - type: 0
+      at: {x: 0.3, y: 4.4}
+    - type: 1
+      at: {x: -2.2, y: 11.8}
+    hiddenCoins:
+    - {x: 3.5, y: 11}
+    - {x: 3.5, y: 11.7}
+  - name: Thorn Gate
+    tier: 2
+    height: 14
+    rings:
+    - {x: -1, y: 1.5}
+    - {x: 2.4, y: 4.4}
+    - {x: -2.4, y: 6.4}
+    - {x: 2, y: 9.4}
+    - {x: -1.2, y: 12.2}
+    ledges:
+    - top: {x: 3.1, y: 6.8}
+      halfWidth: 1
+    enemies:
+    - type: 3
+      at: {x: 0, y: 7.2}
+    - type: 2
+      at: {x: -1, y: 8.8}
+    - type: 3
+      at: {x: 1.4, y: 13.6}
+    hiddenCoins:
+    - {x: -3.5, y: 9}
+    - {x: -3.5, y: 9.7}
+    - {x: -3.5, y: 10.4}

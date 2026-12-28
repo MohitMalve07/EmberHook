@@ -36,15 +36,41 @@ MonoBehaviour:
   swingRadius: 1.25
   swingGrowTime: 0.12
   swingLaunchBonus: 1.25
-  lineSpeedMeters: 10
-  lineStartGap: 8
-  lineMaxGap: 14
-  ringRiseMin: 2.6
-  ringRiseMax: 4.4
-  ringLinkMax: 5.5
-  ringWallMargin: 1
-  forkChance: 0.45
-  ledgeEveryMin: 3
-  ledgeEveryMax: 5
-  ledgeHalfWidthMin: 1.1
-  ledgeHalfWidthMax: 1.5
+  blazeSpeedMeters: 10
+  blazeSpeedPerTierMeters: 1.4
+  blazeStartGap: 8
+  blazeMaxGap: 14
+  blazeThrowHeight: 10
+  blazeShove: 1.5
+  shoveRecovery: 0.5
+  mealsPerBurp: 5
+  flames: 3
+  safeTime: 1.6
+  sparkDamage: 1
+  sparkInterval: 0.24
+  sparkSpeed: 26
+  sparkRange: 12
+  warmFireRate: 1.15
+  brightFireRate: 1.3
+  strikeDamage: 4
+  hookKillTime: 1
+  hurlSpeed: 12
+  hurlMaxSpeed: 24
+  hurlHitCoins: 5
+  shieldCoins: 3
+  treasureCoins: 25
+  coinPickupRadius: 0.9
+  fallenLanternShare: 0.25
+  fallenLanternRuns: 3
+  warningTime: 0.35
+  mothSpeed: 2.2
+  mothChaseSpeed: 3
+  mothSight: 7
+  thornSwingAngle: 50
+  thornSwingTime: 3.2
+  thornRopeLength: 2.2
+  rooms: {fileID: 11400000, guid: 8d7057f7d3541d446a9cf75423724c20, type: 2}
+  tierStartMeters: 0000000020030000d0070000i
+  currentTierShare: 0.7
+  brazierEveryMeters: 200
+  brazierMinChain: 3

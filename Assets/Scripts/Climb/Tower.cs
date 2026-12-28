@@ -3,87 +3,140 @@ using UnityEngine;
 
 namespace EmberHook
 {
-    public readonly struct Ledge
+    public sealed class Ledge
     {
         /// <summary>Middle of the top surface.</summary>
-        public readonly Vector2 Top;
-        public readonly float HalfWidth;
+        public Vector2 Top { get; }
+        public float HalfWidth { get; }
+        public bool Brazier { get; }
+        public bool Lit { get; internal set; }
+        // Each ledge counts once in the run's measurements.
+        internal bool Landed { get; set; }
+        internal bool Passed { get; set; }
 
-        public Ledge(Vector2 top, float halfWidth)
+        public Ledge(Vector2 top, float halfWidth, bool brazier = false)
         {
             Top = top;
             HalfWidth = halfWidth;
+            Brazier = brazier;
         }
     }
 
-    /// <summary>
-    /// Endless rings and ledges for the toy. Every ring and ledge has another ring in reach, and forks offer a real choice.
-    /// </summary>
+    /// <summary>Stacks hand-made rooms upward in random order: mirrored for variety, most from the current tier, the rest easier.</summary>
     public sealed class Tower
     {
+        private const float FirstRoomY = 5f;
+        private const int LongestMirrorStreak = 2;
+
+        private readonly List<HookTarget> _targets = new();
         private readonly List<HookTarget> _rings = new();
+        private readonly List<Enemy> _enemies = new();
         private readonly List<Ledge> _ledges = new();
+        private readonly List<Vector2> _hiddenCoins = new();
+        private readonly List<Room> _choices = new();
         private readonly SeededRng _rng;
         private readonly ClimbTuning _tuning;
-        private Vector2 _lastRing;
-        private int _ringsToLedge;
+        private float _nextRoomY = FirstRoomY;
+        private float _nextBrazierY;
+        private Room _lastRoom;
+        private bool _lastMirror;
+        private int _mirrorStreak;
 
+        /// <summary>Everything the hook can pick.</summary>
+        public IReadOnlyList<HookTarget> Targets => _targets;
         public IReadOnlyList<HookTarget> Rings => _rings;
+        public IReadOnlyList<Enemy> Enemies => _enemies;
         public IReadOnlyList<Ledge> Ledges => _ledges;
+        public IReadOnlyList<Vector2> HiddenCoins => _hiddenCoins;
 
         public Tower(uint seed, ClimbTuning tuning)
         {
             _rng = new SeededRng(seed);
             _tuning = tuning;
-            _ledges.Add(new Ledge(Vector2.zero, tuning.shaftHalfWidth));
-            _lastRing = new Vector2(0f, tuning.heroHalfHeight + 3f);
-            _rings.Add(new HookTarget(_lastRing));
-            _ringsToLedge = _rng.NextInt(tuning.ledgeEveryMin, tuning.ledgeEveryMax + 1);
+            _nextBrazierY = BrazierStep;
+            _ledges.Add(new Ledge(Vector2.zero, tuning.shaftHalfWidth) { Landed = true, Passed = true });
+            AddRing(new Vector2(0f, tuning.heroHalfHeight + 3f));
         }
+
+        private float BrazierStep => _tuning.brazierEveryMeters / _tuning.metersPerUnit;
 
         public void BuildTo(float height)
         {
-            while (_lastRing.y < height) AddRing();
+            while (_nextRoomY < height) AddRoom();
         }
 
         public void RemoveBelow(float height)
         {
-            // Both lists are built from the bottom up.
-            while (_rings.Count > 0 && _rings[0].Position.y < height) _rings.RemoveAt(0);
-            while (_ledges.Count > 0 && _ledges[0].Top.y < height) _ledges.RemoveAt(0);
+            for (int i = _targets.Count - 1; i >= 0; i--)
+                if (_targets[i].Gone || _targets[i].Position.y < height) _targets.RemoveAt(i);
+            for (int i = _rings.Count - 1; i >= 0; i--)
+                if (_rings[i].Position.y < height) _rings.RemoveAt(i);
+            for (int i = _enemies.Count - 1; i >= 0; i--)
+                if (_enemies[i].Gone || _enemies[i].Position.y < height) _enemies.RemoveAt(i);
+            for (int i = _ledges.Count - 1; i >= 0; i--)
+                if (_ledges[i].Top.y < height) _ledges.RemoveAt(i);
+            for (int i = _hiddenCoins.Count - 1; i >= 0; i--)
+                if (_hiddenCoins[i].y < height) _hiddenCoins.RemoveAt(i);
         }
 
-        private void AddRing()
+        /// <summary>For things that are not part of a room, such as a fallen lantern.</summary>
+        public void AddTarget(HookTarget target) => _targets.Add(target);
+
+        public void TakeHiddenCoin(int index) => _hiddenCoins.RemoveAt(index);
+
+        public bool RopeBlocked(Vector2 from, Vector2 to)
         {
-            Vector2 previous = _lastRing;
-            float rise = Range(_tuning.ringRiseMin, _tuning.ringRiseMax);
-            float side = Mathf.Sqrt(_tuning.ringLinkMax * _tuning.ringLinkMax - rise * rise);
-            float limit = _tuning.shaftHalfWidth - _tuning.ringWallMargin;
-            float x = Range(Mathf.Max(-limit, previous.x - side), Mathf.Min(limit, previous.x + side));
-            _lastRing = new Vector2(x, previous.y + rise);
-
-            AddFork(previous, limit);
-            _rings.Add(new HookTarget(_lastRing));
-
-            if (--_ringsToLedge > 0) return;
-            _ringsToLedge = _rng.NextInt(_tuning.ledgeEveryMin, _tuning.ledgeEveryMax + 1);
-            float half = Range(_tuning.ledgeHalfWidthMin, _tuning.ledgeHalfWidthMax);
-            float ledgeX = Mathf.Clamp(_lastRing.x + Range(-2f, 2f), -_tuning.shaftHalfWidth + half, _tuning.shaftHalfWidth - half);
-            _ledges.Add(new Ledge(new Vector2(ledgeX, _lastRing.y - Range(2.2f, 3.2f)), half));
+            for (int i = 0; i < _enemies.Count; i++)
+                if (_enemies[i].Type == EnemyKind.Thornball && Blocks(_enemies[i].Position, _enemies[i].Radius, from, to)) return true;
+            return false;
         }
 
-        /// <summary>A second ring beside the newest one, close enough to compete with it and still linked to the path.</summary>
-        private void AddFork(Vector2 previous, float limit)
+        public static bool Blocks(Vector2 center, float radius, Vector2 from, Vector2 to)
         {
-            bool wanted = _rng.NextFloat() < _tuning.forkChance;
-            float x = _lastRing.x + (_lastRing.x > 0f ? -1f : 1f) * Range(2f, 4f);
-            float y = _lastRing.y + Range(-1f, -0.2f); // below the main ring, so that ring is the fork's way on
-            var fork = new Vector2(x, y);
-            if (!wanted || Mathf.Abs(x) > limit) return;
-            if (Vector2.Distance(previous, fork) > _tuning.ringLinkMax || Vector2.Distance(fork, _lastRing) > _tuning.ringLinkMax) return;
-            _rings.Add(new HookTarget(fork));
+            Vector2 rope = to - from;
+            float along = rope.sqrMagnitude == 0f ? 0f : Mathf.Clamp01(Vector2.Dot(center - from, rope) / rope.sqrMagnitude);
+            return Vector2.Distance(from + rope * along, center) < radius;
         }
 
-        private float Range(float min, float max) => min + (max - min) * _rng.NextFloat();
+        private void AddRoom()
+        {
+            int tier = _tuning.TierAt(_nextRoomY * _tuning.metersPerUnit);
+            int wanted = tier == 0 || _rng.NextFloat() < _tuning.currentTierShare ? tier : _rng.NextInt(0, tier);
+            _choices.Clear();
+            foreach (Room candidate in _tuning.rooms.rooms)
+                if (candidate.tier == wanted && candidate != _lastRoom) _choices.Add(candidate);
+            Room room = _choices[_rng.NextInt(0, _choices.Count)];
+
+            bool mirror = _rng.NextFloat() < 0.5f;
+            if (_mirrorStreak >= LongestMirrorStreak) mirror = !_lastMirror;
+            _mirrorStreak = mirror == _lastMirror ? _mirrorStreak + 1 : 1;
+            _lastMirror = mirror;
+            _lastRoom = room;
+
+            Vector2 Place(Vector2 local) => new(mirror ? -local.x : local.x, local.y + _nextRoomY);
+            foreach (Vector2 ring in room.rings) AddRing(Place(ring));
+            foreach (LedgeSpot spot in room.ledges)
+            {
+                Vector2 top = Place(spot.top);
+                bool brazier = top.y >= _nextBrazierY;
+                if (brazier) _nextBrazierY += BrazierStep;
+                _ledges.Add(new Ledge(top, spot.halfWidth, brazier));
+            }
+            foreach (EnemySpot spot in room.enemies)
+            {
+                var enemy = new Enemy(spot.type, Place(spot.at), tier, _rng.NextFloat(), _tuning);
+                _enemies.Add(enemy);
+                if (enemy.Hookable) _targets.Add(enemy);
+            }
+            foreach (Vector2 coin in room.hiddenCoins) _hiddenCoins.Add(Place(coin));
+            _nextRoomY += room.height;
+        }
+
+        private void AddRing(Vector2 position)
+        {
+            var ring = new HookTarget(position);
+            _rings.Add(ring);
+            _targets.Add(ring);
+        }
     }
 }

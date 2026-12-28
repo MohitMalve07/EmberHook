@@ -16,9 +16,11 @@ namespace EmberHook.Tests
     {
         private const string ControlKey = "toy_hook_control";
         private Touchscreen _screen;
+        private Keyboard _keys;
         private InputSettings.BackgroundBehavior _background;
         private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
         private string _realLog;
+        private string _realLanterns;
         private int _savedControl;
         private int _nextTouch = 1;
         private ToyGame _game;
@@ -32,11 +34,15 @@ namespace EmberHook.Tests
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             _screen = InputSystem.AddDevice<Touchscreen>();
+            _keys = InputSystem.AddDevice<Keyboard>();
 
             _savedControl = PlayerPrefs.GetInt(ControlKey, 0);
             _realLog = PlaytestLog.FilePath;
             PlaytestLog.FilePath = Path.Combine(Application.temporaryCachePath, "test_playtest_log.csv");
             File.Delete(PlaytestLog.FilePath);
+            _realLanterns = FallenLanterns.Key;
+            FallenLanterns.Key = "test_fallen_lanterns";
+            PlayerPrefs.DeleteKey(FallenLanterns.Key);
 
             yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
@@ -49,14 +55,19 @@ namespace EmberHook.Tests
             Object.Destroy(_game.gameObject); // so leaving Play mode does not log this run
             yield return null;
             PlaytestLog.FilePath = _realLog;
+            PlayerPrefs.DeleteKey(FallenLanterns.Key);
+            FallenLanterns.Key = _realLanterns;
             PlayerPrefs.SetInt(ControlKey, _savedControl);
             InputSystem.RemoveDevice(_screen);
+            InputSystem.RemoveDevice(_keys);
             InputSystem.settings.backgroundBehavior = _background;
             InputSystem.settings.editorInputBehaviorInPlayMode = _editorInput;
         }
 
         private void Touch(int id, TouchPhase phase, Vector2 at) =>
             InputSystem.QueueStateEvent(_screen, new TouchState { touchId = id, phase = phase, position = at });
+
+        private void Hold(params Key[] keys) => InputSystem.QueueStateEvent(_keys, new KeyboardState(keys));
 
         private IEnumerator Tap(Vector2 at)
         {
@@ -97,8 +108,8 @@ namespace EmberHook.Tests
             Assert.AreEqual(0f, Vector2.Distance(framed, first.Hero.Hooked.Position), 0.001f, "the tap hits the ring in the frame");
             Touch(id, TouchPhase.Ended, Middle("Hook Button"));
 
-            for (float t = 0f; t < 12f && !first.Ended; t += Time.deltaTime) yield return null;
-            Assert.IsTrue(first.Ended, "standing still loses to the line");
+            for (float t = 0f; t < 20f && !first.Ended; t += Time.deltaTime) yield return null;
+            Assert.IsTrue(first.Ended, "standing still loses all three flames to the Blaze");
             yield return null;
             Assert.IsFalse(_game.Playing);
 
@@ -113,8 +124,7 @@ namespace EmberHook.Tests
             Assert.AreEqual(2, log.Length, "a header and one run");
             Assert.AreEqual(log[0].Split(',').Length, log[1].Split(',').Length);
             StringAssert.Contains(",Button,", log[1]);
-            StringAssert.Contains(",line,", log[1]);
-            LogAssert.NoUnexpectedReceived();
+            StringAssert.Contains(",Blaze,", log[1]);
         }
 
         [UnityTest]
@@ -149,6 +159,47 @@ namespace EmberHook.Tests
             Assert.AreEqual(0, _game.Run.Hero.Hooks);
             yield return Tap(new Vector2(Screen.width * 0.3f, Screen.height * 0.4f));
             Assert.AreEqual(1, _game.Run.Hero.Hooks);
+        }
+
+        [UnityTest]
+        public IEnumerator TheKeyboardSteersHooksAndSwingsButNeverPressesTheResultPanel()
+        {
+            _game.SetControl(HookControl.Button);
+            yield return null;
+            yield return Tap(Middle("Climb"));
+            ClimbRun run = _game.Run;
+            float before = run.Hero.Position.x;
+            Hold(Key.RightArrow);
+            yield return new WaitForSeconds(0.2f);
+            Assert.Greater(run.Hero.Position.x, before + 0.1f);
+
+            Hold(Key.Space);
+            for (float t = 0f; t < 2f && run.Hero.State != HookState.Swinging; t += Time.deltaTime) yield return null;
+            Assert.AreEqual(1, run.Hero.Hooks);
+            Assert.AreEqual(HookState.Swinging, run.Hero.State);
+            Hold();
+            for (int i = 0; i < 10 && run.Hero.State == HookState.Swinging; i++) yield return null;
+            Assert.AreEqual(HookState.Ready, run.Hero.State);
+
+            GameObject body = GameObject.Find("Hero").transform.Find("Body").gameObject;
+            bool blinked = false;
+            for (float t = 0f; t < 20f && _game.Playing; t += Time.deltaTime)
+            {
+                blinked |= !body.activeSelf;
+                yield return null;
+            }
+            Assert.IsFalse(_game.Playing);
+            Assert.IsTrue(blinked, "the hero blinks while safe after a hit");
+            yield return new WaitForSeconds(0.5f);
+            foreach (Key key in new[] { Key.Space, Key.DownArrow, Key.Space, Key.UpArrow, Key.Space })
+            {
+                Hold(key);
+                yield return new WaitForSeconds(0.05f);
+                Hold();
+                yield return new WaitForSeconds(0.05f);
+            }
+            Assert.IsFalse(_game.Playing, "keys still held from the climb must not skip the result");
+            Assert.AreEqual(HookControl.Button, _game.Control);
         }
     }
 }

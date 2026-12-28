@@ -3,7 +3,7 @@
 **Date:** 2026-12-28
 **Project:** EmberHook, Unity 6000.6.5f1, URP 2D
 **Sources of truth:** *Hook & Ember: game design document* and *Hook & Ember: art bible* (both Dec 28, 2026)
-**Status:** Phases 0 and 1 built and tested in the Editor. M1a is done. M0, M1b and Gate 1 are waiting for play on a real phone
+**Status:** Phases 0, 1 and 2 built and tested in the Editor. M1a, M2a, M2b and M2c are done. M0 and M1b need a real phone, and Gates 1 and 2 need people to play
 
 Items marked **(proposed)** are not in the GDD or Art Bible and need approval.
 
@@ -130,13 +130,51 @@ The phases follow the GDD's build order. Each one answers a question, and the ne
 - The Kitchens have only three enemies, so the fourth is borrowed. Page Moth **(proposed)** tests hooking a moving target and reacts to Heat. It stays a gray box until Phase 4.
 - At least 0.35 s of warning, seen and heard, before every attack.
 
-**Deliverables:** Android build, 8 checked rooms, room checker, tests for pot and Heat rules, second playtest log including the share of pots banked at a brazier.
+**Deliverables:** Android build (put off, see the rules at the end), 8 checked rooms, room checker, tests for pot and Heat rules, second playtest log including the share of pots banked at a brazier.
 
 **Milestones**
 - **M2a:** Heat, Pot and Blaze work in one run.
 - **M2b:** generator and checker pass on 1,000 seeded runs **(proposed)**.
 - **M2c:** four enemies, Hurl and Fallen Lantern complete.
 - **Gate 2:** testers skip a safe ledge to keep a chain alive.
+
+**Built (2026-12-29).** Rooms are in `Assets/Data/Rooms.asset`, all other numbers in `Assets/Data/ClimbTuning.asset`. It is still gray boxes. Play it in the Editor with `Assets/Scenes/Game.unity`: arrow keys steer, Space hooks, holding Space swings.
+
+**Not built yet:** the sound half of the attack warning, because the project has no sound before Phase 3. The seen half is 0.35 s. Only the Page Moth has an attack to warn about; the other three hurt by touch and move in fixed patterns.
+
+**Choices the GDD leaves open (please confirm or change):**
+- Getting hurt loses the pot but not the chain. Only landing or a Thornball bounce ends a chain, and a bounce keeps the pot. **This is the most important one to decide before Gate 2:** a player who never lands reaches White heat by about 180 m and stays there, so only the pot is ever at risk. Bots that never land hold chains of 70 and more.
+- Sprites, Guards and Moths cannot hurt the hero while the rope is out: flying, pulling or swinging. A Thornball always can.
+- The 5 coins for a hurled enemy, loose coins and hidden coins go straight to the bank, not into the pot.
+- Hooking an enemy fills the pot on every hook, even if it survives. A spark kill within 1 s of the hook also counts as a throw.
+- An enemy hit by a thrown body takes strike damage or loses its shield. It does not become a second thrown body, because that is the Bowling Ball wick.
+- Every run leaves its own fallen lantern, so up to three can wait at once.
+- A brazier pays double once and then works like a ledge. Unlit ones show glowing coals, because a plain gray bowl disappeared against its ledge.
+- After a shove, the 14 unit limit loosens and tightens again at 0.5 units/s. Otherwise the shove would be undone at once whenever the player is far ahead.
+- Sparks fly at 26 units/s. Hell Fall's 16 is slower than the zip.
+- Our own numbers: a shield drops 3 coins, a treasure pays 25, a hidden coin 1. Tiers start at 0, 800 and 2,000 m, as in Hell Fall.
+- Secret doors wait for decision D4.
+
+**Room checker:** `RoomTests` tries every pair of rooms in every mirroring, then 1,000 whole towers. It found one real problem, a Thornball that blocked the only way up for most of its swing, and the room was changed. It counts only rings as the way up, which is stricter than the GDD.
+
+**Bot results (200 towers, 90 s limit).** Bots do not dodge, so they show whether the systems work, not whether they are fun or fair.
+
+| Bot | Speed | Median height | Median coins | Alive at 90 s |
+|---|---|---|---|---|
+| New: 0.8 s, only climbs | 11.3 m/s | 1,008 m | 248 | 146 of 200 |
+| Regular: 0.7 s, drops onto braziers | 14.3 m/s | 1,190 m | 445 | 72 of 200 |
+| Steady: 0.6 s, only climbs | 21.1 m/s | 1,271 m | 23 | 14 of 200 |
+| Steady, hunts enemies and drops onto braziers | 20.1 m/s | 872 m | 243 | 1 of 200 |
+| Masher: 5 taps a second, no steering | 40.4 m/s | 2,177 m | 33 | 0 of 200 |
+
+For comparison, the GDD expects 550 m and 88 coins for a new player, 1,050 m and 243 for a regular one, and 2,280 m and 884 for a skilled one.
+
+- **Banking pays.** A bot that never lands loses every pot. A test confirms that adding only the brazier habit at least doubles the coins. (The new bot's 248 coins come from landing on ledges when it misses.)
+- **Mashing is weaker but not solved.** It now always dies, after about 53 s, and earns few coins, but it still climbs higher than any other bot. All 200 runs ended on a Thornball, probably because the rope protects the hero from every other enemy. Decide after people have played.
+- **The Blaze hardly matters to a steady player.** Enemies caused nearly every hit on bots that tap within 0.7 s, because they climb faster than the Blaze even at its hardest tier. Watch for this at Gate 2 before changing its speed.
+- **Coins may be too generous.** The new and regular bots earn about two to three times the GDD's numbers, partly because they live longer.
+
+**Playtest log:** `playtest_log_2.csv` in the game's data folder. `pots_at_ledges`, `pots_at_braziers` and `ledges_skipped_with_pot` answer Gate 2.
 
 ---
 
@@ -296,7 +334,7 @@ There are no dates in this plan, because each gate depends on playtest results. 
 
 ## Rules for every phase
 
-1. Test on a real phone, not only in the Editor.
+1. Test in the Editor for now, and make no Android build until asked (decided 2026-12-29). Anything only a phone can show stays open: M0, M1b, frame rate and touch feel.
 2. Keep tuning values in data files, not in code.
 3. Finish a phase with passing tests, no console errors and a short report.
 4. Add nothing outside the GDD without approval.

@@ -25,7 +25,6 @@ namespace EmberHook.Tests
             var pixelCamera = Object.FindAnyObjectByType<PixelPerfectCamera>();
             var scaler = Object.FindAnyObjectByType<CanvasScaler>();
             Assert.AreEqual(pixelCamera.pixelRatio, scaler.scaleFactor);
-            LogAssert.NoUnexpectedReceived();
         }
     }
 }

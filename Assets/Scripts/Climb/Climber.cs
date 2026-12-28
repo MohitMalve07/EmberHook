@@ -35,9 +35,16 @@ namespace EmberHook
 
         /// <summary>What a tap hooks right now. This is the ring to draw the frame on.</summary>
         public HookTarget Framed { get; private set; }
-        /// <summary>The ring the rope is on, or null.</summary>
+        /// <summary>A Thornball is in the rope's path: a tap now bounces off.</summary>
+        public bool FrameBlocked { get; private set; }
+        /// <summary>The target the rope is on, or null.</summary>
         public HookTarget Hooked { get; private set; }
         public bool Recharging => _recharge > 0f;
+
+        // What happened in the last step.
+        public HookTarget ArrivedAt { get; private set; }
+        public Ledge LandedOn { get; private set; }
+        public bool RopeBounced { get; private set; }
 
         public int Chain { get; private set; }
         public int LongestChain { get; private set; }
@@ -58,6 +65,10 @@ namespace EmberHook
         public void Step(in ClimbInput input, Tower tower, float dt)
         {
             _recharge = Mathf.Max(0f, _recharge - dt);
+            ArrivedAt = null;
+            LandedOn = null;
+            RopeBounced = false;
+            if (Framed != null && Framed.Gone) Pick(input.Aim, tower); // it died since the last step
 
             switch (State)
             {
@@ -85,13 +96,30 @@ namespace EmberHook
             // A used ring comes back once the hero has dropped below it.
             if (Hooked == null && _used != null && Position.y < _used.Position.y - _tuning.heroHalfHeight) _used = null;
 
-            // While the rope is out, show the target that will be next from the ring.
-            Vector2 from = Hooked != null ? Hooked.Position : Position;
-            Framed = HookTargeting.Pick(tower.Rings, from, input.Aim, Framed, _used, _tuning);
+            Pick(input.Aim, tower);
 
             if (State != HookState.Ready || !_nextHookQueued) return;
             _nextHookQueued = false;
             if (Framed != null) TryHook(); // an early tap is never a miss
+        }
+
+        /// <summary>The Blaze throws the hero upward and breaks whatever the hook was doing. The chain survives.</summary>
+        public void Throw(float height)
+        {
+            Launch(new Vector2(Velocity.x, Mathf.Sqrt(2f * _tuning.gravity * height)));
+            _nextHookQueued = false;
+            _hover = 0f;
+            Grounded = false;
+        }
+
+        public void EndChain() => Chain = 0;
+
+        private void Pick(float aim, Tower tower)
+        {
+            // While the rope is out, show the target that will be next from the ring.
+            Vector2 from = Hooked != null ? Hooked.Position : Position;
+            Framed = HookTargeting.Pick(tower.Targets, from, aim, Framed, _used, _tuning);
+            FrameBlocked = Framed != null && tower.RopeBlocked(from, Framed.Position);
         }
 
         private void TryHook()
@@ -102,6 +130,12 @@ namespace EmberHook
                 EmptyTaps++;
                 _recharge = _tuning.missRecharge;
                 if (!Grounded) _hover = _tuning.missHover;
+                return;
+            }
+            if (FrameBlocked)
+            {
+                RopeBounced = true;
+                EndChain();
                 return;
             }
             Hooked = _used = Framed;
@@ -122,7 +156,8 @@ namespace EmberHook
 
             Chain++;
             LongestChain = Mathf.Max(LongestChain, Chain);
-            if (input.HookHeld && !_nextHookQueued)
+            ArrivedAt = Hooked;
+            if (input.HookHeld && !_nextHookQueued && Hooked.Kind == TargetKind.Ring)
             {
                 _swingAngle = -90f;
                 _swingTime = 0f;
@@ -191,6 +226,7 @@ namespace EmberHook
             Position = new Vector2(x, next.y);
             Velocity = new Vector2(vx, vy);
 
+            bool wasGrounded = Grounded;
             Grounded = false;
             if (vy > 0f) return;
             for (int i = 0; i < tower.Ledges.Count; i++)
@@ -201,7 +237,7 @@ namespace EmberHook
                 Position = new Vector2(x, ledge.Top.y + _tuning.heroHalfHeight);
                 Velocity = new Vector2(vx, 0f);
                 Grounded = true;
-                if (State == HookState.Ready) Chain = 0;
+                if (!wasGrounded && State == HookState.Ready) LandedOn = ledge;
                 return;
             }
         }

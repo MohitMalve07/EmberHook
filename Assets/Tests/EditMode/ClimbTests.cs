@@ -112,18 +112,17 @@ namespace EmberHook.Tests
         }
 
         [Test]
-        public void TheLineWaitsForTheFirstHookThenClimbsAndEndsTheRun()
+        public void TheBlazeWaitsForTheFirstHookThenClimbs()
         {
             var run = new ClimbRun(1, _tuning);
-            float start = run.LineY;
+            float start = run.Blaze.Y;
             for (int i = 0; i < 120; i++) run.Step(Idle);
-            Assert.AreEqual(start, run.LineY);
+            Assert.AreEqual(start, run.Blaze.Y);
 
             run.Step(Press);
-            float before = run.LineY;
+            float before = run.Blaze.Y;
             for (int i = 0; i < 60; i++) run.Step(Idle);
-            Assert.AreEqual(2.5f, run.LineY - before, 0.01f, "10 meters per second is 2.5 units per second");
-            Until(run, () => run.Ended);
+            Assert.AreEqual(2.5f, run.Blaze.Y - before, 0.01f, "10 meters per second is 2.5 units per second");
         }
 
         [Test]
@@ -139,32 +138,6 @@ namespace EmberHook.Tests
         }
 
         [Test]
-        public void EveryRingAndLedgeHasAnotherRingInReach()
-        {
-            for (uint seed = 0; seed < 300; seed++)
-            {
-                var tower = new Tower(seed, _tuning);
-                tower.BuildTo(400f);
-                foreach (HookTarget ring in tower.Rings)
-                    if (ring.Position.y < 390f) AssertNextRing(tower, ring.Position, seed);
-                foreach (Ledge ledge in tower.Ledges)
-                {
-                    if (ledge.Top.y > 390f || ledge.Top.y == 0f) continue; // the start floor is as wide as the shaft
-                    Vector2 stand = ledge.Top + Vector2.up * _tuning.heroHalfHeight;
-                    AssertNextRing(tower, stand + Vector2.left * ledge.HalfWidth, seed);
-                    AssertNextRing(tower, stand + Vector2.right * ledge.HalfWidth, seed);
-                }
-            }
-        }
-
-        private void AssertNextRing(Tower tower, Vector2 from, uint seed)
-        {
-            foreach (HookTarget ring in tower.Rings)
-                if (ring.Position.y > from.y && Vector2.Distance(ring.Position, from) <= _tuning.hookReach) return;
-            Assert.Fail($"seed {seed}: no ring in reach from {from}");
-        }
-
-        [Test]
         public void TheSameSeedBuildsTheSameTower()
         {
             var a = new Tower(9, _tuning);
@@ -173,6 +146,7 @@ namespace EmberHook.Tests
             for (float y = 10f; y <= 200f; y += 10f) b.BuildTo(y);
             Assert.AreEqual(a.Rings.Count, b.Rings.Count);
             for (int i = 0; i < a.Rings.Count; i++) Assert.AreEqual(a.Rings[i].Position, b.Rings[i].Position);
+            Assert.AreEqual(a.Enemies.Count, b.Enemies.Count);
         }
     }
 }

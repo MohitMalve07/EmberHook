@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.EnhancedTouch;
@@ -18,8 +19,7 @@ namespace EmberHook
         [SerializeField] private ClimbTuning tuning;
         [SerializeField] private ToyView view;
         [SerializeField] private RectTransform hookButton;
-        [SerializeField] private Text heightText;
-        [SerializeField] private Text chainText;
+        [SerializeField] private ToyHud hud;
         [SerializeField] private CanvasGroup panel;
         [SerializeField] private Text resultText;
         [SerializeField] private Button climbButton;
@@ -32,8 +32,7 @@ namespace EmberHook
         private float _unspent;
         private float _endedAt = -1f;
         private float _waitBefore;
-        private int _shownHeight = -1;
-        private int _shownChain = -1;
+        private List<FallenLantern> _lanterns;
 
         public ClimbRun Run { get; private set; }
         public HookControl Control { get; private set; }
@@ -46,7 +45,7 @@ namespace EmberHook
             controlButton.onClick.AddListener(() => SetControl(Control == HookControl.Button ? HookControl.TapAnywhere : HookControl.Button));
             SetControl(Control);
             NewRun();
-            resultText.text = "HOOK THE RINGS\nOUTRUN THE FIRE";
+            resultText.text = "HOOK THE RINGS\nOUTRUN THE BLAZE";
         }
 
         private void OnEnable()
@@ -98,16 +97,22 @@ namespace EmberHook
 
         private void NewRun()
         {
-            Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), tuning);
+            _lanterns = FallenLanterns.Load();
+            Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), tuning, _lanterns);
             view.Begin(Run);
+            hud.Begin(Run);
         }
 
         private void End(string cause)
         {
             _playing = false;
             _endedAt = Time.unscaledTime;
-            if (Run.Started) PlaytestLog.Append(PlaytestLog.Row(Run, Control, cause, _waitBefore));
-            resultText.text = $"{Run.Height} M\nLONGEST CHAIN {Run.Hero.LongestChain}";
+            resultText.text = $"{Run.Height} M\n{Run.Pot.Banked} COINS, CHAIN {Run.Hero.LongestChain}";
+            if (Run.Started)
+            {
+                PlaytestLog.Append(PlaytestLog.Row(Run, Control, cause, _waitBefore));
+                FallenLanterns.Save(FallenLanterns.AfterRun(_lanterns, Run.Height, Run.Pot.Banked, tuning));
+            }
             ShowPanel(true);
         }
 
@@ -124,7 +129,7 @@ namespace EmberHook
             else if (!panel.interactable && Time.unscaledTime - _endedAt >= PanelDelay) panel.interactable = true;
 
             view.Draw(Run, _unspent / ClimbRun.StepTime);
-            ShowNumbers();
+            hud.Draw(Run);
         }
 
         private void Advance()
@@ -153,7 +158,7 @@ namespace EmberHook
                 _keyPressed = false;
                 Run.Step(new ClimbInput { Steer = steer, Aim = aim, HookPressed = pressed, HookHeld = held });
             }
-            if (Run.Ended) End("line");
+            if (Run.Ended) End(Run.EndCause);
         }
 
         private void ReadTouches()
@@ -177,18 +182,6 @@ namespace EmberHook
                         break;
                 }
             }
-        }
-
-        private void ShowNumbers()
-        {
-            if (Run.Height != _shownHeight)
-            {
-                _shownHeight = Run.Height;
-                heightText.text = _shownHeight + " M";
-            }
-            if (Run.Hero.Chain == _shownChain) return;
-            _shownChain = Run.Hero.Chain;
-            chainText.text = _shownChain > 0 ? "X" + _shownChain : "";
         }
     }
 }

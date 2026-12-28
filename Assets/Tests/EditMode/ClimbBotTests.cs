@@ -12,35 +12,8 @@ namespace EmberHook.Tests
         private const float Limit = 90f;
         private readonly ClimbTuning _tuning = TestTuning.Load();
 
-        private const float ReadTime = 0.15f;
-
-        /// <summary>Steers toward the highest ring in reach and taps a set time after each launch, once the frame is steady.</summary>
-        private ClimbRun Play(uint seed, float rhythm, bool steers, float tapGap = 0f)
-        {
-            var run = new ClimbRun(seed, _tuning);
-            HookTarget seen = null;
-            float seenFor = 0f, air = 0f, sinceTap = 0f;
-            while (!run.Ended && run.Seconds < Limit)
-            {
-                Climber hero = run.Hero;
-                seenFor = hero.Framed == seen ? seenFor + ClimbRun.StepTime : 0f;
-                seen = hero.Framed;
-                air = hero.State == HookState.Ready ? air + ClimbRun.StepTime : 0f;
-
-                float steer = 0f;
-                if (steers)
-                {
-                    HookTarget goal = run.Tower.Rings.LastOrDefault(r => r.Position.y > hero.Position.y
-                        && Vector2.Distance(r.Position, hero.Position) <= _tuning.hookReach);
-                    if (goal != null) steer = Mathf.Clamp((goal.Position.x - hero.Position.x) / 2f, -1f, 1f);
-                }
-                sinceTap += ClimbRun.StepTime;
-                bool press = seen != null && air >= rhythm && seenFor >= Mathf.Min(rhythm, ReadTime) && sinceTap >= tapGap;
-                if (press) sinceTap = 0f;
-                run.Step(new ClimbInput { Steer = steer, Aim = steer, HookPressed = press });
-            }
-            return run;
-        }
+        private ClimbRun Play(uint seed, float rhythm, bool steers, float tapGap = 0f) =>
+            new ClimbBot(_tuning) { Rhythm = rhythm, Steers = steers, TapGap = tapGap }.Play(seed, Limit);
 
         private static float Speed(List<ClimbRun> runs) => runs.Sum(r => (float)r.Height) / runs.Sum(r => r.Seconds);
 
@@ -55,10 +28,26 @@ namespace EmberHook.Tests
         }
 
         [Test]
-        public void ASteadyPlayerCanKeepClimbing()
+        public void ASteadyPlayerNeverGetsStuck()
         {
+            // Enemies may end a run, but a tower with dead ends would show up as Blaze burns.
             List<ClimbRun> runs = PlayMany("steady, taps 0.6 s after launch", 0.6f, true);
-            Assert.Greater(runs.Count(r => !r.Ended), Runs * 9 / 10, "the tower must not have dead ends");
+            Assert.Less(runs.Sum(r => r.Stats.HurtByBlaze), Runs / 10);
+        }
+
+        [Test]
+        public void MashingWithoutLookingEndsTheRun()
+        {
+            List<ClimbRun> runs = PlayMany("masher, 5 taps a second, no steering", 0f, false, 0.2f);
+            Assert.Greater(runs.Count(r => r.Ended), Runs * 9 / 10);
+        }
+
+        [Test]
+        public void BankingAtBraziersEarnsFarMoreThanOnlyClimbing()
+        {
+            int Coins(bool banks) => Enumerable.Range(1, Runs)
+                .Sum(seed => new ClimbBot(_tuning) { Banks = banks }.Play((uint)seed, Limit).Pot.Banked);
+            Assert.Greater(Coins(true), Coins(false) * 2);
         }
 
         [Test]
@@ -66,15 +55,6 @@ namespace EmberHook.Tests
         {
             // Tapping near the end of the 0.9 s in the air is the design document's regular player.
             Assert.AreEqual(17f, Speed(PlayMany("regular, taps 0.7 s after launch", 0.7f, true)), 3f);
-        }
-
-        [Test]
-        public void SpeedsForOtherPlayers()
-        {
-            PlayMany("quick, 0.3 s", 0.3f, true);
-            PlayMany("new, 0.8 s", 0.8f, true);
-            PlayMany("masher, 5 taps a second, no steering", 0f, false, 0.2f);
-            PlayMany("perfect masher, no steering", 0f, false);
         }
     }
 }

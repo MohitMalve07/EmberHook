@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: a619a3ef23e5f2d45af75058548eb86e
+guid: 378367f3663a4a84b81c74d974609118
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8760198781354783285
-    second: dev_line_0
+      213: -1898820525350127565
+    second: dev_spark_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -50,9 +50,9 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 1}
+  spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 16
-  spriteBorder: {x: 0, y: 2, z: 0, w: 2}
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -128,13 +128,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: dev_line_0
+      name: dev_spark_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 16
-        height: 16
+        width: 2
+        height: 6
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -143,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: bcdc9833f958d6680800000000000000
-      internalID: -8760198781354783285
+      spriteID: 338f846eac806a5e0800000000000000
+      internalID: -1898820525350127565
       vertices: []
       indices: 
       edges: []

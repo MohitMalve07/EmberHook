@@ -1,0 +1,69 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace EmberHook
+{
+    /// <summary>Flames, coins, height, chain, pot and short notes. Text only changes when its number does.</summary>
+    public sealed class ToyHud : MonoBehaviour
+    {
+        private const float NoteTime = 1.1f;
+        private static readonly Color32 LostFlame = new(0x23, 0x2E, 0x48, 255);  // T2
+        private static readonly Color32 Gold = new(0xFF, 0xC1, 0x3D, 255);       // E3
+        private static readonly Color32 Danger = new(0xFF, 0x3D, 0x66, 255);     // F3
+
+        [SerializeField] private Image[] flames;
+        [SerializeField] private Text coinText;
+        [SerializeField] private Text heightText;
+        [SerializeField] private Text chainText;
+        [SerializeField] private Text potText;
+        [SerializeField] private Text noteText;
+
+        private int _coins, _height, _chain, _pot, _notes;
+        private float _noteLeft;
+
+        public void Begin(ClimbRun run)
+        {
+            _coins = _height = _chain = _pot = -1;
+            _notes = run.NoteCount;
+            _noteLeft = 0f;
+            noteText.text = "";
+        }
+
+        public void Draw(ClimbRun run)
+        {
+            for (int i = 0; i < flames.Length; i++) flames[i].color = i < run.Flames ? Gold : LostFlame;
+            if (Changed(ref _coins, run.Pot.Banked)) coinText.text = _coins.ToString();
+            if (Changed(ref _height, run.Height)) heightText.text = _height + " M";
+            if (Changed(ref _chain, run.Hero.Chain)) chainText.text = _chain > 0 ? "X" + _chain : "";
+            if (Changed(ref _pot, run.Pot.Held)) potText.text = _pot > 0 ? "POT " + _pot : "";
+
+            if (Changed(ref _notes, run.NoteCount))
+            {
+                noteText.text = Words(run.Note, run.NoteCoins);
+                noteText.color = run.Note == NoteKind.PotLost || run.Note == NoteKind.RopeBounced ? Danger : Gold;
+                _noteLeft = NoteTime;
+            }
+            if (_noteLeft <= 0f) return;
+            _noteLeft -= Time.deltaTime;
+            if (_noteLeft <= 0f) noteText.text = "";
+        }
+
+        private static string Words(NoteKind note, int coins) => note switch
+        {
+            NoteKind.Banked => "BANKED " + coins,
+            NoteKind.Brazier => "BRAZIER X2: " + coins,
+            NoteKind.PotLost => "POT LOST: " + coins,
+            NoteKind.HurlHit => "HURL +" + coins,
+            NoteKind.Treasure => "TREASURE +" + coins,
+            NoteKind.FallenLantern => "YOUR LANTERN +" + coins,
+            _ => "ROPE BLOCKED"
+        };
+
+        private static bool Changed(ref int shown, int now)
+        {
+            if (shown == now) return false;
+            shown = now;
+            return true;
+        }
+    }
+}
