@@ -3,7 +3,7 @@
 **Date:** 2026-12-28
 **Project:** EmberHook, Unity 6000.6.5f1, URP 2D
 **Sources of truth:** *Hook & Ember: game design document* and *Hook & Ember: art bible* (both Dec 28, 2026)
-**Status:** Phases 0, 1, 2 and stage 3A built and tested in the Editor. M1a, M2a, M2b, M2c and M3a are done. M0 and M1b need a real phone, and Gates 1 and 2 need people to play
+**Status:** Phases 0, 1, 2 and stages 3A and 3B built and tested in the Editor. M1a, M2a, M2b, M2c and M3a are done. M3b is done except the app icon and title lettering, which wait for the name check (D2). M0 and M1b need a real phone, and Gates 1 and 2 need people to play
 
 Items marked **(proposed)** are not in the GDD or Art Bible and need approval.
 
@@ -191,7 +191,7 @@ For comparison, the GDD expects 550 m and 88 coins for a new player, 1,050 m and
 - Fixed opening for the first two runs, following the GDD's 60 second table.
 - 4 Kitchens rooms, making 12.
 
-**3A built (2026-12-29).** Everything on the list above works in gray boxes: `Assets/Scenes/Game.unity`, arrow keys steer, Space hooks. Phases 3B, 3C and 3D have not started.
+**3A built (2026-12-29).** Everything on the list above works in gray boxes: `Assets/Scenes/Game.unity`, arrow keys steer, Space hooks.
 
 **Choices the GDD leaves open (please confirm or change):**
 - **D3:** above the first boss, the finished rooms repeat at the harder tier. The wicks and the Stockpot come back every 1,600 m.
@@ -237,6 +237,26 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 - Checks from the Art Bible: Cinderglow 32 only; gold, pink-crimson and cyan rules; F4 or L0 edge on every danger; wall lightness at most 31; black silhouette, grayscale and green-blind sheets.
 - The full Kitchens art list: hero with 8 actions plus scarf and lantern layers, 3 enemies, Stockpot, Blaze with 4 moods, walls in 3 light versions, props, ring, brazier, chandelier, pan rack, coin, treasure, secret door, 8 effects, 8 wick icons, font, panel, 3 button types, health flames, tower menu with 40 windows dark and lit, app icon.
 - File names: `type_name_action_frame.png`.
+
+**3B built (2026-12-29).** 110 art items in 282 files, made by code. The Kitchens art is in the game. `node build-all.mjs` in the generator folder redraws everything, checks it, and writes `Assets/Art/art_manifest.json`, from which Unity takes pivots, borders and speeds.
+
+| Art | State |
+|---|---|
+| Hero, 3 enemies, Stockpot, Blaze, walls, ledges, props, pickups, topples, wicks | In the game |
+| Font, panel, gold and stone buttons, hook button, flames, target frame, boss bar | In the game, in the old layout. 3C makes the real screens |
+| Tower menu with 40 windows, cyan and purple buttons | Drawn, waits for 3C |
+| 8 effects, steam | Drawn, waits for 3D |
+| Furious Blaze | Drawn, waits for the Second Night (Phase 5) |
+| App icon, title lettering | **Not made.** Waits for the name check (D2) |
+| Page Moth | Still a gray stand-in. It belongs to the Library (Phase 4) |
+
+**Choices (please confirm or change):**
+- Props stay fixed on the wall, as in the Art Bible's pictures. Its text also asks for layers that move at 25%, 55% and 90%. Those are not built.
+- During the boss fight the lantern lights the wall one step less, and the pot has its own stepped glow behind it.
+- The result panel appears 0.4 s after the last flame, so his lantern can be seen going out. Taps count after 0.8 s, where it was 0.4 s.
+- The game rules did not change. The pot's body is a little narrower than the area where sparks hit it, so a spark can end up to 0.8 units beside it. A tighter area made the fight 28.6 s, past the test's limit.
+
+**Checks:** 112 EditMode and 5 PlayMode tests. One of them opens every picture and checks the 32 colors, hard edges and import settings. Pictures of 24 game moments were looked at, three of them also in gray and in a red-green color-blind view. Walls and sprites match the palette exactly and everything sits on one pixel grid. Colored letters are up to 8 of 255 steps off and interface pictures 1 step, from rounding in Unity's interface shader. One real-time run with a whole boss fight: no errors, 17 ms a frame in the Editor. Not checked on a phone.
 
 ### 3C. UI/UX
 - HUD: flames and coins top left, height top right, hook control as chosen at Gate 1, chain counter, boss bar.

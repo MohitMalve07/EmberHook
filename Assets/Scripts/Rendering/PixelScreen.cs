@@ -15,6 +15,10 @@ namespace EmberHook
         public static int Scale(int screenWidth, int screenHeight) =>
             Mathf.Max(1, Mathf.Min(screenWidth / Width, screenHeight / MinHeight));
 
+        /// <summary>The nearest whole art pixel, so the layers of one figure never drift apart.</summary>
+        public static Vector2 Snap(Vector2 world) =>
+            new(Mathf.Round(world.x * PixelsPerUnit) / PixelsPerUnit, Mathf.Round(world.y * PixelsPerUnit) / PixelsPerUnit);
+
         /// <summary>The safe area on whole art pixels. On wide screens, a centered column of the canvas width.</summary>
         public static Rect UiFrame(Rect safeArea, int screenWidth, int screenHeight)
         {

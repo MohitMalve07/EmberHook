@@ -9,11 +9,12 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace EmberHook
 {
-    /// <summary>The gray-box toy: menu, run, result, and straight back in.</summary>
+    /// <summary>The toy: menu, run, result, and straight back in.</summary>
     public sealed class ToyGame : MonoBehaviour
     {
         private const string ControlKey = "toy_hook_control";
-        private const float PanelDelay = 0.4f; // a panic tap must not skip the result
+        private const float ResultDelay = 0.4f; // the last flame goes out first
+        private const float PanelDelay = 0.8f;  // a panic tap must not skip the result
         private const float LongestFrame = 0.1f;
 
         /// <summary>How many runs this player has finished. Tests point it elsewhere.</summary>
@@ -22,7 +23,10 @@ namespace EmberHook
         [SerializeField] private ClimbTuning tuning;
         [SerializeField] private ToyView view;
         [SerializeField] private KitchenView kitchen;
-        [SerializeField] private RectTransform hookButton;
+        [SerializeField] private StockpotView stockpot;
+        [SerializeField] private Image hookButton;
+        [SerializeField] private Sprite hookUp;
+        [SerializeField] private Sprite hookDown;
         [SerializeField] private ToyHud hud;
         [SerializeField] private CanvasGroup panel;
         [SerializeField] private Text resultText;
@@ -106,7 +110,7 @@ namespace EmberHook
             _lanterns = FallenLanterns.Load();
             Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), tuning, _lanterns, PlayerPrefs.GetInt(RunsKey, 0) < tuning.openingRuns);
             view.Begin(Run);
-            kitchen.Begin(Run);
+            stockpot.Begin(Run);
             hud.Begin(Run);
         }
 
@@ -122,7 +126,7 @@ namespace EmberHook
                 PlaytestLog.Append(PlaytestLog.Row(Run, number, Control, cause, _waitBefore));
                 FallenLanterns.Save(FallenLanterns.AfterRun(_lanterns, Run.Height, Run.Pot.Banked, tuning));
             }
-            ShowPanel(true);
+            hookButton.sprite = hookUp;
         }
 
         private void ShowPanel(bool shown)
@@ -135,10 +139,16 @@ namespace EmberHook
         private void Update()
         {
             if (_playing) Advance();
-            else if (!panel.interactable && Time.unscaledTime - _endedAt >= PanelDelay) panel.interactable = true;
+            else if (_endedAt >= 0f)
+            {
+                float since = Time.unscaledTime - _endedAt;
+                if (panel.alpha == 0f && since >= ResultDelay) ShowPanel(true);
+                if (!panel.interactable && since >= PanelDelay) panel.interactable = true;
+            }
 
             view.Draw(Run, _unspent / ClimbRun.StepTime);
             kitchen.Draw(Run);
+            stockpot.Draw(Run);
             hud.Draw(Run);
         }
 
@@ -148,6 +158,7 @@ namespace EmberHook
             float steer = _thumbs.Steer;
             float aim = _thumbs.Aim(Time.unscaledTime);
             bool held = _thumbs.HookHeld;
+            hookButton.sprite = held ? hookDown : hookUp;
 
             Keyboard keys = Keyboard.current;
             if (keys != null)
@@ -185,7 +196,7 @@ namespace EmberHook
                 switch (touch.phase)
                 {
                     case TouchPhase.Began:
-                        _thumbs.Down(id, at, now, RectTransformUtility.RectangleContainsScreenPoint(hookButton, at));
+                        _thumbs.Down(id, at, now, RectTransformUtility.RectangleContainsScreenPoint(hookButton.rectTransform, at));
                         break;
                     case TouchPhase.Moved:
                         _thumbs.Move(id, at);

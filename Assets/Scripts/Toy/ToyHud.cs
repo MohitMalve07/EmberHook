@@ -8,11 +8,12 @@ namespace EmberHook
     {
         private const float NoteTime = 1.1f;
         private const float WickNoteTime = 2f;
-        private static readonly Color32 LostFlame = new(0x23, 0x2E, 0x48, 255);  // T2
         private static readonly Color32 Gold = new(0xFF, 0xC1, 0x3D, 255);       // E3
         private static readonly Color32 Danger = new(0xFF, 0x3D, 0x66, 255);     // F3
 
         [SerializeField] private Image[] flames;
+        [SerializeField] private Sprite flameLit;
+        [SerializeField] private Sprite flameLost;
         [SerializeField] private Text coinText;
         [SerializeField] private Text heightText;
         [SerializeField] private Text chainText;
@@ -32,7 +33,7 @@ namespace EmberHook
 
         public void Draw(ClimbRun run)
         {
-            for (int i = 0; i < flames.Length; i++) flames[i].color = i < run.Flames ? Gold : LostFlame;
+            for (int i = 0; i < flames.Length; i++) flames[i].sprite = i < run.Flames ? flameLit : flameLost;
             if (Changed(ref _coins, run.Pot.Banked)) coinText.text = _coins.ToString();
             if (Changed(ref _height, run.Height)) heightText.text = _height + " M";
             if (Changed(ref _chain, run.Hero.Chain)) chainText.text = _chain > 0 ? "X" + _chain : "";

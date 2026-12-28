@@ -121,7 +121,7 @@ namespace EmberHook.Tests
 
             yield return Tap(Middle("Climb"));
             Assert.IsFalse(_game.Playing, "a panic tap does not skip the result");
-            yield return new WaitForSeconds(0.5f);
+            yield return new WaitForSeconds(0.9f);
             yield return Tap(Middle("Climb"));
             Assert.IsTrue(_game.Playing);
             Assert.AreNotSame(first, _game.Run);
@@ -196,7 +196,7 @@ namespace EmberHook.Tests
             }
             Assert.IsFalse(_game.Playing);
             Assert.IsTrue(blinked, "the hero blinks while safe after a hit");
-            yield return new WaitForSeconds(0.5f);
+            yield return new WaitForSeconds(0.9f);
             foreach (Key key in new[] { Key.Space, Key.DownArrow, Key.Space, Key.UpArrow, Key.Space })
             {
                 Hold(key);

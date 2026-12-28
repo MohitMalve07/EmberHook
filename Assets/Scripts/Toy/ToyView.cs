@@ -3,40 +3,32 @@ using UnityEngine;
 
 namespace EmberHook
 {
-    /// <summary>Draws a run with gray boxes. Reads the run and never changes it.</summary>
+    /// <summary>Draws the tower, its enemies and the rope. Reads the run and never changes it.</summary>
     public sealed class ToyView : MonoBehaviour
     {
         [Serializable]
         private struct EnemyLook
         {
             public EnemyKind type;
-            public Sprite sprite;
+            public SpriteClip idle;
+            public SpriteClip warn;
+            public Sprite hurled;
         }
 
         private const float HeroAboveBottom = 8f;
         private const float CameraSpeed = 12f;
         private const float BelowArena = 1.5f;
         private const float FrameMoveTime = 0.05f;
-        private const float BlinkRate = 12f;
         private const float TurnRate = 10f;
-        private static readonly Vector2 LanternHand = new(0.55f, -0.2f);
-
-        // Art Bible flame colors: E2, E3, E3 and L0.
-        private static readonly Color32[] FlameColors =
-        {
-            new(0xDB, 0x7F, 0x1F, 255), new(0xFF, 0xC1, 0x3D, 255), new(0xFF, 0xC1, 0x3D, 255), new(0xFF, 0xFD, 0xF5, 255)
-        };
+        private const float LedgeOutline = 2f / PixelScreen.PixelsPerUnit;
 
         [SerializeField] private Camera viewCamera;
         [SerializeField] private WallLight wallLight;
         [SerializeField] private Transform walls;
-        [SerializeField] private Transform blaze;
+        [SerializeField] private WallProps props;
+        [SerializeField] private HeroView hero;
+        [SerializeField] private BlazeView blaze;
         [SerializeField] private LineRenderer rope;
-
-        [Header("Hero")]
-        [SerializeField] private Transform hero;
-        [SerializeField] private GameObject heroBody;
-        [SerializeField] private SpriteRenderer lantern;
 
         [Header("Target frame")]
         [SerializeField] private SpriteRenderer frame;
@@ -55,8 +47,9 @@ namespace EmberHook
 
         [Header("Looks")]
         [SerializeField] private EnemyLook[] enemyLooks;
-        [SerializeField] private Sprite brazierDark;
-        [SerializeField] private Sprite brazierLit;
+        [SerializeField] private Sprite[] ledges;
+        [SerializeField] private SpriteClip brazierDark;
+        [SerializeField] private SpriteClip brazierLit;
         [SerializeField] private Sprite fallenLantern;
         [SerializeField] private Sprite treasure;
 
@@ -85,6 +78,8 @@ namespace EmberHook
         {
             _heroBefore = run.Hero.Position;
             _framed = null;
+            hero.Begin(run);
+            blaze.Begin(run);
             _cameraY = CameraGoal(run, run.Hero.Position.y);
         }
 
@@ -94,26 +89,25 @@ namespace EmberHook
         public void Draw(ClimbRun run, float blend)
         {
             Vector2 heroAt = Vector2.Lerp(_heroBefore, run.Hero.Position, blend);
-            hero.position = heroAt;
-            heroBody.SetActive(!run.Safe || run.Ended || Mathf.Repeat(run.Seconds * BlinkRate, 2f) < 1f);
-            lantern.color = FlameColors[(int)run.Heat];
+            hero.Draw(run, heroAt);
 
             _cameraY = Mathf.Lerp(_cameraY, CameraGoal(run, heroAt.y), 1f - Mathf.Exp(-CameraSpeed * Time.deltaTime));
             viewCamera.transform.position = new Vector3(0f, _cameraY, -10f);
             walls.position = new Vector3(0f, Mathf.Floor(_cameraY / 1.25f) * 1.25f, 0f); // the brick pattern repeats every 20 px
-            blaze.position = new Vector3(0f, run.Blaze.Y, 0f);
+            blaze.Draw(run, heroAt);
 
             foreach (SpritePool pool in _pools) pool.Begin();
-            Vector2 lanternAt = heroAt + LanternHand;
+            Vector2 lanternAt = heroAt + HeroView.LanternHand;
             DrawTower(run, lanternAt);
             DrawEnemies(run);
             for (int i = 0; i < run.Lantern.Sparks.Count; i++) _sparks.Place(run.Lantern.Sparks[i].Position);
             for (int i = 0; i < run.Coins.Count; i++) _coins.Place(run.Coins[i].Position);
             foreach (SpritePool pool in _pools) pool.End();
 
-            wallLight.Draw(lanternAt, run.Heat, run.Tower.Ledges, _cameraY - viewCamera.orthographicSize);
+            wallLight.Draw(lanternAt, run.Heat, run.Tower.Ledges, _cameraY - viewCamera.orthographicSize, run.Tower.Boss, run.Fight != null);
+            props.Draw(run.Seed);
             DrawFrame(run.Hero);
-            DrawRope(run.Hero, heroAt);
+            DrawRope(run.Hero, hero.Hand);
         }
 
         private void DrawTower(ClimbRun run, Vector2 lanternAt)
@@ -130,8 +124,9 @@ namespace EmberHook
             {
                 Ledge ledge = run.Tower.Ledges[i];
                 SpriteRenderer drawn = _ledges.Place(ledge.Top);
-                drawn.size = new Vector2(ledge.HalfWidth * 2f, drawn.size.y);
-                if (ledge.Brazier) _braziers.Place(ledge.Top).sprite = ledge.Lit ? brazierLit : brazierDark;
+                drawn.sprite = ledges[Mathf.Abs(Mathf.RoundToInt(ledge.Top.y * 7f)) % ledges.Length];
+                drawn.size = PixelScreen.Snap(new Vector2(ledge.HalfWidth * 2f + LedgeOutline, drawn.size.y));
+                if (ledge.Brazier) _braziers.Place(ledge.Top).sprite = (ledge.Lit ? brazierLit : brazierDark).Loop(run.Seconds);
             }
             if (run.Heat < Heat.Bright) return;
             float inner = wallLight.Radii.y / PixelScreen.PixelsPerUnit;
@@ -145,20 +140,27 @@ namespace EmberHook
             {
                 Enemy enemy = run.Tower.Enemies[i];
                 if (enemy.Gone) continue;
-                DrawEnemy(enemy.Type, enemy.Position, 0f);
+                EnemyLook look = LookOf(enemy.Type);
+                PlaceEnemy((enemy.Warning ? look.warn : look.idle).Loop(run.Seconds), enemy.Position, 0f);
                 if (enemy.Shielded) _shields.Place(enemy.Position);
                 if (enemy.Warning) _warnings.Place(enemy.Position + Vector2.up * 1.2f);
             }
             float quarterTurn = 90f * Mathf.Floor(run.Seconds * TurnRate);
-            for (int i = 0; i < run.Bodies.Count; i++) DrawEnemy(run.Bodies[i].Type, run.Bodies[i].Position, quarterTurn);
+            for (int i = 0; i < run.Bodies.Count; i++) PlaceEnemy(LookOf(run.Bodies[i].Type).hurled, run.Bodies[i].Position, quarterTurn);
         }
 
-        private void DrawEnemy(EnemyKind type, Vector2 at, float turn)
+        private void PlaceEnemy(Sprite sprite, Vector2 at, float turn)
         {
             SpriteRenderer drawn = _enemies.Place(at);
+            drawn.sprite = sprite;
             drawn.transform.rotation = Quaternion.Euler(0f, 0f, turn);
+        }
+
+        private EnemyLook LookOf(EnemyKind type)
+        {
             foreach (EnemyLook look in enemyLooks)
-                if (look.type == type) drawn.sprite = look.sprite;
+                if (look.type == type) return look;
+            throw new ArgumentOutOfRangeException(nameof(type), type, "no look for this enemy");
         }
 
         private void DrawFrame(Climber climber)
