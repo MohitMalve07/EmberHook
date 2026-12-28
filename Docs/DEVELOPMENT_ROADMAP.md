@@ -238,7 +238,7 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 - The full Kitchens art list: hero with 8 actions plus scarf and lantern layers, 3 enemies, Stockpot, Blaze with 4 moods, walls in 3 light versions, props, ring, brazier, chandelier, pan rack, coin, treasure, secret door, 8 effects, 8 wick icons, font, panel, 3 button types, health flames, tower menu with 40 windows dark and lit, app icon.
 - File names: `type_name_action_frame.png`.
 
-**3B built (2026-12-29).** 110 art items in 282 files, made by code. The Kitchens art is in the game. `node build-all.mjs` in the generator folder redraws everything, checks it, and writes `Assets/Art/art_manifest.json`, from which Unity takes pivots, borders and speeds.
+**3B built (2026-12-29).** 111 art items in 283 files, made by code. The Kitchens art is in the game. `node build-all.mjs` in the generator folder redraws everything, checks it, and writes `Assets/Art/art_manifest.json`, from which Unity takes pivots, borders and speeds.
 
 | Art | State |
 |---|---|
@@ -251,12 +251,12 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 | Page Moth | Still a gray stand-in. It belongs to the Library (Phase 4) |
 
 **Choices (please confirm or change):**
-- Props stay fixed on the wall, as in the Art Bible's pictures. Its text also asks for layers that move at 25%, 55% and 90%. Those are not built.
+- Depth, split as in Hell Fall: the brick wall passes at 25% of the camera's speed, the props at 55%, and dark shapes in the outer 10 px of the screen at 90%. Side walls, ledges, rings and everything else you can touch stay fixed to the tower. The lantern's light stays around him while the bricks pass under it.
 - During the boss fight the lantern lights the wall one step less, and the pot has its own stepped glow behind it.
 - The result panel appears 0.4 s after the last flame, so his lantern can be seen going out. Taps count after 0.8 s, where it was 0.4 s.
 - The game rules did not change. The pot's body is a little narrower than the area where sparks hit it, so a spark can end up to 0.8 units beside it. A tighter area made the fight 28.6 s, past the test's limit.
 
-**Checks:** 112 EditMode and 5 PlayMode tests. One of them opens every picture and checks the 32 colors, hard edges and import settings. Pictures of 24 game moments were looked at, three of them also in gray and in a red-green color-blind view. Walls and sprites match the palette exactly and everything sits on one pixel grid. Colored letters are up to 8 of 255 steps off and interface pictures 1 step, from rounding in Unity's interface shader. One real-time run with a whole boss fight: no errors, 17 ms a frame in the Editor. Not checked on a phone.
+**Checks:** 115 EditMode and 5 PlayMode tests. One of them opens every picture and checks the 32 colors, hard edges and import settings. Pictures of 24 game moments were looked at, three of them also in gray and in a red-green color-blind view. Walls and sprites match the palette exactly and everything sits on one pixel grid. Colored letters are up to 8 of 255 steps off and interface pictures 1 step, from rounding in Unity's interface shader. The layer speeds were measured in pictures of the running game. Two real-time runs, each with a whole boss fight: no errors, 17 ms a frame in the Editor. Not checked on a phone.
 
 ### 3C. UI/UX
 - HUD: flames and coins top left, height top right, hook control as chosen at Gate 1, chain counter, boss bar.

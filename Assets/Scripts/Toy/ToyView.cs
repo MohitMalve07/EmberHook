@@ -104,7 +104,7 @@ namespace EmberHook
             for (int i = 0; i < run.Coins.Count; i++) _coins.Place(run.Coins[i].Position);
             foreach (SpritePool pool in _pools) pool.End();
 
-            wallLight.Draw(lanternAt, run.Heat, run.Tower.Ledges, _cameraY - viewCamera.orthographicSize, run.Tower.Boss, run.Fight != null);
+            wallLight.Draw(lanternAt, run.Heat, run.Tower.Ledges, _cameraY, viewCamera.orthographicSize, run.Tower.Boss, run.Fight != null);
             props.Draw(run.Seed);
             DrawFrame(run.Hero);
             DrawRope(run.Hero, hero.Hand);

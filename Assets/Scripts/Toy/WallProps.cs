@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace EmberHook
 {
-    /// <summary>Kitchen things on the back wall. They sit near the sides, never move, and light up in steps with the bricks.</summary>
+    /// <summary>The moving layers of the Kitchens: chips in the back wall, props before it that light up in steps with the bricks,
+    /// and dark shapes in front at the edges of the screen.</summary>
     public sealed class WallProps : MonoBehaviour
     {
         [Serializable]
@@ -24,6 +25,8 @@ namespace EmberHook
         [SerializeField] private SpriteRenderer chipPrefab;
         [SerializeField] private Prop[] props;
         [SerializeField] private Sprite[] chips;
+        [Tooltip("Left and right.")]
+        [SerializeField] private SpriteRenderer[] fronts;
 
         private SpritePool _props, _chips;
 
@@ -35,28 +38,56 @@ namespace EmberHook
 
         public void Draw(uint seed)
         {
-            float middle = viewCamera.transform.position.y, half = viewCamera.orthographicSize;
-            _props.Begin();
+            float cameraY = viewCamera.transform.position.y, half = viewCamera.orthographicSize;
+            DrawChips(seed, cameraY, half);
+            DrawProps(seed, cameraY, half);
+            DrawFronts(cameraY, half);
+        }
+
+        private void DrawChips(uint seed, float cameraY, float half)
+        {
+            float shift = PixelScreen.LayerShift(cameraY, PixelScreen.FarSpeed);
             _chips.Begin();
-            for (int slot = Mathf.FloorToInt((middle - half) / SlotHeight) - 1; slot * SlotHeight < middle + half; slot++)
+            for (int slot = FirstSlot(cameraY - half - shift); slot * SlotHeight < cameraY + half - shift; slot++)
             {
-                // The same tower always has the same walls.
+                float Random(uint salt) => Chance(seed, slot, salt);
+                var at = new Vector2((Random(1) * 2f - 1f) * (tuning.shaftHalfWidth - 0.5f), (slot + Random(2)) * SlotHeight);
+                _chips.Place(PixelScreen.Snap(at) + Vector2.up * shift).sprite = chips[(int)(Random(3) * chips.Length)];
+            }
+            _chips.End();
+        }
+
+        private void DrawProps(uint seed, float cameraY, float half)
+        {
+            float shift = PixelScreen.LayerShift(cameraY, PixelScreen.MiddleSpeed);
+            _props.Begin();
+            for (int slot = FirstSlot(cameraY - half - shift); slot * SlotHeight < cameraY + half - shift; slot++)
+            {
                 float Random(uint salt) => Chance(seed, slot, salt);
                 float y = slot * SlotHeight, side = Random(0) < 0.5f ? -1f : 1f;
-                var chip = new Vector2((Random(1) * 2f - 1f) * (tuning.shaftHalfWidth - 0.5f), y + Random(2) * SlotHeight);
-                _chips.Place(PixelScreen.Snap(chip)).sprite = chips[(int)(Random(3) * chips.Length)];
                 if (Random(4) < EmptySlots) continue;
 
                 Prop prop = props[(int)(Random(5) * props.Length)];
                 float x = side * (tuning.shaftHalfWidth - FromSide - prop.levels[0].bounds.extents.x - Random(6) * 0.6f);
-                Vector2 at = PixelScreen.Snap(new Vector2(x, y + 1.25f + Random(7) * (SlotHeight - 2.5f)));
+                Vector2 at = PixelScreen.Snap(new Vector2(x, y + 1.25f + Random(7) * (SlotHeight - 2.5f))) + Vector2.up * shift;
                 _props.Place(at).sprite = prop.levels[wallLight.LevelAt(at)];
             }
             _props.End();
-            _chips.End();
         }
 
-        /// <summary>From 0 up to but not including 1. The same numbers always give the same answer.</summary>
+        /// <summary>They hang at the edges of the screen, also on wide ones. The right side shows other things than the left.</summary>
+        private void DrawFronts(float cameraY, float half)
+        {
+            float shift = PixelScreen.LayerShift(cameraY, PixelScreen.FrontSpeed), tile = fronts[0].sprite.bounds.size.y;
+            float y = Mathf.Floor((cameraY - shift) / tile) * tile + shift;
+            float edge = PixelScreen.Snap(new Vector2(half * viewCamera.aspect, 0f)).x - fronts[0].sprite.bounds.extents.x;
+            for (int i = 0; i < fronts.Length; i++)
+                fronts[i].transform.position = new Vector2(i == 0 ? -edge : edge, y + i * tile / 2f);
+        }
+
+        private static int FirstSlot(float bottom) => Mathf.FloorToInt(bottom / SlotHeight) - 1;
+
+        /// <summary>From 0 up to but not including 1. The same tower always has the same walls.</summary>
         private static float Chance(uint seed, int slot, uint salt)
         {
             unchecked

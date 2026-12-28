@@ -2406,6 +2406,19 @@
    "repeat": false
   },
   {
+   "file": "Tower/tower_kitchens_front.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
    "file": "Pickups/pickup_ring.png",
    "fps": 0,
    "pivotX": 0.5,

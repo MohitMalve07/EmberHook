@@ -19,6 +19,21 @@ namespace EmberHook
         public static Vector2 Snap(Vector2 world) =>
             new(Mathf.Round(world.x * PixelsPerUnit) / PixelsPerUnit, Mathf.Round(world.y * PixelsPerUnit) / PixelsPerUnit);
 
+        // Art Bible, Depth: how fast each layer passes, as a share of the camera's speed.
+        public const float FarSpeed = 0.25f;
+        public const float MiddleSpeed = 0.55f;
+        public const float FrontSpeed = 0.9f;
+
+        /// <summary>
+        /// How far up a layer has to move so that it passes at this share of the camera's speed. In world units.
+        /// The part that passes is what gets rounded, or a layer would step back now and then while the camera climbs.
+        /// </summary>
+        public static float LayerShift(float cameraY, float speed)
+        {
+            float pixels = Mathf.Round(cameraY * PixelsPerUnit); // as the Pixel Perfect Camera rounds
+            return (pixels - Mathf.Floor(pixels * speed)) / PixelsPerUnit;
+        }
+
         /// <summary>The safe area on whole art pixels. On wide screens, a centered column of the canvas width.</summary>
         public static Rect UiFrame(Rect safeArea, int screenWidth, int screenHeight)
         {

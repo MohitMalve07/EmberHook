@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace EmberHook
 {
-    /// <summary>Lights the walls around the lantern, every lit brazier and the boss.</summary>
+    /// <summary>Lights the walls around the lantern, every lit brazier and the boss. The back wall passes slower than the side walls,
+    /// so each has its own map of bricks.</summary>
     public sealed class WallLight : MonoBehaviour
     {
         private const int Columns = 24; // the side walls too, also on wide screens
@@ -14,8 +15,9 @@ namespace EmberHook
         private static readonly Vector2 BossGlow = new(76f, 58f); // art pixels: outer and inner ring
         private static readonly int LevelsId = Shader.PropertyToID("_BrickLevels");
         private static readonly int OriginId = Shader.PropertyToID("_BrickLevelsOrigin");
+        private static readonly int ShiftId = Shader.PropertyToID("_BackWallShift");
 
-        private readonly byte[] _levels = new byte[Columns * Rows];
+        private readonly byte[] _levels = new byte[Columns * Rows * 2]; // back wall, then side walls
         private readonly List<Vector2> _braziers = new();
         private static readonly Vector2[] NoBraziers = { };
         private Texture2D _texture;
@@ -23,13 +25,14 @@ namespace EmberHook
         private Vector2 _from;
         private float _eased = 1f;
         private int _firstRow;
+        private float _shift;
 
         /// <summary>Current outer and inner rings, in art pixels.</summary>
         public Vector2 Radii { get; private set; }
 
         private void Awake()
         {
-            _texture = new Texture2D(Columns, Rows, TextureFormat.R8, false, true) { filterMode = FilterMode.Point };
+            _texture = new Texture2D(Columns, Rows * 2, TextureFormat.R8, false, true) { filterMode = FilterMode.Point };
             Shader.SetGlobalTexture(LevelsId, _texture);
             Radii = _from = BrickLight.Radii(Heat.Cold);
         }
@@ -38,7 +41,7 @@ namespace EmberHook
 
         /// <param name="boss">Its glow shows on the wall behind it. Null for none.</param>
         /// <param name="fighting">A boss fight makes every other light one step darker.</param>
-        public void Draw(Vector2 lantern, Heat heat, IReadOnlyList<Ledge> ledges, float cameraBottom, Stockpot boss, bool fighting)
+        public void Draw(Vector2 lantern, Heat heat, IReadOnlyList<Ledge> ledges, float cameraY, float halfHeight, Stockpot boss, bool fighting)
         {
             if (heat != _heat)
             {
@@ -50,30 +53,42 @@ namespace EmberHook
             _eased = Mathf.Min(1f, _eased + Time.deltaTime / (goal.x > _from.x ? BrightenTime : DimTime));
             Radii = Vector2.Lerp(_from, goal, _eased);
 
+            _shift = PixelScreen.LayerShift(cameraY, PixelScreen.FarSpeed);
+            int sideRow = Light(1, 0f, lantern, ledges, cameraY - halfHeight, boss, fighting);
+            _firstRow = Light(0, _shift, lantern, ledges, cameraY - halfHeight, boss, fighting);
+            _texture.SetPixelData(_levels, 0);
+            _texture.Apply(false);
+            Shader.SetGlobalVector(OriginId, new Vector4(FirstColumn, _firstRow, FirstColumn, sideRow - Rows));
+            Shader.SetGlobalFloat(ShiftId, _shift * PixelScreen.PixelsPerUnit);
+        }
+
+        /// <summary>Fills one map. The light stays where it is in the world, and the bricks pass under it.</summary>
+        /// <returns>The map's lowest row of bricks.</returns>
+        private int Light(int map, float shift, Vector2 lantern, IReadOnlyList<Ledge> ledges, float cameraBottom, Stockpot boss, bool fighting)
+        {
+            Vector2 InLayer(Vector2 world) => new Vector2(world.x, world.y - shift) * PixelScreen.PixelsPerUnit;
             _braziers.Clear();
             for (int i = 0; i < ledges.Count; i++)
-                if (ledges[i].Lit) _braziers.Add(ledges[i].Top * PixelScreen.PixelsPerUnit);
+                if (ledges[i].Lit) _braziers.Add(InLayer(ledges[i].Top));
 
-            _firstRow = Mathf.FloorToInt(cameraBottom * PixelScreen.PixelsPerUnit / BrickLight.BrickHeight) - 1;
-            Vector2 lanternPx = lantern * PixelScreen.PixelsPerUnit;
+            int firstRow = Mathf.FloorToInt((cameraBottom - shift) * PixelScreen.PixelsPerUnit / BrickLight.BrickHeight) - 1;
+            Vector2 lanternPx = InLayer(lantern), bossPx = boss != null ? InLayer(boss.Center) : default;
             for (int row = 0; row < Rows; row++)
                 for (int column = 0; column < Columns; column++)
                 {
-                    int level = BrickLight.Level(column + FirstColumn, row + _firstRow, lanternPx, Radii, _braziers);
+                    int level = BrickLight.Level(column + FirstColumn, row + firstRow, lanternPx, Radii, _braziers);
                     if (fighting) level = Mathf.Max(0, level - 1);
                     if (boss != null && !boss.Beaten)
-                        level = Mathf.Max(level, BrickLight.Level(column + FirstColumn, row + _firstRow, boss.Center * PixelScreen.PixelsPerUnit, BossGlow, NoBraziers));
-                    _levels[row * Columns + column] = (byte)level;
+                        level = Mathf.Max(level, BrickLight.Level(column + FirstColumn, row + firstRow, bossPx, BossGlow, NoBraziers));
+                    _levels[(map * Rows + row) * Columns + column] = (byte)level;
                 }
-            _texture.SetPixelData(_levels, 0);
-            _texture.Apply(false);
-            Shader.SetGlobalVector(OriginId, new Vector4(FirstColumn, _firstRow, 0f, 0f));
+            return firstRow;
         }
 
-        /// <summary>The light on the bricks around a point, so a prop lights up with its wall.</summary>
+        /// <summary>The light on the back wall's bricks around a point, so a prop lights up with the wall behind it.</summary>
         public int LevelAt(Vector2 world)
         {
-            int row = Mathf.FloorToInt(world.y * PixelScreen.PixelsPerUnit / BrickLight.BrickHeight);
+            int row = Mathf.FloorToInt((world.y - _shift) * PixelScreen.PixelsPerUnit / BrickLight.BrickHeight);
             return Mathf.Max(BrickAt(world.x, row), BrickAt(world.x, row + 1)); // one brick in eight stays dark
         }
 

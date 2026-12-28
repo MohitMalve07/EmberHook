@@ -36,6 +36,22 @@ namespace EmberHook.Tests
             Assert.AreEqual(768f, frame.center.x, 6f);
         }
 
+        [TestCase(PixelScreen.FarSpeed)]
+        [TestCase(PixelScreen.MiddleSpeed)]
+        [TestCase(PixelScreen.FrontSpeed)]
+        public void ALayerPassesAtItsShareOfTheCameraSpeedAndNeverStepsBack(float speed)
+        {
+            float before = 0f, seen = 0f;
+            for (float camera = 0f; camera < 100f; camera += 0.013f)
+            {
+                seen = Mathf.Round(camera * 16f) - PixelScreen.LayerShift(camera, speed) * 16f; // art pixels that went by on screen
+                Assert.AreEqual(Mathf.Round(seen), seen, 0.001f, "whole pixels");
+                Assert.GreaterOrEqual(seen, before - 0.001f);
+                before = seen;
+            }
+            Assert.AreEqual(100f * 16f * speed, seen, 1.5f);
+        }
+
         [Test]
         public void SameSeedGivesTheSameSequence()
         {

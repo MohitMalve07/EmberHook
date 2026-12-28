@@ -1,4 +1,4 @@
-// The shaft's back wall. Each brick shows one of three painted versions: dark, lit, or lit with edges (Art Bible: Lantern Heat).
+// The tower's walls. Each brick shows one of three painted versions: dark, lit, or lit with edges (Art Bible: Lantern Heat).
 // WallLight picks the version per brick, so light always moves in whole bricks and never blends.
 Shader "EmberHook/BrickWall"
 {
@@ -6,6 +6,7 @@ Shader "EmberHook/BrickWall"
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         [NoScaleOffset] _Bricks ("Dark, lit and edged tiles, bottom to top", 2D) = "black" {}
+        [Toggle] _Side ("Side wall, moves with the tower", Float) = 0
     }
 
     SubShader
@@ -25,7 +26,9 @@ Shader "EmberHook/BrickWall"
 
             TEXTURE2D(_Bricks);
             TEXTURE2D(_BrickLevels);   // one texel per brick, set by WallLight
-            float4 _BrickLevelsOrigin; // xy = the brick in the texture's first texel
+            float4 _BrickLevelsOrigin; // the brick in the texture's first texel: xy = back wall, zw = side walls
+            float _BackWallShift;      // art pixels
+            float _Side;
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionHCS : SV_POSITION; float2 worldPx : TEXCOORD0; };
@@ -42,11 +45,11 @@ Shader "EmberHook/BrickWall"
             half4 frag(Varyings input) : SV_Target
             {
                 // Matches BrickLight: 20 x 10 px bricks, every other row shifted by half a brick
-                float2 px = floor(input.worldPx + 0.001);
+                float2 px = floor(input.worldPx - float2(0.0, _Side > 0.5 ? 0.0 : _BackWallShift) + 0.001);
                 float row = floor(px.y / 10.0);
                 float shift = 10.0 * (row - 2.0 * floor(row / 2.0));
                 float2 brick = float2(floor((px.x + shift) / 20.0), row);
-                float level = round(LOAD_TEXTURE2D(_BrickLevels, int2(brick - _BrickLevelsOrigin.xy)).r * 255.0);
+                float level = round(LOAD_TEXTURE2D(_BrickLevels, int2(brick - (_Side > 0.5 ? _BrickLevelsOrigin.zw : _BrickLevelsOrigin.xy))).r * 255.0);
                 float2 tile = px - floor(px / float2(40.0, 20.0)) * float2(40.0, 20.0);
                 return half4(LOAD_TEXTURE2D(_Bricks, int2(tile.x, tile.y + 20.0 * level)).rgb, 1);
             }
