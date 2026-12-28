@@ -7,6 +7,7 @@ namespace EmberHook
     public sealed class ToyHud : MonoBehaviour
     {
         private const float NoteTime = 1.1f;
+        private const float WickNoteTime = 2f;
         private static readonly Color32 LostFlame = new(0x23, 0x2E, 0x48, 255);  // T2
         private static readonly Color32 Gold = new(0xFF, 0xC1, 0x3D, 255);       // E3
         private static readonly Color32 Danger = new(0xFF, 0x3D, 0x66, 255);     // F3
@@ -39,16 +40,18 @@ namespace EmberHook
 
             if (Changed(ref _notes, run.NoteCount))
             {
-                noteText.text = Words(run.Note, run.NoteCoins);
-                noteText.color = run.Note == NoteKind.PotLost || run.Note == NoteKind.RopeBounced ? Danger : Gold;
-                _noteLeft = NoteTime;
+                noteText.text = Words(run);
+                noteText.color = run.Note is NoteKind.PotLost or NoteKind.RopeBounced or NoteKind.Stolen ? Danger : Gold;
+                _noteLeft = run.Note == NoteKind.WickLit ? WickNoteTime : NoteTime;
             }
             if (_noteLeft <= 0f) return;
             _noteLeft -= Time.deltaTime;
             if (_noteLeft <= 0f) noteText.text = "";
         }
 
-        private static string Words(NoteKind note, int coins) => note switch
+        private static string Words(ClimbRun run) => Words(run.Note, run.NoteCoins, run.NoteWick);
+
+        private static string Words(NoteKind note, int coins, Wick wick) => note switch
         {
             NoteKind.Banked => "BANKED " + coins,
             NoteKind.Brazier => "BRAZIER X2: " + coins,
@@ -56,6 +59,13 @@ namespace EmberHook
             NoteKind.HurlHit => "HURL +" + coins,
             NoteKind.Treasure => "TREASURE +" + coins,
             NoteKind.FallenLantern => "YOUR LANTERN +" + coins,
+            NoteKind.ToppleHit => "CRUSH +" + coins,
+            NoteKind.Singed => "SINGED! +" + coins,
+            NoteKind.SecretDoor => "SECRET DOOR +" + coins,
+            NoteKind.WickLit => WickWords.Name(wick) + "\n" + WickWords.Effect(wick),
+            NoteKind.CandleSpent => "SPARE CANDLE!",
+            NoteKind.Stolen => "STOLEN: " + coins,
+            NoteKind.BossBeaten => "STOCKPOT BEATEN +" + coins,
             _ => "ROPE BLOCKED"
         };
 

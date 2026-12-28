@@ -9,6 +9,19 @@ namespace EmberHook
         [Tooltip("Middle of the top surface.")]
         public Vector2 top;
         public float halfWidth;
+        [Tooltip("Always a brazier. Other ledges become one about every 200 m.")]
+        public bool brazier;
+    }
+
+    [Serializable]
+    public struct ToppleSpot
+    {
+        public ToppleKind type;
+        [Tooltip("What the hook takes. Far from the body, it is a lever.")]
+        public Vector2 bolt;
+        [Tooltip("The middle of the falling object. For a cracked ledge, the middle of its top surface.")]
+        public Vector2 body;
+        public float halfWidth;
     }
 
     [Serializable]
@@ -24,7 +37,7 @@ namespace EmberHook
     public sealed class Room
     {
         public string name;
-        [Tooltip("0 easy, 1 medium, 2 hard.")]
+        [Tooltip("0 easy, 1 medium, 2 hard, -1 never at random.")]
         public int tier;
         public float height;
         public Vector2[] rings;
@@ -32,6 +45,9 @@ namespace EmberHook
         public LedgeSpot[] ledges;
         public EnemySpot[] enemies;
         public Vector2[] hiddenCoins;
+        public ToppleSpot[] topples;
+        [Tooltip("Appear only at White heat.")]
+        public Vector2[] secretDoors;
     }
 
     /// <summary>All rooms. RoomTests checks every room, mirrored version and join, so run it after editing one.</summary>
@@ -39,5 +55,9 @@ namespace EmberHook
     public sealed class RoomSet : ScriptableObject
     {
         public Room[] rooms;
+        [Tooltip("Room names, bottom to top, for the first runs. It teaches one job of the hook at a time.")]
+        public string[] opening;
+        [Tooltip("Where the Stockpot is fought. The camera locks, so it must fit the shortest screen: 20 units.")]
+        public Room arena;
     }
 }

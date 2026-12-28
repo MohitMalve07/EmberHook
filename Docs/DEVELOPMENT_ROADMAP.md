@@ -3,7 +3,7 @@
 **Date:** 2026-12-28
 **Project:** EmberHook, Unity 6000.6.5f1, URP 2D
 **Sources of truth:** *Hook & Ember: game design document* and *Hook & Ember: art bible* (both Dec 28, 2026)
-**Status:** Phases 0, 1 and 2 built and tested in the Editor. M1a, M2a, M2b and M2c are done. M0 and M1b need a real phone, and Gates 1 and 2 need people to play
+**Status:** Phases 0, 1, 2 and stage 3A built and tested in the Editor. M1a, M2a, M2b, M2c and M3a are done. M0 and M1b need a real phone, and Gates 1 and 2 need people to play
 
 Items marked **(proposed)** are not in the GDD or Art Bible and need approval.
 
@@ -143,17 +143,16 @@ The phases follow the GDD's build order. Each one answers a question, and the ne
 **Not built yet:** the sound half of the attack warning, because the project has no sound before Phase 3. The seen half is 0.35 s. Only the Page Moth has an attack to warn about; the other three hurt by touch and move in fixed patterns.
 
 **Choices the GDD leaves open (please confirm or change):**
-- Getting hurt loses the pot but not the chain. Only landing or a Thornball bounce ends a chain, and a bounce keeps the pot. **This is the most important one to decide before Gate 2:** a player who never lands reaches White heat by about 180 m and stays there, so only the pot is ever at risk. Bots that never land hold chains of 70 and more.
+- Getting hurt loses the pot but not the chain. Only landing or a Thornball bounce ends a chain, and a bounce keeps the pot. **Confirmed on 2026-12-29.** A player who never lands reaches White heat by about 180 m and stays there, so only the pot is at risk.
 - Sprites, Guards and Moths cannot hurt the hero while the rope is out: flying, pulling or swinging. A Thornball always can.
 - The 5 coins for a hurled enemy, loose coins and hidden coins go straight to the bank, not into the pot.
 - Hooking an enemy fills the pot on every hook, even if it survives. A spark kill within 1 s of the hook also counts as a throw.
-- An enemy hit by a thrown body takes strike damage or loses its shield. It does not become a second thrown body, because that is the Bowling Ball wick.
+- An enemy hit by a thrown body takes strike damage or loses its shield. It does not become a second thrown body.
 - Every run leaves its own fallen lantern, so up to three can wait at once.
 - A brazier pays double once and then works like a ledge. Unlit ones show glowing coals, because a plain gray bowl disappeared against its ledge.
 - After a shove, the 14 unit limit loosens and tightens again at 0.5 units/s. Otherwise the shove would be undone at once whenever the player is far ahead.
 - Sparks fly at 26 units/s. Hell Fall's 16 is slower than the zip.
 - Our own numbers: a shield drops 3 coins, a treasure pays 25, a hidden coin 1. Tiers start at 0, 800 and 2,000 m, as in Hell Fall.
-- Secret doors wait for decision D4.
 
 **Room checker:** `RoomTests` tries every pair of rooms in every mirroring, then 1,000 whole towers. It found one real problem, a Thornball that blocked the only way up for most of its swing, and the room was changed. It counts only rings as the way up, which is stricter than the GDD.
 
@@ -191,6 +190,47 @@ For comparison, the GDD expects 550 m and 88 coins for a new player, 1,050 m and
 - Hidden coins at Bright, secret doors at White.
 - Fixed opening for the first two runs, following the GDD's 60 second table.
 - 4 Kitchens rooms, making 12.
+
+**3A built (2026-12-29).** Everything on the list above works in gray boxes: `Assets/Scenes/Game.unity`, arrow keys steer, Space hooks. Phases 3B, 3C and 3D have not started.
+
+**Choices the GDD leaves open (please confirm or change):**
+- **D3:** above the first boss, the finished rooms repeat at the harder tier. The wicks and the Stockpot come back every 1,600 m.
+- The Stockpot's theft takes up to 10 coins from the pot, never from the bank, because banked coins are always safe.
+- Page Moth left the Kitchens rooms, since it belongs to the Library. Its code and test stay for Phase 4. The room "Moth Flight" became "Spark Alley".
+- Topple pays 3 coins for the first enemy, 6 for the second, 9 for the third. The coins go into the pot, like Singed coins.
+- A secret door pays 25 coins straight to the bank. It shows only at White heat and inside the inner light ring, and only then can it be hooked.
+- Arena rings add nothing to the pot, or waiting in the arena would earn coins forever.
+- Soup hurts only while it falls. It leaves the pot right where the hero strikes, so hurting on the way up could not be dodged.
+- Warnings: 0.6 s for Soup Lob, 0.7 s for Arm Slam, 0.9 s for Boil Over, divided by 1.25 below 45% health.
+- A fallen lantern left inside the arena waits just below it.
+- Bowling Ball: the thrown enemy defeats everything it touches, shields too, and never bounces aside.
+- Each row offers three wicks from three different groups. A wick already burning is not offered again.
+
+**Checks:** 101 EditMode and 5 PlayMode tests. The room checker covers all 12 rooms in every order and mirroring, the fixed opening, and the way into and out of the arena. It found a dead-end ring in Grand Kitchen, which was moved.
+
+**Bot results (200 towers, 150 s limit).** Bots dodge the boss but not ordinary enemies.
+
+| Bot | Speed | Median height | Median coins | Sees a wick | Reaches the boss | Beats it |
+|---|---|---|---|---|---|---|
+| New: 0.8 s, fixed opening | 11.5 m/s | 1,084 m | 115 | 100% | 39% | 2% |
+| Regular: 0.7 s, drops onto braziers | 13.7 m/s | 1,042 m | 427 | 100% | 38% | 8% |
+| Steady: 0.6 s, only climbs | 17.0 m/s | 1,190 m | 84 | 100% | 81% | 28% |
+| Quick: 0.3 s, only climbs | 24.0 m/s | 1,190 m | 95 | 100% | 90% | 8% |
+| Masher: 5 taps a second, no steering | 28.7 m/s | 1,190 m | 26 | 100% | 100% | 10% |
+
+The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, and a regular one 1,050 m and 46%.
+
+- **The boss fight takes 24 to 30 s**, a little over the GDD's 20 to 25 s, and costs a bot 2 to 4 flames. Most hits are Soup Lob. People should do better, but only a playtest can show it.
+- **Careful play does not beat the boss much more often than mashing.** The masher wins 10%, the regular and quick bots 8%, the steady one 28%. Watch this in playtests.
+- **Coins are still generous:** 427 for the regular bot against the GDD's 243.
+- **Very slow players die early.** A bot that taps once a second, instead of every 0.8 s, loses all flames to the Blaze after 10 to 14 s and never sees a wick. Between hooks the hero stays above the last ring for only 0.9 s. Watch this at Gate 3 before changing the Blaze.
+- **The opening's chandelier** hits three or more enemies in about two of three runs.
+- **Topples** hit about 2.4 enemies each. The GDD calls three or more a good one. Bots aim for bolts and secret doors first, so people will use fewer of both.
+- **The first brazier** always comes with a chain of three or more, but nothing forces a landing. A bot that only climbs flies past it.
+- The theft can say "STOLEN: 0" when the pot is empty.
+- **Live check:** two real-time keyboard runs with a wick, a topple, the theft and two whole boss fights, no errors, 17 ms a frame. They used 12 flames and an early boss. The fight at 1,100 m with 3 flames was played only by the bots above.
+
+**Playtest log:** `playtest_log_3.csv`. `run_number`, `wick_rows_seen` and `opening` answer Gate 3.
 
 ### 3B. Art and animation
 - New Pixel-Core generator at `D:\Unity Projects\Pixel-core\emberhook-generator`, based on the Dungeoneers one. That already enforces a locked 32-color palette and no soft transparency.
@@ -301,9 +341,9 @@ None of these block Phase 0 or Phase 1.
 |---|---|---|---|
 | D1 | Android first, or both platforms together? | Phase 4 | Android first. This PC has no iOS module for this Unity version, and iOS builds need a Mac or a cloud build service |
 | D2 | Is the name free to use? | Phase 3 | Do the trademark check before the title art and icon |
-| D3 | What happens above the last finished floor? | Phase 3 | Repeat finished floors at the harder tier until the next one exists |
-| D4 | Which 8 wicks go in the slice, and what is behind secret doors? | Phase 3 | Two each from Hook, Lantern, Hurl and Survival. Secret door contents are yours to choose |
-| D5 | Boss attack patterns | Phase 3 for the Stockpot | The GDD gives each weakness but not the attacks. I draft, you approve |
+| D3 | What happens above the last finished floor? | Phase 3 | Repeat finished floors at the harder tier until the next one exists. **Built this way, not yet confirmed** |
+| D4 | Which 8 wicks go in the slice, and what is behind secret doors? | Phase 3 | **Decided:** Long Rope, Double Knot, Wildfire, Twin Flame, Bowling Ball, Bad Taste, Spare Candle, Warm Heart. A secret door pays 25 coins |
+| D5 | Boss attack patterns | Phase 3 for the Stockpot | **Decided for the Stockpot:** Soup Lob and Arm Slam, then Boil Over below 45% health |
 | D6 | Fish Audio's role and plan | Phase 3 | Its public API lists no music or sound effect endpoint, and Hell Fall's notes say the free plan is non-commercial. Use it only for creature voices on a paid plan, or not at all |
 | D7 | How often do wick choices appear? | Phase 4 | The pacing chart shows one per floor. A typical skilled run (2,280 m) sees only two, so fusions would be rare. Favour the matching half in the second offer |
 | D8 | Middle upgrade levels, mastery and starting wick prices | Phase 4 | Set them from Phase 3 income data |

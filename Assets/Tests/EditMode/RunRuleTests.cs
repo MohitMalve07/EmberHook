@@ -150,7 +150,7 @@ namespace EmberHook.Tests
             for (uint seed = 0; seed < 50; seed++)
             {
                 var tower = new Tower(seed, _tuning);
-                tower.BuildTo(500f);
+                tower.BuildTo(270f);
                 enemy = tower.Enemies.FirstOrDefault(e => e.Type == type && tower.Enemies.All(o => o == e || Vector2.Distance(o.Position, e.Position) > 2.5f));
                 if (enemy != null) return tower;
             }

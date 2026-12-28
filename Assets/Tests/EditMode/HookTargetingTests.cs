@@ -8,7 +8,7 @@ namespace EmberHook.Tests
         private readonly ClimbTuning _tuning = TestTuning.Load();
 
         private HookTarget Pick(float aim, HookTarget framed, HookTarget ignore, params HookTarget[] rings) =>
-            HookTargeting.Pick(rings, Vector2.zero, aim, framed, ignore, _tuning);
+            HookTargeting.Pick(rings, Vector2.zero, aim, framed, ignore, _tuning.hookReach, _tuning);
 
         private static HookTarget Ring(float x, float y) => new(new Vector2(x, y));
 

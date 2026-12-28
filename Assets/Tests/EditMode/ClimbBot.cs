@@ -23,9 +23,9 @@ namespace EmberHook.Tests
 
         public ClimbBot(ClimbTuning tuning) => _tuning = tuning;
 
-        public ClimbRun Play(uint seed, float limit = 90f, System.Func<ClimbRun, bool> until = null, IReadOnlyList<FallenLantern> lanterns = null)
+        public ClimbRun Play(uint seed, float limit = 90f, System.Func<ClimbRun, bool> until = null, IReadOnlyList<FallenLantern> lanterns = null, bool opening = false)
         {
-            var run = new ClimbRun(seed, _tuning, lanterns);
+            var run = new ClimbRun(seed, _tuning, lanterns, opening);
             while (!run.Ended && run.Seconds < limit)
             {
                 run.Step(Decide(run));
@@ -53,7 +53,10 @@ namespace EmberHook.Tests
             if (Steers)
             {
                 HookTarget goal = Goal(run);
-                if (goal != null) steer = Mathf.Clamp((goal.Position.x - hero.Position.x) / 2f, -1f, 1f);
+                bool soup = run.Fight != null && DodgeBlob(run, out steer);
+                if (soup) _air = Mathf.Min(_air, Rhythm - ClimbRun.StepTime); // waits for the soup to pass
+                else if (run.Fight != null && Dodge(run, out float away)) steer = away;
+                else if (goal != null) steer = Mathf.Clamp((goal.Position.x - hero.Position.x) / 2f, -1f, 1f);
             }
             bool press = _seen != null && !(Steers && hero.FrameBlocked) && _air >= Rhythm
                 && _seenFor >= Mathf.Min(Rhythm, ReadTime) && _sinceTap >= TapGap;
@@ -68,7 +71,7 @@ namespace EmberHook.Tests
             float bestScore = float.MinValue;
             foreach (HookTarget target in run.Tower.Targets)
             {
-                if (target.Gone || target.Position.y <= from.y || Vector2.Distance(target.Position, from) > _tuning.hookReach) continue;
+                if (!target.Available || target.Position.y <= from.y || Vector2.Distance(target.Position, from) > run.Hero.Reach) continue;
                 if (run.Tower.RopeBlocked(from, target.Position)) continue;
                 float score = target.Position.y;
                 if (target.Kind >= TargetKind.FallenLantern) score += 200f;
@@ -78,6 +81,35 @@ namespace EmberHook.Tests
                 bestScore = score;
             }
             return best;
+        }
+
+        /// <summary>Leaves the side of the arm, and heads for the lane that stays cool.</summary>
+        private bool Dodge(ClimbRun run, out float steer)
+        {
+            Stockpot boss = run.Fight;
+            float x = run.Hero.Position.x;
+            steer = 0f;
+            if (boss.Attack == PotAttack.ArmSlam) steer = x * boss.ArmSide > -1f ? -boss.ArmSide : 0f;
+            else if (boss.Attack == PotAttack.BoilOver) steer = Mathf.Clamp(WickRow.LaneX(boss.SafeLane, _tuning.shaftHalfWidth) - x, -1f, 1f);
+            else return false;
+            return true;
+        }
+
+        private static bool DodgeBlob(ClimbRun run, out float steer)
+        {
+            steer = 0f;
+            foreach (Stockpot.Blob blob in run.Fight.Blobs)
+            {
+                float drop = blob.Position.y - run.Hero.Position.y;
+                float rise = blob.Velocity.y;
+                float root = rise * rise + 2f * Stockpot.BlobGravity * drop;
+                if (root < 0f) continue; // it no longer gets this high
+                float x = run.Hero.Position.x - (blob.Position.x + blob.Velocity.x * (rise + Mathf.Sqrt(root)) / Stockpot.BlobGravity);
+                if (Mathf.Abs(x) > 1f) continue;
+                steer = x < 0f ? -1f : 1f;
+                return true;
+            }
+            return false;
         }
 
         private static Ledge BrazierBelow(ClimbRun run)

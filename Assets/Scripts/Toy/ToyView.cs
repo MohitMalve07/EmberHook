@@ -15,6 +15,7 @@ namespace EmberHook
 
         private const float HeroAboveBottom = 8f;
         private const float CameraSpeed = 12f;
+        private const float BelowArena = 1.5f;
         private const float FrameMoveTime = 0.05f;
         private const float BlinkRate = 12f;
         private const float TurnRate = 10f;
@@ -84,7 +85,7 @@ namespace EmberHook
         {
             _heroBefore = run.Hero.Position;
             _framed = null;
-            _cameraY = CameraGoal(run.Hero.Position.y);
+            _cameraY = CameraGoal(run, run.Hero.Position.y);
         }
 
         public void BeforeStep(ClimbRun run) => _heroBefore = run.Hero.Position;
@@ -97,7 +98,7 @@ namespace EmberHook
             heroBody.SetActive(!run.Safe || run.Ended || Mathf.Repeat(run.Seconds * BlinkRate, 2f) < 1f);
             lantern.color = FlameColors[(int)run.Heat];
 
-            _cameraY = Mathf.Lerp(_cameraY, CameraGoal(heroAt.y), 1f - Mathf.Exp(-CameraSpeed * Time.deltaTime));
+            _cameraY = Mathf.Lerp(_cameraY, CameraGoal(run, heroAt.y), 1f - Mathf.Exp(-CameraSpeed * Time.deltaTime));
             viewCamera.transform.position = new Vector3(0f, _cameraY, -10f);
             walls.position = new Vector3(0f, Mathf.Floor(_cameraY / 1.25f) * 1.25f, 0f); // the brick pattern repeats every 20 px
             blaze.position = new Vector3(0f, run.Blaze.Y, 0f);
@@ -120,9 +121,10 @@ namespace EmberHook
             for (int i = 0; i < run.Tower.Targets.Count; i++)
             {
                 HookTarget target = run.Tower.Targets[i];
-                if (target.Gone || target.Kind == TargetKind.Enemy) continue;
+                if (target.Gone) continue;
                 if (target.Kind == TargetKind.Ring) _rings.Place(target.Position);
-                else _prizes.Place(target.Position).sprite = target.Kind == TargetKind.Treasure ? treasure : fallenLantern;
+                else if (target.Kind == TargetKind.Treasure) _prizes.Place(target.Position).sprite = treasure;
+                else if (target.Kind == TargetKind.FallenLantern) _prizes.Place(target.Position).sprite = fallenLantern;
             }
             for (int i = 0; i < run.Tower.Ledges.Count; i++)
             {
@@ -185,6 +187,11 @@ namespace EmberHook
             rope.SetPosition(1, Vector2.Lerp(from, climber.Hooked.Position, reached));
         }
 
-        private float CameraGoal(float heroY) => heroY - HeroAboveBottom + viewCamera.orthographicSize;
+        private float CameraGoal(ClimbRun run, float heroY)
+        {
+            // A boss fight holds still. Taller screens show more above the arena, behind the chain and the pot.
+            float bottom = run.Fight != null ? run.Fight.Bottom - BelowArena : heroY - HeroAboveBottom;
+            return bottom + viewCamera.orthographicSize;
+        }
     }
 }

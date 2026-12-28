@@ -16,8 +16,12 @@ namespace EmberHook
         private const float PanelDelay = 0.4f; // a panic tap must not skip the result
         private const float LongestFrame = 0.1f;
 
+        /// <summary>How many runs this player has finished. Tests point it elsewhere.</summary>
+        public static string RunsKey { get; set; } = "runs_finished";
+
         [SerializeField] private ClimbTuning tuning;
         [SerializeField] private ToyView view;
+        [SerializeField] private KitchenView kitchen;
         [SerializeField] private RectTransform hookButton;
         [SerializeField] private ToyHud hud;
         [SerializeField] private CanvasGroup panel;
@@ -30,6 +34,7 @@ namespace EmberHook
         private bool _playing;
         private bool _keyPressed;
         private float _unspent;
+        private float _slowLeft;
         private float _endedAt = -1f;
         private float _waitBefore;
         private List<FallenLantern> _lanterns;
@@ -91,6 +96,7 @@ namespace EmberHook
             _thumbs = new ThumbControls(Control, Screen.width, tuning.aimMemory);
             _keyPressed = false;
             _unspent = 0f;
+            _slowLeft = 0f;
             _playing = true;
             ShowPanel(false);
         }
@@ -98,8 +104,9 @@ namespace EmberHook
         private void NewRun()
         {
             _lanterns = FallenLanterns.Load();
-            Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), tuning, _lanterns);
+            Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), tuning, _lanterns, PlayerPrefs.GetInt(RunsKey, 0) < tuning.openingRuns);
             view.Begin(Run);
+            kitchen.Begin(Run);
             hud.Begin(Run);
         }
 
@@ -110,7 +117,9 @@ namespace EmberHook
             resultText.text = $"{Run.Height} M\n{Run.Pot.Banked} COINS, CHAIN {Run.Hero.LongestChain}";
             if (Run.Started)
             {
-                PlaytestLog.Append(PlaytestLog.Row(Run, Control, cause, _waitBefore));
+                int number = PlayerPrefs.GetInt(RunsKey, 0) + 1;
+                PlayerPrefs.SetInt(RunsKey, number);
+                PlaytestLog.Append(PlaytestLog.Row(Run, number, Control, cause, _waitBefore));
                 FallenLanterns.Save(FallenLanterns.AfterRun(_lanterns, Run.Height, Run.Pot.Banked, tuning));
             }
             ShowPanel(true);
@@ -129,6 +138,7 @@ namespace EmberHook
             else if (!panel.interactable && Time.unscaledTime - _endedAt >= PanelDelay) panel.interactable = true;
 
             view.Draw(Run, _unspent / ClimbRun.StepTime);
+            kitchen.Draw(Run);
             hud.Draw(Run);
         }
 
@@ -148,7 +158,10 @@ namespace EmberHook
                 held |= keys.spaceKey.isPressed;
             }
 
-            _unspent += Mathf.Min(Time.deltaTime, LongestFrame);
+            float passed = Mathf.Min(Time.deltaTime, LongestFrame);
+            float slow = Mathf.Min(passed, _slowLeft);
+            _slowLeft -= slow;
+            _unspent += passed - slow + slow * tuning.slowRate;
             while (_unspent >= ClimbRun.StepTime && !Run.Ended)
             {
                 _unspent -= ClimbRun.StepTime;
@@ -157,6 +170,7 @@ namespace EmberHook
                 bool pressed = _thumbs.TakePress() | _keyPressed;
                 _keyPressed = false;
                 Run.Step(new ClimbInput { Steer = steer, Aim = aim, HookPressed = pressed, HookHeld = held });
+                _slowLeft = Mathf.Max(_slowLeft, Run.TakeSlow());
             }
             if (Run.Ended) End(Run.EndCause);
         }

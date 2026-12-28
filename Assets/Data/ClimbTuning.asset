@@ -62,6 +62,37 @@ MonoBehaviour:
   coinPickupRadius: 0.9
   fallenLanternShare: 0.25
   fallenLanternRuns: 3
+  toppleMaxSpeed: 22
+  toppleCoins: 3
+  singedGap: 0.5
+  singedCoins: 3
+  singedEvery: 2
+  singedSlow: 0.08
+  hitSlow: 0.05
+  slowRate: 0.15
+  firstWickMeters: 300
+  wickSight: 12
+  wickSinkSpeed: 1.6
+  longRopeReach: 1.5
+  doubleKnotReach: 3.5
+  badTasteShove: 2
+  warmHeartEvery: 3
+  floorMeters: 1600
+  theftMeters: 500
+  theftCoins: 10
+  bossMeters: 1100
+  bossCoins: 40
+  bossHealth: 60
+  bossOpenTime: 5
+  bossShutTime: 1.5
+  bossAngryShare: 0.45
+  bossAngrySpeed: 1.25
+  bossAttackEvery: 2.4
+  bossLobWarning: 0.6
+  bossSlamWarning: 0.7
+  bossSlamTime: 0.45
+  bossBoilWarning: 0.9
+  bossBoilTime: 1
   warningTime: 0.35
   mothSpeed: 2.2
   mothChaseSpeed: 3
@@ -70,6 +101,7 @@ MonoBehaviour:
   thornSwingTime: 3.2
   thornRopeLength: 2.2
   rooms: {fileID: 11400000, guid: 8d7057f7d3541d446a9cf75423724c20, type: 2}
+  openingRuns: 2
   tierStartMeters: 0000000020030000d0070000i
   currentTierShare: 0.7
   brazierEveryMeters: 200

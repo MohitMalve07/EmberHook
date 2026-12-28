@@ -12,18 +12,18 @@ namespace EmberHook.Tests
         private const float Limit = 90f;
         private readonly ClimbTuning _tuning = TestTuning.Load();
 
-        private ClimbRun Play(uint seed, float rhythm, bool steers, float tapGap = 0f) =>
-            new ClimbBot(_tuning) { Rhythm = rhythm, Steers = steers, TapGap = tapGap }.Play(seed, Limit);
+        private ClimbRun Play(uint seed, float rhythm, bool steers, float tapGap = 0f, float limit = Limit) =>
+            new ClimbBot(_tuning) { Rhythm = rhythm, Steers = steers, TapGap = tapGap }.Play(seed, limit);
 
         private static float Speed(List<ClimbRun> runs) => runs.Sum(r => (float)r.Height) / runs.Sum(r => r.Seconds);
 
-        private List<ClimbRun> PlayMany(string name, float rhythm, bool steers, float tapGap = 0f)
+        private List<ClimbRun> PlayMany(string name, float rhythm, bool steers, float tapGap = 0f, float limit = Limit)
         {
-            List<ClimbRun> runs = Enumerable.Range(1, Runs).Select(seed => Play((uint)seed, rhythm, steers, tapGap)).ToList();
+            List<ClimbRun> runs = Enumerable.Range(1, Runs).Select(seed => Play((uint)seed, rhythm, steers, tapGap, limit)).ToList();
             float Median(System.Func<ClimbRun, float> value) => runs.Select(value).OrderBy(v => v).ElementAt(Runs / 2);
             TestContext.WriteLine($"{name}: speed {Speed(runs):F1} m/s, " +
                 $"median {Median(r => r.Height):F0} m in {Median(r => r.Seconds):F0} s, longest chain {Median(r => r.Hero.LongestChain):F0}, " +
-                $"still climbing at {Limit:F0} s {runs.Count(r => !r.Ended)}/{Runs}");
+                $"still climbing at {limit:F0} s {runs.Count(r => !r.Ended)}/{Runs}");
             return runs;
         }
 
@@ -38,7 +38,7 @@ namespace EmberHook.Tests
         [Test]
         public void MashingWithoutLookingEndsTheRun()
         {
-            List<ClimbRun> runs = PlayMany("masher, 5 taps a second, no steering", 0f, false, 0.2f);
+            List<ClimbRun> runs = PlayMany("masher, 5 taps a second, no steering", 0f, false, 0.2f, 150f); // boss fights take a while
             Assert.Greater(runs.Count(r => r.Ended), Runs * 9 / 10);
         }
 

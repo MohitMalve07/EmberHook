@@ -21,6 +21,7 @@ namespace EmberHook.Tests
         private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
         private string _realLog;
         private string _realLanterns;
+        private string _realRuns;
         private int _savedControl;
         private int _nextTouch = 1;
         private ToyGame _game;
@@ -43,6 +44,9 @@ namespace EmberHook.Tests
             _realLanterns = FallenLanterns.Key;
             FallenLanterns.Key = "test_fallen_lanterns";
             PlayerPrefs.DeleteKey(FallenLanterns.Key);
+            _realRuns = ToyGame.RunsKey;
+            ToyGame.RunsKey = "test_runs_finished";
+            PlayerPrefs.DeleteKey(ToyGame.RunsKey);
 
             yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
@@ -57,6 +61,8 @@ namespace EmberHook.Tests
             PlaytestLog.FilePath = _realLog;
             PlayerPrefs.DeleteKey(FallenLanterns.Key);
             FallenLanterns.Key = _realLanterns;
+            PlayerPrefs.DeleteKey(ToyGame.RunsKey);
+            ToyGame.RunsKey = _realRuns;
             PlayerPrefs.SetInt(ControlKey, _savedControl);
             InputSystem.RemoveDevice(_screen);
             InputSystem.RemoveDevice(_keys);
@@ -123,7 +129,7 @@ namespace EmberHook.Tests
             string[] log = File.ReadAllLines(PlaytestLog.FilePath);
             Assert.AreEqual(2, log.Length, "a header and one run");
             Assert.AreEqual(log[0].Split(',').Length, log[1].Split(',').Length);
-            StringAssert.Contains(",Button,", log[1]);
+            StringAssert.Contains(",1,True,Button,", log[1], "the first run uses the fixed opening");
             StringAssert.Contains(",Blaze,", log[1]);
         }
 

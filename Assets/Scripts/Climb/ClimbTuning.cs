@@ -88,6 +88,50 @@ namespace EmberHook
         [Tooltip("The next run, then two more.")]
         public int fallenLanternRuns = 3;
 
+        [Header("Topple")]
+        public float toppleMaxSpeed = 22f;
+        [Tooltip("Into the pot. The first enemy crushed pays this, the second twice this, and so on.")]
+        public int toppleCoins = 3;
+
+        [Header("Near misses and slow motion")]
+        public float singedGap = 0.5f;
+        public int singedCoins = 3;
+        public float singedEvery = 2f;
+        public float singedSlow = 0.08f;
+        [Tooltip("Strikes and injuries.")]
+        public float hitSlow = 0.05f;
+        [Range(0f, 1f)] public float slowRate = 0.15f;
+
+        [Header("Wicks")]
+        public float firstWickMeters = 300f;
+        [Tooltip("How far above the hero a row starts to sink.")]
+        public float wickSight = 12f;
+        public float wickSinkSpeed = 1.6f;
+        public float longRopeReach = 1.5f;
+        public float doubleKnotReach = 3.5f;
+        public float badTasteShove = 2f;
+        public int warmHeartEvery = 3;
+
+        [Header("Floor and Stockpot")]
+        [Tooltip("Wicks and the boss come back at the same heights on every floor.")]
+        public float floorMeters = 1600f;
+        public float theftMeters = 500f;
+        public int theftCoins = 10;
+        public float bossMeters = 1100f;
+        public int bossCoins = 40;
+        public float bossHealth = 60f;
+        public float bossOpenTime = 5f;
+        public float bossShutTime = 1.5f;
+        [Range(0f, 1f)] public float bossAngryShare = 0.45f;
+        [Tooltip("Speeds up everything, warnings too. No warning may end up shorter than the warning time.")]
+        public float bossAngrySpeed = 1.25f;
+        public float bossAttackEvery = 2.4f;
+        public float bossLobWarning = 0.6f;
+        public float bossSlamWarning = 0.7f;
+        public float bossSlamTime = 0.45f;
+        public float bossBoilWarning = 0.9f;
+        public float bossBoilTime = 1f;
+
         [Header("Enemies")]
         public float warningTime = 0.35f;
         public float mothSpeed = 2.2f;
@@ -99,6 +143,8 @@ namespace EmberHook
 
         [Header("Tower")]
         public RoomSet rooms;
+        [Tooltip("How many first runs use the fixed opening.")]
+        public int openingRuns = 2;
         [Tooltip("Height where each harder tier begins.")]
         public int[] tierStartMeters = { 0, 800, 2000 };
         [Range(0f, 1f)] public float currentTierShare = 0.7f;

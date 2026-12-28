@@ -15,6 +15,16 @@ namespace EmberHook
 
         public void HookEnemy(int chain) => Held += Mathf.Min(chain, GrowthEnds) + 2;
 
+        public void Add(int coins) => Held += coins;
+
+        /// <returns>What was really there to take.</returns>
+        public int Steal(int coins)
+        {
+            int taken = Mathf.Min(coins, Held);
+            Held -= taken;
+            return taken;
+        }
+
         public void Bank(int coins) => Banked += coins;
 
         /// <returns>The coins paid.</returns>

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -33,11 +34,15 @@ namespace EmberHook
         private readonly List<Enemy> _enemies = new();
         private readonly List<Ledge> _ledges = new();
         private readonly List<Vector2> _hiddenCoins = new();
+        private readonly List<Topple> _topples = new();
+        private readonly List<HookTarget> _doors = new();
+        private readonly Queue<Room> _opening = new();
         private readonly List<Room> _choices = new();
         private readonly SeededRng _rng;
         private readonly ClimbTuning _tuning;
         private float _nextRoomY = FirstRoomY;
         private float _nextBrazierY;
+        private float _nextBossY;
         private Room _lastRoom;
         private bool _lastMirror;
         private int _mirrorStreak;
@@ -48,12 +53,20 @@ namespace EmberHook
         public IReadOnlyList<Enemy> Enemies => _enemies;
         public IReadOnlyList<Ledge> Ledges => _ledges;
         public IReadOnlyList<Vector2> HiddenCoins => _hiddenCoins;
+        public IReadOnlyList<Topple> Topples => _topples;
+        public IReadOnlyList<HookTarget> SecretDoors => _doors;
+        /// <summary>The boss of the arena built last, or null. Nothing is built above it until it is beaten.</summary>
+        public Stockpot Boss { get; private set; }
 
-        public Tower(uint seed, ClimbTuning tuning)
+        /// <param name="opening">Starts with the fixed rooms that teach the hook.</param>
+        public Tower(uint seed, ClimbTuning tuning, bool opening = false)
         {
             _rng = new SeededRng(seed);
             _tuning = tuning;
             _nextBrazierY = BrazierStep;
+            _nextBossY = tuning.bossMeters / tuning.metersPerUnit;
+            if (opening)
+                foreach (string name in tuning.rooms.opening) _opening.Enqueue(Array.Find(tuning.rooms.rooms, r => r.name == name));
             _ledges.Add(new Ledge(Vector2.zero, tuning.shaftHalfWidth) { Landed = true, Passed = true });
             AddRing(new Vector2(0f, tuning.heroHalfHeight + 3f));
         }
@@ -62,7 +75,11 @@ namespace EmberHook
 
         public void BuildTo(float height)
         {
-            while (_nextRoomY < height) AddRoom();
+            while (_nextRoomY < height && (Boss == null || Boss.Beaten))
+            {
+                if (_nextRoomY >= _nextBossY) AddArena();
+                else AddRoom();
+            }
         }
 
         public void RemoveBelow(float height)
@@ -77,17 +94,30 @@ namespace EmberHook
                 if (_ledges[i].Top.y < height) _ledges.RemoveAt(i);
             for (int i = _hiddenCoins.Count - 1; i >= 0; i--)
                 if (_hiddenCoins[i].y < height) _hiddenCoins.RemoveAt(i);
+            for (int i = _topples.Count - 1; i >= 0; i--)
+                if (_topples[i].Body.y < height) RemoveTopple(i);
+            for (int i = _doors.Count - 1; i >= 0; i--)
+                if (_doors[i].Gone || _doors[i].Position.y < height) _doors.RemoveAt(i);
         }
 
         /// <summary>For things that are not part of a room, such as a fallen lantern.</summary>
         public void AddTarget(HookTarget target) => _targets.Add(target);
+
+        public void AddRing(Vector2 position)
+        {
+            var ring = new HookTarget(position);
+            _rings.Add(ring);
+            _targets.Add(ring);
+        }
+
+        public void RemoveLedge(Ledge ledge) => _ledges.Remove(ledge);
 
         public void TakeHiddenCoin(int index) => _hiddenCoins.RemoveAt(index);
 
         public bool RopeBlocked(Vector2 from, Vector2 to)
         {
             for (int i = 0; i < _enemies.Count; i++)
-                if (_enemies[i].Type == EnemyKind.Thornball && Blocks(_enemies[i].Position, _enemies[i].Radius, from, to)) return true;
+                if (!_enemies[i].Gone && _enemies[i].Type == EnemyKind.Thornball && Blocks(_enemies[i].Position, _enemies[i].Radius, from, to)) return true;
             return false;
         }
 
@@ -101,6 +131,11 @@ namespace EmberHook
         private void AddRoom()
         {
             int tier = _tuning.TierAt(_nextRoomY * _tuning.metersPerUnit);
+            if (_opening.Count > 0)
+            {
+                Place(_opening.Dequeue(), tier, false);
+                return;
+            }
             int wanted = tier == 0 || _rng.NextFloat() < _tuning.currentTierShare ? tier : _rng.NextInt(0, tier);
             _choices.Clear();
             foreach (Room candidate in _tuning.rooms.rooms)
@@ -111,32 +146,62 @@ namespace EmberHook
             if (_mirrorStreak >= LongestMirrorStreak) mirror = !_lastMirror;
             _mirrorStreak = mirror == _lastMirror ? _mirrorStreak + 1 : 1;
             _lastMirror = mirror;
-            _lastRoom = room;
 
-            Vector2 Place(Vector2 local) => new(mirror ? -local.x : local.x, local.y + _nextRoomY);
-            foreach (Vector2 ring in room.rings) AddRing(Place(ring));
+            Place(room, tier, mirror);
+        }
+
+        private void Place(Room room, int tier, bool mirror)
+        {
+            _lastRoom = room;
+            Vector2 At(Vector2 local) => new(mirror ? -local.x : local.x, local.y + _nextRoomY);
+            foreach (Vector2 ring in room.rings) AddRing(At(ring));
             foreach (LedgeSpot spot in room.ledges)
             {
-                Vector2 top = Place(spot.top);
-                bool brazier = top.y >= _nextBrazierY;
-                if (brazier) _nextBrazierY += BrazierStep;
+                Vector2 top = At(spot.top);
+                bool due = top.y >= _nextBrazierY;
+                if (due) _nextBrazierY += BrazierStep;
+                else if (spot.brazier) _nextBrazierY = top.y + BrazierStep;
+                bool brazier = due || spot.brazier;
                 _ledges.Add(new Ledge(top, spot.halfWidth, brazier));
             }
             foreach (EnemySpot spot in room.enemies)
             {
-                var enemy = new Enemy(spot.type, Place(spot.at), tier, _rng.NextFloat(), _tuning);
+                var enemy = new Enemy(spot.type, At(spot.at), tier, _rng.NextFloat(), _tuning);
                 _enemies.Add(enemy);
                 if (enemy.Hookable) _targets.Add(enemy);
             }
-            foreach (Vector2 coin in room.hiddenCoins) _hiddenCoins.Add(Place(coin));
+            foreach (Vector2 coin in room.hiddenCoins) _hiddenCoins.Add(At(coin));
+            foreach (ToppleSpot spot in room.topples)
+            {
+                var topple = new Topple(spot.type, At(spot.bolt), At(spot.body), spot.halfWidth);
+                _topples.Add(topple);
+                _targets.Add(topple);
+                if (topple.Ledge != null) _ledges.Add(topple.Ledge);
+            }
+            foreach (Vector2 door in room.secretDoors)
+            {
+                var target = new HookTarget(At(door), TargetKind.SecretDoor) { Hidden = true };
+                _doors.Add(target);
+                _targets.Add(target);
+            }
             _nextRoomY += room.height;
         }
 
-        private void AddRing(Vector2 position)
+        private void AddArena()
         {
-            var ring = new HookTarget(position);
-            _rings.Add(ring);
-            _targets.Add(ring);
+            Room arena = _tuning.rooms.arena;
+            foreach (Vector2 ring in arena.rings) AddRing(ring + Vector2.up * _nextRoomY);
+            Boss = new Stockpot(_nextRoomY, _tuning);
+            _targets.Add(Boss.Lid);
+            _targets.Add(Boss.Soup);
+            _nextRoomY += arena.height;
+            _nextBossY += _tuning.floorMeters / _tuning.metersPerUnit;
+        }
+
+        private void RemoveTopple(int index)
+        {
+            _targets.Remove(_topples[index]);
+            _topples.RemoveAt(index);
         }
     }
 }

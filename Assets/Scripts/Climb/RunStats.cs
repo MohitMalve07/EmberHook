@@ -1,6 +1,6 @@
 namespace EmberHook
 {
-    /// <summary>What the second playtest measures.</summary>
+    /// <summary>What a playtest measures.</summary>
     public sealed class RunStats
     {
         public int LedgesLanded;
@@ -17,5 +17,16 @@ namespace EmberHook
         public int HurtByEnemies;
         public int LanternsClaimed;
         public Heat BestHeat;
+        public int Topples;
+        public int ToppleHits;
+        public int Singed;
+        public int DoorsOpened;
+        public int WickRowsSeen;
+        public int CoinsStolen;
+        public int BossesReached;
+        public int BossesBeaten;
+        /// <summary>All boss fights together.</summary>
+        public float BossSeconds;
+        public int HurtByBoss;
     }
 }

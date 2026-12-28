@@ -13,7 +13,7 @@ namespace EmberHook
         /// <param name="framed">The target shown now. It wins near ties so the frame does not flicker.</param>
         /// <param name="ignore">The target being used, which cannot be picked again yet.</param>
         public static HookTarget Pick(IReadOnlyList<HookTarget> targets, Vector2 from, float aim,
-            HookTarget framed, HookTarget ignore, ClimbTuning tuning)
+            HookTarget framed, HookTarget ignore, float reach, ClimbTuning tuning)
         {
             bool steering = Mathf.Abs(aim) >= tuning.steerAimThreshold;
             float tilt = aim * tuning.maxAimAngle * Mathf.Deg2Rad;
@@ -25,10 +25,10 @@ namespace EmberHook
             for (int i = 0; i < targets.Count; i++)
             {
                 HookTarget target = targets[i];
-                if (target == ignore) continue;
+                if (target == ignore || !target.Available) continue;
                 Vector2 offset = target.Position - from;
                 float distance = offset.magnitude;
-                if (offset.y < 0f || distance > tuning.hookReach) continue;
+                if (offset.y < 0f || distance > reach) continue;
 
                 float score = steering ? Vector2.Angle(aimDirection, offset) : distance;
                 if (target == framed) score *= 1f - tuning.switchMargin;

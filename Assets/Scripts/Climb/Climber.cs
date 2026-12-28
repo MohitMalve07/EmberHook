@@ -40,6 +40,8 @@ namespace EmberHook
         /// <summary>The target the rope is on, or null.</summary>
         public HookTarget Hooked { get; private set; }
         public bool Recharging => _recharge > 0f;
+        /// <summary>How far the hook looks. A wick makes it longer.</summary>
+        public float Reach { get; internal set; }
 
         // What happened in the last step.
         public HookTarget ArrivedAt { get; private set; }
@@ -59,6 +61,7 @@ namespace EmberHook
         {
             _tuning = tuning;
             Position = position;
+            Reach = tuning.hookReach;
             Grounded = true;
         }
 
@@ -68,7 +71,7 @@ namespace EmberHook
             ArrivedAt = null;
             LandedOn = null;
             RopeBounced = false;
-            if (Framed != null && Framed.Gone) Pick(input.Aim, tower); // it died since the last step
+            if (Framed != null && !Framed.Available) Pick(input.Aim, tower); // it changed since the last step
 
             switch (State)
             {
@@ -118,7 +121,7 @@ namespace EmberHook
         {
             // While the rope is out, show the target that will be next from the ring.
             Vector2 from = Hooked != null ? Hooked.Position : Position;
-            Framed = HookTargeting.Pick(tower.Targets, from, aim, Framed, _used, _tuning);
+            Framed = HookTargeting.Pick(tower.Targets, from, aim, Framed, _used, Reach, _tuning);
             FrameBlocked = Framed != null && tower.RopeBlocked(from, Framed.Position);
         }
 
