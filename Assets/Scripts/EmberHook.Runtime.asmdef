@@ -1,0 +1,7 @@
+{
+    "name": "EmberHook.Runtime",
+    "rootNamespace": "EmberHook",
+    "references": [
+        "UnityEngine.UI"
+    ]
+}

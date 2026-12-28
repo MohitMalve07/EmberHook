@@ -1,0 +1,10 @@
+{
+    "name": "EmberHook.Editor",
+    "rootNamespace": "EmberHook.Editor",
+    "references": [
+        "EmberHook.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}
