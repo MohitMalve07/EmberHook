@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a0eda52d5559ee42ace61d46bd9277d, type: 3}
+  m_Name: ClimbTuning
+  m_EditorClassIdentifier: EmberHook.Runtime::EmberHook.ClimbTuning
+  metersPerUnit: 4
+  shaftHalfWidth: 4.35
+  heroHalfWidth: 0.4
+  heroHalfHeight: 0.75
+  steerSpeed: 6.4
+  groundAccel: 52
+  airAccel: 32
+  airDrag: 10
+  gravity: 22
+  maxFallSpeed: 9.5
+  hookReach: 6
+  hookFlightTime: 0.06
+  zipSpeed: 18
+  launchSpeed: 10
+  missRecharge: 0.5
+  missHover: 0.15
+  maxAimAngle: 60
+  steerAimThreshold: 0.15
+  switchMargin: 0.15
+  aimMemory: 0.25
+  swingMinHold: 0.2
+  swingRadius: 1.25
+  swingGrowTime: 0.12
+  swingLaunchBonus: 1.25
+  lineSpeedMeters: 10
+  lineStartGap: 8
+  lineMaxGap: 14
+  ringRiseMin: 2.6
+  ringRiseMax: 4.4
+  ringLinkMax: 5.5
+  ringWallMargin: 1
+  forkChance: 0.45
+  ledgeEveryMin: 3
+  ledgeEveryMax: 5
+  ledgeHalfWidthMin: 1.1
+  ledgeHalfWidthMax: 1.5

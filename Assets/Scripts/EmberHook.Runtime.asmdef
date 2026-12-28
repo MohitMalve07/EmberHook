@@ -2,6 +2,7 @@
     "name": "EmberHook.Runtime",
     "rootNamespace": "EmberHook",
     "references": [
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.InputSystem"
     ]
 }

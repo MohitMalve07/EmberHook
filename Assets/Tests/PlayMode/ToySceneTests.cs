@@ -1,0 +1,154 @@
+using System.Collections;
+using System.IO;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using TouchPhase = UnityEngine.InputSystem.TouchPhase;
+
+namespace EmberHook.Tests
+{
+    /// <summary>Plays the real scene with a real touch device.</summary>
+    public class ToySceneTests
+    {
+        private const string ControlKey = "toy_hook_control";
+        private Touchscreen _screen;
+        private InputSettings.BackgroundBehavior _background;
+        private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
+        private string _realLog;
+        private int _savedControl;
+        private int _nextTouch = 1;
+        private ToyGame _game;
+
+        [UnitySetUp]
+        public IEnumerator Load()
+        {
+            // Lets the test pass while the Editor window is in the background.
+            _background = InputSystem.settings.backgroundBehavior;
+            _editorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            _screen = InputSystem.AddDevice<Touchscreen>();
+
+            _savedControl = PlayerPrefs.GetInt(ControlKey, 0);
+            _realLog = PlaytestLog.FilePath;
+            PlaytestLog.FilePath = Path.Combine(Application.temporaryCachePath, "test_playtest_log.csv");
+            File.Delete(PlaytestLog.FilePath);
+
+            yield return SceneManager.LoadSceneAsync("Game");
+            yield return null;
+            _game = Object.FindAnyObjectByType<ToyGame>();
+        }
+
+        [UnityTearDown]
+        public IEnumerator Unload()
+        {
+            Object.Destroy(_game.gameObject); // so leaving Play mode does not log this run
+            yield return null;
+            PlaytestLog.FilePath = _realLog;
+            PlayerPrefs.SetInt(ControlKey, _savedControl);
+            InputSystem.RemoveDevice(_screen);
+            InputSystem.settings.backgroundBehavior = _background;
+            InputSystem.settings.editorInputBehaviorInPlayMode = _editorInput;
+        }
+
+        private void Touch(int id, TouchPhase phase, Vector2 at) =>
+            InputSystem.QueueStateEvent(_screen, new TouchState { touchId = id, phase = phase, position = at });
+
+        private IEnumerator Tap(Vector2 at)
+        {
+            int id = _nextTouch++;
+            Touch(id, TouchPhase.Began, at);
+            yield return null;
+            yield return null;
+            Touch(id, TouchPhase.Ended, at);
+            yield return null;
+            yield return null;
+        }
+
+        private static Vector2 Middle(string name)
+        {
+            var rect = (RectTransform)GameObject.Find(name).transform;
+            return rect.TransformPoint(rect.rect.center);
+        }
+
+        [UnityTest]
+        public IEnumerator ButtonHooksTheFramedRingAndTheRunEndsAndRestarts()
+        {
+            _game.SetControl(HookControl.Button);
+            yield return null;
+            yield return Tap(Middle("Climb"));
+            Assert.IsTrue(_game.Playing, "the Climb button starts the run");
+
+            var view = Object.FindAnyObjectByType<ToyView>();
+            yield return new WaitForSeconds(0.2f);
+            Assert.IsTrue(view.FrameVisible);
+            Vector2 framed = view.FramePosition;
+            ClimbRun first = _game.Run;
+            Assert.AreEqual(0, first.Hero.Hooks);
+
+            int id = _nextTouch++;
+            Touch(id, TouchPhase.Began, Middle("Hook Button"));
+            for (int i = 0; i < 30 && first.Hero.Hooked == null; i++) yield return null;
+            Assert.IsNotNull(first.Hero.Hooked, "the hook fires on touch, before the finger lifts");
+            Assert.AreEqual(0f, Vector2.Distance(framed, first.Hero.Hooked.Position), 0.001f, "the tap hits the ring in the frame");
+            Touch(id, TouchPhase.Ended, Middle("Hook Button"));
+
+            for (float t = 0f; t < 12f && !first.Ended; t += Time.deltaTime) yield return null;
+            Assert.IsTrue(first.Ended, "standing still loses to the line");
+            yield return null;
+            Assert.IsFalse(_game.Playing);
+
+            yield return Tap(Middle("Climb"));
+            Assert.IsFalse(_game.Playing, "a panic tap does not skip the result");
+            yield return new WaitForSeconds(0.5f);
+            yield return Tap(Middle("Climb"));
+            Assert.IsTrue(_game.Playing);
+            Assert.AreNotSame(first, _game.Run);
+
+            string[] log = File.ReadAllLines(PlaytestLog.FilePath);
+            Assert.AreEqual(2, log.Length, "a header and one run");
+            Assert.AreEqual(log[0].Split(',').Length, log[1].Split(',').Length);
+            StringAssert.Contains(",Button,", log[1]);
+            StringAssert.Contains(",line,", log[1]);
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [UnityTest]
+        public IEnumerator HoldingTheButtonSwingsAndReleaseLaunches()
+        {
+            _game.SetControl(HookControl.Button);
+            yield return null;
+            yield return Tap(Middle("Climb"));
+            yield return new WaitForSeconds(0.2f);
+            Climber hero = _game.Run.Hero;
+
+            int id = _nextTouch++;
+            Touch(id, TouchPhase.Began, Middle("Hook Button"));
+            for (float t = 0f; t < 2f && hero.State != HookState.Swinging; t += Time.deltaTime) yield return null;
+            Assert.AreEqual(HookState.Swinging, hero.State);
+            yield return new WaitForSeconds(0.4f);
+            Assert.AreEqual(HookState.Swinging, hero.State, "the swing lasts as long as the hold");
+
+            Touch(id, TouchPhase.Ended, Middle("Hook Button"));
+            for (int i = 0; i < 10 && hero.State != HookState.Ready; i++) yield return null;
+            Assert.AreEqual(HookState.Ready, hero.State);
+            Assert.AreEqual(12.5f, hero.Velocity.magnitude, 1.5f, "25% faster than 10, less a few steps of gravity");
+        }
+
+        [UnityTest]
+        public IEnumerator TapAnywhereHooksWithoutTheButton()
+        {
+            _game.SetControl(HookControl.TapAnywhere);
+            yield return null;
+            yield return Tap(Middle("Climb"));
+            yield return new WaitForSeconds(0.2f);
+            Assert.AreEqual(0, _game.Run.Hero.Hooks);
+            yield return Tap(new Vector2(Screen.width * 0.3f, Screen.height * 0.4f));
+            Assert.AreEqual(1, _game.Run.Hero.Hooks);
+        }
+    }
+}

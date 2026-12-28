@@ -3,7 +3,7 @@
 **Date:** 2026-12-28
 **Project:** EmberHook, Unity 6000.6.5f1, URP 2D
 **Sources of truth:** *Hook & Ember: game design document* and *Hook & Ember: art bible* (both Dec 28, 2026)
-**Status:** Phase 0 built and tested in the Editor. M0 is waiting for a check on a real phone
+**Status:** Phases 0 and 1 built and tested in the Editor. M1a is done. M0, M1b and Gate 1 are waiting for play on a real phone
 
 Items marked **(proposed)** are not in the GDD or Art Bible and need approval.
 
@@ -83,6 +83,25 @@ The phases follow the GDD's build order. Each one answers a question, and the ne
 - **Gate 1:** testers keep climbing with no goal.
 
 **Not in this phase:** art, sound, enemies, coins.
+
+**Built (2026-12-29).** All numbers are in `Assets/Data/ClimbTuning.asset`. Choices the GDD leaves open:
+- Steering tilts the aim up to 60 degrees from straight up. A new target must be 15% better than the framed one, so the frame does not flicker.
+- Tap anywhere has no swing: the thumb returns to steer right after a tap, which would swing by accident. It keeps the last aim for 0.25 s, because lifting the thumb to tap ends the steering.
+- The swing circle is 1.25 units, and a swing starts after 0.2 s of holding.
+- The line's 14 unit maximum gap moved here from Phase 2. Without it, a fall by a good player takes too long to end.
+
+**Bot results (200 towers, 90 s limit).** Bots measure whether the tower can be climbed, not whether it is fun.
+
+| Bot | Speed | Still climbing at 90 s |
+|---|---|---|
+| Quick: taps 0.3 s after each launch | 33.2 m/s | 200 of 200 |
+| Steady: 0.6 s | 22.2 m/s | 195 of 200 |
+| Regular: 0.7 s (GDD: about 17 m/s) | 17.7 m/s | 159 of 200 |
+| New: 0.8 s (GDD: 300 m in 25 s, so 12 m/s) | 12.6 m/s | 46 of 200 |
+| Masher: 5 taps a second, no steering | 45.4 m/s | 200 of 200 |
+
+- **Open question: mashing beats skill.** Two rules probably cause it together: a hit has no recharge (GDD), and a tap at any point in a zip is kept for the next ring (our choice, so an early tap is never a miss). Unchanged until people have played it. Phase 2's enemies may also punish it.
+- **Watch on the phone: the frame changes target in mid-air.** An earlier bot that waited for the frame to settle after each launch survived 8 of 100 runs at 0.3 s and none at 0.45 s. Part of that was how the bot steered, but testers who read the frame late may feel the same.
 
 ---
 
