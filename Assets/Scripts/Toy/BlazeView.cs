@@ -11,6 +11,8 @@ namespace EmberHook
         private const float FlinchDrop = 6f * Pixel;
         private const float FaceNear = 30f * Pixel;
         private const float FaceFar = 46f * Pixel;
+        private const float FaceHighest = 8f * Pixel; // any higher and his eyes leave the flames
+        private const float EyesTall = 15f * Pixel;
         private const float NearGap = 2f;
         private const float FarGap = 8f;
         private const float FaceFollow = 0.35f;
@@ -44,7 +46,8 @@ namespace EmberHook
             _sinceMeal = 100f;
         }
 
-        public void Draw(ClimbRun run, Vector2 hero)
+        /// <param name="screenBottom">The lowest height that the camera shows.</param>
+        public void Draw(ClimbRun run, Vector2 hero, float screenBottom)
         {
             _sinceMeal = run.Blaze.Meals != _meals ? 0f : _sinceMeal + Time.deltaTime;
             _meals = run.Blaze.Meals;
@@ -55,8 +58,7 @@ namespace EmberHook
             bands.sprite = burn.Loop(run.Seconds);
             face.sprite = flinching ? flinch : burping ? burp : hungry.Loop(run.Seconds);
 
-            // The face rises as the fire comes closer.
-            float below = Mathf.Lerp(FaceNear, FaceFar, Mathf.InverseLerp(NearGap, FarGap, run.Hero.FeetY - run.Blaze.Y));
+            float below = FaceBelow(run.Hero.FeetY - run.Blaze.Y, run.Blaze.Y - screenBottom);
             var at = new Vector2(hero.x * FaceFollow, -below - (flinching ? FlinchDrop : 0f));
             face.transform.localPosition = PixelScreen.Snap(at);
 
@@ -64,6 +66,13 @@ namespace EmberHook
             Look(leftPupil.transform, -1f, hero);
             Look(rightPupil.transform, 1f, hero);
             DrawSparks(run.Blaze.Y, run.Seconds);
+        }
+
+        /// <summary>How far the face lies below the surface. It rises as the fire comes closer, and its eyes stay on the screen while there is fire enough around them.</summary>
+        public static float FaceBelow(float gap, float fireOnScreen)
+        {
+            float below = Mathf.Lerp(FaceNear, FaceFar, Mathf.InverseLerp(NearGap, FarGap, gap));
+            return Mathf.Clamp(fireOnScreen - EyesTall, FaceHighest, below);
         }
 
         /// <summary>They drift up out of the flames, each at its own time and place.</summary>

@@ -130,7 +130,7 @@ namespace EmberHook
             _cameraY = Mathf.Lerp(_cameraY, CameraGoal(run, heroAt.y), 1f - Mathf.Exp(-CameraSpeed * Time.deltaTime));
             viewCamera.transform.position = new Vector3(0f, _cameraY, -10f);
             walls.position = new Vector3(0f, Mathf.Floor(_cameraY / 1.25f) * 1.25f, 0f); // the brick pattern repeats every 20 px
-            blaze.Draw(run, heroAt);
+            blaze.Draw(run, heroAt, _cameraY - viewCamera.orthographicSize);
 
             foreach (SpritePool pool in _pools) pool.Begin();
             Vector2 lanternAt = heroAt + HeroView.LanternHand;

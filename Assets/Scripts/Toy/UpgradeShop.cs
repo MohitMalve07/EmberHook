@@ -39,7 +39,7 @@ namespace EmberHook
                     ? $"{UpgradeWords.Effect(kind, numbers.perLevel)}  {save.Level(kind, tuning)}/{numbers.prices.Length}"
                     : UpgradeWords.Task(kind, numbers.needs);
                 states[i].text = !open ? "LOCKED" : full ? "FULL" : save.Price(kind, tuning).ToString();
-                looks.Paint(buttons[i], states[i], save.CanBuy(kind, tuning));
+                looks.Paint(buttons[i], states[i], save.CanBuy(kind, tuning), open && !full);
             }
         }
     }

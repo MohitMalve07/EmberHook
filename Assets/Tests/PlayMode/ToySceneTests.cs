@@ -151,8 +151,20 @@ namespace EmberHook.Tests
             Assert.AreEqual(0f, Vector2.Distance(framed, first.Hero.Hooked.Position), 0.001f, "the tap hits the ring in the frame");
             Touch(id, TouchPhase.Ended, Middle("Hook Button"));
 
-            for (float t = 0f; t < 20f && !first.Ended; t += Time.deltaTime) yield return null;
+            var flame = GameObject.Find("Flame 3").GetComponent<Image>();
+            Sprite lit = flame.sprite;
+            int flips = 0;
+            bool burned = true;
+            for (float t = 0f; t < 20f && !first.Ended; t += Time.deltaTime)
+            {
+                yield return null;
+                if (flame.sprite == lit == burned) continue;
+                burned = !burned;
+                flips++;
+            }
             Assert.IsTrue(first.Ended, "standing still loses all three flames to the Blaze");
+            Assert.IsFalse(burned);
+            Assert.GreaterOrEqual(flips, 3, "a lost flame blinks before it stays dark");
             yield return null;
             Assert.IsFalse(_game.Playing);
 

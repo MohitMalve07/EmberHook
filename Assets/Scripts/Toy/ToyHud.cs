@@ -9,9 +9,13 @@ namespace EmberHook
         private const float NoteTime = 1.1f;
         private const float CoinRate = 5f;
         private const float WickNoteTime = 2f;
-        private const float NoteY = -61f;
+        private const float FloorNoteTime = 1.5f;
+        private const float LostFlameTime = 0.6f;
+        private const float LostFlameRate = 10f;
+        private const float NoteY = -53f;
         private const float FlameRow = 13f;
-        private const float FightNoteY = -22f; // between the bar and the ring on the lid
+        private const float FightNoteY = -4f; // in place of the boss's name, because any lower it hides his eyes
+        private const int Small = 8, Title = 16; // the font at one and two times its size
         private static readonly Color32 Gold = new(0xFF, 0xC1, 0x3D, 255);       // E3
         private static readonly Color32 Plain = new(0xFF, 0xEA, 0xCD, 255);      // W6
         private static readonly Color32 Danger = new(0xFF, 0x3D, 0x66, 255);     // F3
@@ -34,12 +38,13 @@ namespace EmberHook
         [SerializeField] private RectTransform bossFill;
         [SerializeField] private Text bossName;
         [SerializeField] private float bossWidth;
-        [SerializeField] private Text bossPotText;
-        [Tooltip("Chain, Heat and pot. On a small screen they would cover the ring on the boss, so a fight hides them.")]
+        [Tooltip("Chain and Heat. On a small screen they would cover the ring on the boss, so a fight hides them.")]
         [SerializeField] private GameObject middle;
 
         private int _coins, _height, _chain, _heat, _pot, _notes;
         private float _noteLeft;
+        private int _flames;
+        private float _sinceLost;
         private bool _hint;
         private bool _lowered;
 
@@ -50,6 +55,8 @@ namespace EmberHook
                 foreach (RectTransform part in belowFlames) part.anchoredPosition += (twoRows ? Vector2.down : Vector2.up) * FlameRow;
             _lowered = twoRows;
 
+            _flames = run.Flames;
+            _sinceLost = LostFlameTime;
             _coins = 0;
             coinText.text = "0";
             _height = _chain = _heat = _pot = -1;
@@ -58,13 +65,17 @@ namespace EmberHook
             _hint = run.Opening; // nothing on the screen shows that the phone itself steers
             noteText.text = _hint ? "TILT TO MOVE" : "";
             noteText.color = Plain;
+            noteText.fontSize = Small;
         }
 
         public void Draw(ClimbRun run)
         {
+            _sinceLost = run.Flames < _flames ? 0f : _sinceLost + Time.deltaTime;
+            _flames = run.Flames;
+            bool blink = _sinceLost < LostFlameTime && Mathf.Repeat(_sinceLost * LostFlameRate, 2f) >= 1f;
             for (int i = 0; i < flames.Length; i++)
             {
-                flames[i].sprite = i < run.Flames ? flameLit : flameLost;
+                flames[i].sprite = i < _flames || blink && i == _flames ? flameLit : flameLost;
                 flames[i].enabled = i < run.MostFlames;
             }
             // One coin counts at once, a pot runs in.
@@ -73,7 +84,7 @@ namespace EmberHook
             if (Changed(ref _height, run.Height)) heightText.text = _height + " M";
             if (Changed(ref _chain, run.Hero.Chain)) chainText.text = _chain > 0 ? "X" + _chain : "";
             if (Changed(ref _heat, (int)run.Heat)) heatText.text = run.Heat == Heat.Cold ? "" : run.Heat.ToString().ToUpperInvariant();
-            if (Changed(ref _pot, run.Pot.Held)) potText.text = bossPotText.text = _pot > 0 ? "POT " + _pot : "";
+            if (Changed(ref _pot, run.Pot.Held)) potText.text = _pot > 0 ? "POT " + _pot : "";
 
             bool fighting = run.Fight != null;
             bossBar.SetActive(fighting);
@@ -90,9 +101,11 @@ namespace EmberHook
             if (Changed(ref _notes, run.NoteCount))
             {
                 noteText.text = Words(run);
-                noteText.color = run.Note is NoteKind.PotLost or NoteKind.RopeBounced or NoteKind.Stolen ? Danger : run.Note is NoteKind.Singed or NoteKind.LetGo ? Plain : Gold;
-                _noteLeft = run.Note is NoteKind.WickLit or NoteKind.Fused or NoteKind.Borrowed ? WickNoteTime : NoteTime;
+                noteText.color = run.Note is NoteKind.PotLost or NoteKind.RopeBounced or NoteKind.Stolen ? Danger : run.Note is NoteKind.Singed or NoteKind.LetGo or NoteKind.NewFloor ? Plain : Gold;
+                noteText.fontSize = run.Note == NoteKind.NewFloor ? Title : Small;
+                _noteLeft = run.Note is NoteKind.WickLit or NoteKind.Fused or NoteKind.Borrowed ? WickNoteTime : run.Note == NoteKind.NewFloor ? FloorNoteTime : NoteTime;
             }
+            bossName.enabled = _noteLeft <= 0f;
             if (_noteLeft <= 0f) return;
             _noteLeft -= Time.deltaTime;
             if (_noteLeft <= 0f) noteText.text = "";

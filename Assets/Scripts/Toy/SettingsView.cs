@@ -8,6 +8,10 @@ namespace EmberHook
     {
         [Tooltip("In the order of the GameSwitch enum.")]
         [SerializeField] private Button[] switches;
+        [Tooltip("In the same order. Lit means on.")]
+        [SerializeField] private Image[] flames;
+        [SerializeField] private Sprite flameLit;
+        [SerializeField] private Sprite flameOut;
 
         [Header("Tilt")]
         [SerializeField] private TiltInput tilt;
@@ -24,13 +28,14 @@ namespace EmberHook
             for (int i = 0; i < switches.Length; i++)
             {
                 var which = (GameSwitch)i;
+                Image flame = flames[i];
                 var label = switches[i].GetComponentInChildren<Text>();
                 switches[i].onClick.AddListener(() =>
                 {
                     GameSettings.Set(which, !GameSettings.IsOn(which));
-                    Write(label, which);
+                    Write(label, flame, which);
                 });
-                Write(label, which);
+                Write(label, flame, which);
             }
             centerButton.onClick.AddListener(tilt.SetCenter);
             resetButton.onClick.AddListener(tilt.ResetCenter);
@@ -47,7 +52,11 @@ namespace EmberHook
 
         private void WriteLevel() => levelButton.GetComponentInChildren<Text>().text = $"TILT SPEED: {tilt.Level + 1}/{tilt.Levels}";
 
-        private static void Write(Text label, GameSwitch which) =>
-            label.text = which.ToString().ToUpperInvariant() + (GameSettings.IsOn(which) ? ": ON" : ": OFF");
+        private void Write(Text label, Image flame, GameSwitch which)
+        {
+            bool on = GameSettings.IsOn(which);
+            label.text = which.ToString().ToUpperInvariant() + (on ? ": ON" : ": OFF");
+            flame.sprite = on ? flameLit : flameOut;
+        }
     }
 }

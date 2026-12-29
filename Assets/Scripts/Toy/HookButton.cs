@@ -7,8 +7,8 @@ namespace EmberHook
     public sealed class HookButton : MonoBehaviour
     {
         private const float MissTime = 0.2f;
-        // Left, bottom, right, top. A thumb that slips in a fight still hits: a bit around the button, and all the way into its corner.
-        private static readonly Vector4 Around = new(-14f, -64f, -64f, -14f);
+        // Left, bottom, right, top. A thumb that slips in a fight still hits: a bit around the button, and all the way into the corner of the screen, which is far away on an open fold phone.
+        private static readonly Vector4 Around = new(-14f, -128f, -128f, -14f);
 
         [SerializeField] private Image face;
         [Tooltip("The bright button, over the gray one. Cut off where the hand is not full yet.")]

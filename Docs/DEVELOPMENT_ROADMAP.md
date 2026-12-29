@@ -273,7 +273,7 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 - **Leaving the app pauses the run.** Before, it ended it. The run is saved at that moment, so if the phone closes the app, its lantern stays and it reaches the playtest log as "closed".
 - "End run" on the pause screen counts as a finished run and leaves a lantern.
 - The pause button sits under the height. Escape pauses, resumes, closes the settings and leaves the results. Android's back button should do the same, but that was not tried on a phone.
-- Pot and Heat both show under the chain. During the boss fight only the pot shows, small, under the coins, because on a short screen the text covered the ring to hook. For the same reason the boss bar sits at the very top, higher than in the Art Bible's picture.
+- Heat shows under the chain. The pot always shows under the coins (since the UI and art audit; before, only in a boss fight). During the boss fight chain and Heat are hidden, because on a short screen the text covered the ring to hook. For the same reason the boss bar sits at the very top, higher than in the Art Bible's picture.
 - The results stand before bare bricks. Everything else in the shaft is hidden.
 - No "Windows relit" count, because nothing can light a window yet. No ad button before Phase 4.
 - The menu shows the name in the plain game font. Title art waits for D2.
@@ -579,10 +579,10 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Also:** bookcase and clock weight to pull down, gears, burning ledges, the shut chest, 7 wick icons, lightning, beam and oil.
 
 **To confirm:**
-- Clockwork bricks: the Art Bible's dark copper is lighter than its dark teal, so a dark brick would have been the brighter one. A dark brick is a sunk black plate with a thin copper frame instead.
+- Clockwork bricks: the Art Bible's dark copper is lighter than its dark teal, so a dark brick would have been the brighter one. Since the UI and art audit a dark brick is copper above and dark stone below, which keeps it just darker than a lit one. Before, it was a black plate with a thin copper frame, and the floor looked like the Kitchens.
 - The Library's bright edge color is only on the edges of bricks. Whole bricks in it would hide wooden ledges and the bookcase.
 - The owl is wood with steel feathers. In the Clockwork's own metal it would vanish before the wall.
-- The owl's head sits low, on its clock. On short 16:9 screens the eyes now start right under the health bar, but notes like "POT LOST" still cover them while they show. The clock is always free. On tall phones the whole owl shows.
+- The owl's head sits low, on its clock. On short 16:9 screens the eyes start right under the health bar. Notes like "POT LOST" no longer cover them: they take the place of the boss's name. The clock is always free. On tall phones the whole owl shows.
 - The False Ring has one calm and one warning picture of 16 x 16. The Art Bible asks for 24 x 24 with four and two, but then it would not look like a real ring.
 - During her dive The Overdue shows no wings and no ring. Only what hurts is drawn.
 - Ledges that do not burn stay gray stone in the Library, so wood always means it burns.
@@ -719,6 +719,11 @@ Boss fights, skilled bot, median of 60 runs for each boss (Stockpot, Overdue, Re
 **The tester build** (29 December 2026): `EmberHook-testers.apk` with `Docs/TESTER_GUIDE.md`, for the questions of Gates 1 to 3.
 - **Checks:** 280 EditMode and 20 PlayMode tests. 250 bot runs are bit for bit the same as before the ad work. Four runs in real time without errors: a new player to 921 m, one with all upgrades through three floors and two bosses, and two against the Stockpot (one lost, one won, with all three attacks).
 - **Not checked:** this build on a phone, and people.
+- **To confirm:** Unity's engine diagnostics are on in the project settings, so builds may send technical data to Unity. Decide before the store's data safety form.
+
+**The UI and art audit** (29 December 2026): 13 findings, all fixed. The list, what stays as it is, and the checks are in `Docs/UI_ART_AUDIT.md`. The rules of the climb did not change.
+- **To confirm:** the pot under the coins instead of under the chain, DONE in stone instead of gold, and the copper bricks of the Clockwork.
+- The tester build is older than this work.
 
 ### 4D. Mobile, testing and store
 - Performance on a low, middle and high Android phone. Proposed targets: steady 60 fps on the middle phone, 30 fps minimum on the low one, no memory growth over 30 minutes.

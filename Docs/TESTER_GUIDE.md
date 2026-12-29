@@ -35,4 +35,4 @@ A screen recording of one run helps more than anything else.
 
 ## For the one who collects the results
 
-The game writes one line per run on the phone: `Android/data/com.emberhook.dev/files/playtest_log_6.csv`. Many phones hide that folder from their own file app. With a USB cable and file transfer on, a computer can usually copy it. The game sends nothing by itself. Removing the app deletes the file.
+The game writes one line per run on the phone: `Android/data/com.emberhook.dev/files/playtest_log_6.csv`. Many phones hide that folder from their own file app. With a USB cable and file transfer on, a computer can usually copy it. The game does not send this file. (Unity's own engine diagnostics are on in this build, so the app may send technical and crash data to Unity.) Removing the app deletes the file.

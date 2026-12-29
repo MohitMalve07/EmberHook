@@ -44,6 +44,7 @@ namespace EmberHook
         [SerializeField] private CanvasGroup[] screens;
         [Tooltip("The night and the tower. Outside the safe area, so it fills the display.")]
         [SerializeField] private GameObject menuBackdrop;
+        [SerializeField] private ScreenChange change;
         [SerializeField] private Button climbButton;
         [SerializeField] private Button menuSettingsButton;
         [SerializeField] private Button lanternsButton;
@@ -303,6 +304,7 @@ namespace EmberHook
 
         private void Show(GameScreen next)
         {
+            bool wasTower = menuBackdrop.activeSelf, wasResults = Shown == GameScreen.Results;
             Shown = next;
             FillOffers();
             view.CoverPlay(next == GameScreen.Results);
@@ -310,6 +312,7 @@ namespace EmberHook
             if (next == GameScreen.Menu) sounds.ShowMenu();
             else if (_playing) sounds.Hold(next != GameScreen.Climb);
             menuBackdrop.SetActive(next is GameScreen.Menu or GameScreen.Lanterns or GameScreen.Upgrades or GameScreen.HeadStart || next == GameScreen.Settings && !_playing);
+            change.Show((RectTransform)ScreenOf(next).transform, next != GameScreen.Climb, wasTower != menuBackdrop.activeSelf || wasResults != (next == GameScreen.Results));
             foreach (GameScreen screen in Enum.GetValues(typeof(GameScreen)))
             {
                 CanvasGroup group = ScreenOf(screen);
