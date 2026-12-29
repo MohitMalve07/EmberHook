@@ -245,5 +245,44 @@ namespace EmberHook.Tests
             for (int i = 0; i < a.Rings.Count; i++) Assert.AreEqual(a.Rings[i].Position, b.Rings[i].Position);
             Assert.AreEqual(a.Enemies.Count, b.Enemies.Count);
         }
+
+        [Test]
+        public void AFallCanBeSavedByARingAtHisSide()
+        {
+            var tower = new Tower(1, _tuning);
+            var hero = new Climber(new Vector2(0f, -50f), _tuning); // far below the built tower
+            tower.AddRing(new Vector2(0f, -54f)); // below him never counts
+            tower.AddRing(new Vector2(3f, -48f));
+            HookTarget side = tower.Targets[^1];
+
+            hero.Throw(0.5f);
+            while (hero.Velocity.y >= 0f)
+            {
+                Assert.IsNull(hero.Framed, "on the way up he must be roughly under it");
+                hero.Step(Idle, tower, Dt);
+            }
+            for (int i = 0; i < 12; i++) hero.Step(Idle, tower, Dt);
+            Assert.AreSame(side, hero.Framed);
+            float low = hero.Position.y;
+            hero.Step(Press, tower, Dt);
+            Assert.AreSame(side, hero.Hooked);
+            for (int i = 0; i < 60; i++) hero.Step(Idle, tower, Dt);
+            Assert.AreEqual(1, hero.Chain);
+            Assert.Greater(hero.Position.y, low, "he climbs again");
+        }
+
+        [Test]
+        public void InAFallTheRingOverheadStillComesFirst()
+        {
+            var tower = new Tower(1, _tuning);
+            var hero = new Climber(new Vector2(0f, -50f), _tuning);
+            tower.AddRing(new Vector2(0f, -46f));
+            HookTarget overhead = tower.Targets[^1];
+            tower.AddRing(new Vector2(2f, -49.5f));
+
+            hero.Throw(0.1f);
+            while (hero.Velocity.y > -2f * _tuning.rescueFallSpeed) hero.Step(Idle, tower, Dt);
+            Assert.AreSame(overhead, hero.Framed);
+        }
     }
 }

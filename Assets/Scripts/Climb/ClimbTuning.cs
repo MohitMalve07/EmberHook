@@ -32,6 +32,8 @@ namespace EmberHook
         public float hookReach = 6f;
         [Tooltip("The hook takes the nearest target within this many degrees of straight up. Wider asks for less steering, and lets spam climb.")]
         [FormerlySerializedAs("maxAimError")] public float hookAngle = 30f;
+        [Tooltip("Falling faster than this with nothing in that angle, the hook takes the nearest target at any side above him. Lower lets taps without steering climb.")]
+        public float rescueFallSpeed = 2f;
         public float hookFlightTime = 0.06f;
         public float zipSpeed = 18f;
         public float launchSpeed = 10f;

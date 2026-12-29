@@ -32,6 +32,7 @@ MonoBehaviour:
   maxFallSpeed: 9.5
   hookReach: 6
   hookAngle: 30
+  rescueFallSpeed: 2
   hookFlightTime: 0.06
   zipSpeed: 18
   launchSpeed: 10

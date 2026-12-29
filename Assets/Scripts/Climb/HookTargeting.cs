@@ -11,8 +11,9 @@ namespace EmberHook
         /// </summary>
         /// <param name="framed">The target shown now. It wins near ties so the frame does not flicker.</param>
         /// <param name="ignore">The target being used, which cannot be picked again yet.</param>
+        /// <param name="angle">How many degrees off straight up a target may be.</param>
         public static HookTarget Pick(IReadOnlyList<HookTarget> targets, Vector2 from,
-            HookTarget framed, HookTarget ignore, float reach, ClimbTuning tuning)
+            HookTarget framed, HookTarget ignore, float reach, float angle, ClimbTuning tuning)
         {
             HookTarget best = null;
             float bestScore = float.MaxValue;
@@ -24,7 +25,7 @@ namespace EmberHook
                 float score = offset.magnitude;
                 if (offset.y < 0f || score > reach) continue;
                 bool boss = target.Kind is TargetKind.BossLid or TargetKind.BossSoup;
-                if (!boss && Vector2.Angle(Vector2.up, offset) > tuning.hookAngle) continue;
+                if (!boss && Vector2.Angle(Vector2.up, offset) > angle) continue;
                 if (target == framed) score *= 1f - tuning.switchMargin;
                 if (score >= bestScore) continue;
 

@@ -138,7 +138,11 @@ namespace EmberHook
         {
             // While the rope is out, show the target that will be next from the ring.
             Vector2 from = Hooked != null ? Hooked.Position : Position;
-            Framed = HookTargeting.Pick(tower.Targets, from, Framed, _used, Reach, _tuning);
+            HookTarget shown = Framed;
+            Framed = HookTargeting.Pick(tower.Targets, from, shown, _used, Reach, _tuning.hookAngle, _tuning);
+            // As he falls the rings slip out to his sides, so any one still above him may save him.
+            bool falling = Hooked == null && !Grounded && Velocity.y < -_tuning.rescueFallSpeed;
+            if (Framed == null && falling) Framed = HookTargeting.Pick(tower.Targets, from, shown, _used, Reach, 90f, _tuning);
             FrameBlocked = Framed != null && tower.RopeBlocked(from, Framed.Position);
         }
 

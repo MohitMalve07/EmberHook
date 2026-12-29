@@ -48,7 +48,7 @@ namespace EmberHook.Tests
             var ring = new HookTarget(new Vector2(0f, 5f));
             typeof(HookTarget).GetProperty("Gone").SetValue(dead, true);
             typeof(HookTarget).GetProperty("Hidden").SetValue(hidden, true);
-            Assert.AreSame(ring, HookTargeting.Pick(new[] { dead, hidden, ring }, Vector2.zero, dead, null, 6f, _tuning));
+            Assert.AreSame(ring, HookTargeting.Pick(new[] { dead, hidden, ring }, Vector2.zero, dead, null, 6f, _tuning.hookAngle, _tuning));
         }
 
         // ---- Topple

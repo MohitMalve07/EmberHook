@@ -369,7 +369,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 
 - **Tilt steers.** `TiltSteering` takes the left or right lean from the accelerometer, so it works the same upright, leaned back, flat or overhead. 2.5 degrees do nothing, then the speed grows evenly up to full tilt. The reading settles in 0.06 s, which hides the knock of a tap.
 - **The player sets** one of 5 sensitivities (full speed at 32, 25, 18, 13 or 9 degrees), SET CENTER (the way he holds it now is straight, up to 45 degrees) and RESET (a level phone is straight). A marker moves with the phone, so each change shows at once. All of it also opens from the pause.
-- **The hook is one button and aims itself:** the nearest target within 30 degrees of straight up. He chooses a target by moving under it. The lid and the soup of the Stockpot count from any side.
+- **The hook is one button and aims itself:** the nearest target within 30 degrees of straight up. He chooses a target by moving under it. In a fall any side counts (see "Saving a fall" below). The lid and the soup of the Stockpot count from any side.
 - **Tilt turns the swing at any time**, not only as it starts.
 - **Softer timing:** a clean catch now has 0.18 s (it was 0.12), and an early tap leaves the hand empty for 0.3 s (it was 0.5).
 - **Spam still fails:** a miss leaves the hand empty for 0.55 s (it was 0.5), and tapping during any such wait in the air starts 0.55 s.
@@ -402,6 +402,17 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - `hookAngle` in ClimbTuning is the one number for the aim. Wider asks for less tilting and lets spam climb.
 
 **Checks:** 156 EditMode and 14 PlayMode tests. They steer with a made-up sensor in four ways of holding the phone, and set, use and reset the center from the pause. Settings and the first screen were looked at in 1080 x 1920, 720 x 1280, 1080 x 2640, 1536 x 2048 and 1812 x 2176. One real-time run, steered by a shaky made-up sensor, beat an early boss (with 12 flames) in 29 s without errors. The game is locked to portrait. **Not checked:** a real sensor. How the tilt feels, its speed and its center need a phone. Lying on the side does not work, because the center stops at 45 degrees. A phone without an accelerometer cannot steer, and players who cannot tilt have no other way.
+
+**Saving a fall**, changed after the first try of 3F on a phone.
+
+- **The cause:** the aim never looked at the direction he moves. The 30 degree limit was the problem: as he falls and drifts, the rings slip out to his sides. With hard tilt nothing was framed in 43% of the falling time, though a ring was in reach nearly all the time. The tap then missed.
+- **The fix:** when he falls faster than 2 units/s (`rescueFallSpeed`) with nothing in the 30 degrees, the hook takes the nearest target at any side that is still above him. Reach, the order of targets and the wait after a miss are as before. On the way up nothing changed.
+- **Result** (400 falls each): the first tap saves him in 96 to 100% of falls. It was 80 to 91% without tilt and 45 to 72% with hard tilt.
+- **Players:** all bots climb as far or further than in the table above. New 790 m (was 636), clumsy with little tilt 744 m (619), regular ones reach the boss in 71% (68%).
+- **The price:** one tap every 0.67 s with no steering at all now reaches the boss in 62% of runs (it was 5%) and beats it in 1%. From 2 taps a second it is still 0%.
+- **Tried and left out:** the true nearest in a fall, even with a ring overhead (new players fell back to 568 m, because he grabs low rings at his side), and no limit at any time (spam reaches the boss again).
+- **Still true:** after a missed tap he must wait 0.55 s, and tapping sooner starts the wait over. Tapping 2 to 5 times a second after a miss saves him in only 3 to 16% of falls. Dropping that rule in a fall saves 92 to 100%, but then spam at 3.3 taps a second with fair steering reaches the boss in 57 to 87% of runs (now 1%).
+- 158 EditMode and 14 PlayMode tests pass.
 
 **Deliverables:** Android build of the full Kitchens floor, approved Kitchens art set, three music tracks, credits file, performance report.
 
