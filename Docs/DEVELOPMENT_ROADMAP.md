@@ -290,7 +290,7 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 **3D built (2026-12-29).** Three songs, 13 sounds, all effects, shake, flashes and vibration code.
 
 **How it works**
-- `Tools/audio_pipeline/build_audio.py` makes every audio file again in about 15 seconds. It stops if a note leaves the key, a file is too loud, a loop clicks or the four Kitchens layers differ in length.
+- `Tools/audio_pipeline/build_audio.py` makes every audio file again in about 35 seconds. It stops if a note leaves the key, a file is too loud, a loop clicks or the four layers of a floor differ in length.
 - `RunWatcher` tells what happened in each step. Sounds (`RunSounds`) and effects (`EffectView`) only listen to it, so the climb itself knows nothing about either.
 - The numbers for each sound are in `Assets/Data/SoundSet.asset`. Those for each effect are on the `EffectView` in the scene.
 
@@ -461,7 +461,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - 7 more wicks, making 15, and the 4 fusions: Chain Lightning, Wrecking Ball, Gold Fishing, Lighthouse. **Playable, with their art, see below.**
 - 16 more rooms, making 28: 6 for any floor, 4 Library, 4 Clockwork, 2 special. **All 28 playable, see below.**
 - Art and readability check for both floors. **Done, see "Art for both floors".**
-- Music, boss tracks and warning sounds for both floors. **Next.**
+- Music, boss tracks and warning sounds for both floors. **Done, see "Sound for both floors".**
 
 **The Library, in gray box** (29 December 2026)
 
@@ -480,7 +480,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Boss time:** 21 to 28 s (the GDD wants 20 to 25), against 23 to 31 s for the Stockpot. Won in 200 of 200 fights with 50 flames. It hits the bots 1 to 2 times a fight, the Stockpot 2.4 times.
 - **Few get there.** In normal play from the ground, 2% of plain and 31% of skilled bots pass 1,600 m, 7% of the skilled reach The Overdue and 2% beat it. The Stockpot stops most. The GDD's typical skilled run is 2,280 m, the bots' median is 1,203 m. Nothing was retuned, because bots dodge worse than people. Playtests should settle it.
 - **To confirm:** braziers are stone and never burn; The Overdue still dives with one wing pinned (else he pins it so fast that the dive is hardly ever seen); the boss and imp numbers above.
-- **Not there yet:** own sounds and music. It still plays Kitchens songs, and all warnings, of moths, imps and The Overdue, borrow the Stockpot's three sounds.
+- Its own sounds and music came later, see "Sound for both floors".
 - **Checks:** 168 EditMode and 14 PlayMode tests. Two real-time runs with a made-up tilt sensor had no errors: one beat an early Overdue (12 flames) in 22 s, one climbed through a shortened Kitchens and Library with imp shots, both warning sounds and falling bookcases. Bots never stay on a ledge long enough to burn, so only a test covers that. **Not checked:** a phone, and people.
 
 **The Clockwork, in gray box** (29 December 2026)
@@ -501,7 +501,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Almost nobody gets there yet.** In normal play from the ground, the best bot run reached 4,234 m. The earlier floors were not retuned.
 - **To confirm:** a sinking ring never slows him; arena rings hang still; the gear and boss numbers above.
 - **What sparks changed:** before, they burned about half of the False Rings early, and bots that do not look were bitten about 1 time per 1,000 m. Now it is 3.5, and the False Ring ends the most plain runs (70 of 200). Watch this in playtests. Fewer False Rings per room is the first thing to try.
-- **Not there yet:** own sounds and music. It plays Kitchens songs, and warnings borrow old sounds.
+- Its own sounds and music came later, see "Sound for both floors".
 - **Checks:** 185 EditMode and 14 PlayMode tests. Real-time runs with a made-up tilt sensor climbed through real Clockwork rooms and beat an early Regulator twice (21 s at 48 health, 29 s at 44) with no errors, both before sparks passed through False Rings. **Not checked:** a phone, and people.
 
 **Wicks and fusions, in gray box** (29 December 2026)
@@ -566,7 +566,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **What favouring costs** (800 runs for each bot): plain bots beat the first boss in 18% of runs instead of 23%, skilled ones in 29% instead of 28%. Median heights from the ground stay within 4 m. Started straight on the upper floors, plain bots get about 8% less far (Library 511 to 470 m, Clockwork 396 to 365 m), skilled ones do not (1,066 to 1,077 m, 870 to 899 m). No room is more than 15% of its floor. At a chance of 0.25 the shares are 25, 37 and 39%, and plain bots win 20%.
 - **Normal play** (400 runs for each bot): median height is the same. 78% of plain and 96 to 99% of skilled runs reach a special room, and 41 to 46% take a chest. Coins went up for skilled bots, from a median of 35 to 54 and from 22 to 45, which the prices in 4B must count in. First boss wins fell a little: 22% instead of 25% for plain bots, 28 to 30% instead of 32% for skilled ones.
 - **To confirm:** the 40 coins, the 800 to 1,000 m window, and that the Danger Room is this harsh for a player who does not fight.
-- **Not there yet:** a sound when the chest opens. On short screens the chain counter covers it when it first comes into view.
+- **Not there yet:** on short screens the chain counter covers it when it first comes into view.
 - **Checks:** 208 EditMode and 14 PlayMode tests. The room checker covers all 28 rooms in every order and mirroring, still and on turning gears. With the old rooms the code, before floors favoured their own, built the same 200 towers and 60 bot runs as before. One real-time run opened the chest of the Danger Room but flew past it, took the Treasure Room's chest and beat an early boss with no errors. **Not checked:** a phone, and people.
 
 **Art for both floors** (29 December 2026)
@@ -588,6 +588,22 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - Ledges that do not burn stay gray stone in the Library, so wood always means it burns.
 
 **Checks:** 210 EditMode and 14 PlayMode tests. 26 game moments and both wall changes were looked at on a short screen and 8 on a tall one, 7 of them also in gray and in a red-green color-blind view. In three real-time runs there were no errors: one crossed both floor borders and started again on Kitchens bricks, and two each beat an early boss of the new floors. **Not checked:** a phone, and people.
+
+**Sound for both floors** (29 December 2026)
+
+- **4 new songs in 10 files, and 9 new sounds**, all made by `build_audio.py` like the rest (7 songs in 16 files and 22 sounds now). Nothing was downloaded, and Fish Audio was not used (D6). The old songs and sounds did not change.
+- **Library:** G minor, 118 beats per minute, a harpsichord, with books and pages as drums. **Clockwork:** C Dorian, 132, bells, with a clock that ticks on every beat. Each has the four layers that Heat turns on.
+- **Each boss has its own song** in E Phrygian at 150, on its floor's lead sound: The Overdue on the harpsichord, The Regulator on the bells. The Stockpot keeps its own.
+- **The song changes with the floor.** The old one fades out while the new one starts from its first bar. `SoundSet.asset` holds the songs of each floor, found by the floor's name. A test fails when a floor has none.
+- **Nine own warnings:** three for each new boss, and one each for Page Moth, Bellows Imp and False Ring. All have rank 160, above hook hits. No warning borrows a sound any more.
+- **Still open in 4A:** sounds for the fusions.
+
+**To confirm:**
+- How the songs and warnings sound. They were measured, but no person has heard them yet.
+- **A chest** now plays the run of coins that a brazier plays. This was noted as missing, but was not part of this step. It has the brazier coins' rank of 180, so it also stands above warnings, while the Art Bible gives single coins 110.
+- The False Ring's blink was a very quiet footstep click. It is now a short, soft chirp, at about half the loudness of the other warnings.
+
+**Checks:** 232 EditMode and 17 PlayMode tests. All songs keep to their key, have no click at the loop, and each floor gets louder layer by layer about as much as the Kitchens do (from about -22 to -16 LUFS). Real-time runs crossed all three floors and beat both new bosses with no errors. They played the right songs and all three warnings of each boss, with the layers never more than one audio buffer apart and a highest peak of -1.8 dB. A fourth one opened a chest and heard its coins. **Not checked:** a phone, and people.
 
 ### 4B. Progression and economy
 - 5 lanterns: Tallow, Fan, Firework, Prism, Lighthouse (gets a new name, see D11). Borrowed lanterns in rooms: no room is set aside for them, so where they are lent is still to be decided.

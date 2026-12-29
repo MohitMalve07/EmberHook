@@ -70,27 +70,90 @@ MonoBehaviour:
     most: 1
     duck: 0
   - id: 8
+    clip: {fileID: 8300000, guid: 691917d2e346a944180d3c4212d98e6f, type: 3}
+    loudness: 0.75
+    rank: 160
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 9
+    clip: {fileID: 8300000, guid: 0682c87ae8049a646a895d9c7bbd8dd3, type: 3}
+    loudness: 0.75
+    rank: 160
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 10
+    clip: {fileID: 8300000, guid: f9b298cd5d9217942a6c24a91fe90021, type: 3}
+    loudness: 0.75
+    rank: 160
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 11
+    clip: {fileID: 8300000, guid: 4de00075d5f5ca3459a213b446236f6a, type: 3}
+    loudness: 0.75
+    rank: 160
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 12
+    clip: {fileID: 8300000, guid: b6c67936e82c83842a615c2af8dea868, type: 3}
+    loudness: 0.75
+    rank: 160
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 13
+    clip: {fileID: 8300000, guid: 06deed9338012164da007d75f453cc8c, type: 3}
+    loudness: 0.75
+    rank: 160
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 14
+    clip: {fileID: 8300000, guid: aaac84864f79f414590a077aaa212f17, type: 3}
+    loudness: 0.7
+    rank: 160
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 15
+    clip: {fileID: 8300000, guid: 2afc2c2c661cf754da3890fdf10e1ff2, type: 3}
+    loudness: 0.75
+    rank: 160
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 16
+    clip: {fileID: 8300000, guid: 22212e52325ea434897eb594fab587ca, type: 3}
+    loudness: 0.4
+    rank: 160
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 17
     clip: {fileID: 8300000, guid: 99b38baca16bf5c43a8d4c4d23e65157, type: 3}
     loudness: 0.6
     rank: 150
     randomPitch: 0
     most: 3
     duck: 0
-  - id: 9
+  - id: 18
     clip: {fileID: 8300000, guid: e82e7fadf8ad4e643b0f82707874ffcc, type: 3}
     loudness: 0.4
     rank: 110
     randomPitch: 0
     most: 3
     duck: 0
-  - id: 10
+  - id: 19
     clip: {fileID: 8300000, guid: 5de307f099318b648aa1c77c38460b9a, type: 3}
     loudness: 0.1
     rank: 60
     randomPitch: 0.12
     most: 2
     duck: 0
-  - id: 11
+  - id: 20
     clip: {fileID: 8300000, guid: 943dd71d34e0fed43b2c7ddecf975025, type: 3}
     loudness: 0.3
     rank: 80
@@ -98,10 +161,26 @@ MonoBehaviour:
     most: 2
     duck: 0
   menu: {fileID: 8300000, guid: 6489d01c391fa314490099415005ccca, type: 3}
-  boss: {fileID: 8300000, guid: e677c1e8b948ecd4694968dc9696bad0, type: 3}
-  kitchens:
-  - {fileID: 8300000, guid: b456766441e071e47b6f8ec1e6732f3a, type: 3}
-  - {fileID: 8300000, guid: f2e15166bfad328449bacce614ae72b9, type: 3}
-  - {fileID: 8300000, guid: 8462295bbebf1254e89d6bd8a812cdc5, type: 3}
-  - {fileID: 8300000, guid: 640300151f7b94d479bd3438f85bec39, type: 3}
+  floors:
+  - floor: The Kitchens
+    layers:
+    - {fileID: 8300000, guid: b456766441e071e47b6f8ec1e6732f3a, type: 3}
+    - {fileID: 8300000, guid: f2e15166bfad328449bacce614ae72b9, type: 3}
+    - {fileID: 8300000, guid: 8462295bbebf1254e89d6bd8a812cdc5, type: 3}
+    - {fileID: 8300000, guid: 640300151f7b94d479bd3438f85bec39, type: 3}
+    boss: {fileID: 8300000, guid: e677c1e8b948ecd4694968dc9696bad0, type: 3}
+  - floor: The Library
+    layers:
+    - {fileID: 8300000, guid: c97ccad73bb35b240bdea4e32df94022, type: 3}
+    - {fileID: 8300000, guid: 0357135510cc3b84baa54c9ba42bedaa, type: 3}
+    - {fileID: 8300000, guid: 1f43cffbc355a70499c1b07466d6ddbe, type: 3}
+    - {fileID: 8300000, guid: 87c4a86801519f34caf12efe548d91eb, type: 3}
+    boss: {fileID: 8300000, guid: 56a07f96521a95c41bb188017d813fcf, type: 3}
+  - floor: The Clockwork
+    layers:
+    - {fileID: 8300000, guid: 4a8310b61d2346444a27973d7e7af33d, type: 3}
+    - {fileID: 8300000, guid: 6fead9b737a76954aaa355bd983529f7, type: 3}
+    - {fileID: 8300000, guid: e57b2202c868d18418a17ccaccaad569, type: 3}
+    - {fileID: 8300000, guid: 7245756adbd67664ebb7548bec1aafdc, type: 3}
+    boss: {fileID: 8300000, guid: 2e9365f3a3f487145ba866d5d0d0c4ff, type: 3}
   blazeGrowl: {fileID: 8300000, guid: f8eddda5cd1a49844b8ab2807d671580, type: 3}

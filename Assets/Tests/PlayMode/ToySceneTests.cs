@@ -431,7 +431,7 @@ namespace EmberHook.Tests
         {
             var music = Object.FindAnyObjectByType<MusicPlayer>();
             Assert.AreEqual(Song.Menu, music.Playing);
-            music.Play(Song.Kitchens);
+            music.PlayFloor(0);
             // The game sets the Heat every frame, so it has to rest while this test does.
             _game.enabled = false;
             yield return new WaitForSecondsRealtime(0.5f);
@@ -445,12 +445,36 @@ namespace EmberHook.Tests
                 Assert.Greater(at[0], 0);
                 Assert.LessOrEqual(at.Max() - at.Min(), 1024, "one audio buffer, because they are read one after the other: " + string.Join(", ", at));
             }
-            music.Play(Song.Boss);
+            music.PlayBoss();
             yield return new WaitForSecondsRealtime(1f);
             Assert.AreEqual(0f, music.LayerLevel(Heat.Cold));
-            music.BackToKitchens();
+            music.BackToFloor();
             yield return new WaitForSecondsRealtime(0.5f);
-            Assert.AreEqual(1f, music.LayerLevel(Heat.White), "the Kitchens went on in silence");
+            Assert.AreEqual(1f, music.LayerLevel(Heat.White), "the floor's song went on in silence");
+        }
+
+        [UnityTest]
+        public IEnumerator ANewFloorFadesToItsOwnSongAndTheOldOneStops()
+        {
+            var music = Object.FindAnyObjectByType<MusicPlayer>();
+            _game.enabled = false;
+            music.Heat = Heat.White;
+            foreach (int floor in new[] { 0, 1, 2, 0 })
+            {
+                music.PlayFloor(floor);
+                yield return new WaitForSecondsRealtime(1.5f);
+                Assert.AreEqual(floor, music.Floor);
+                Assert.AreEqual(1f, music.LayerLevel(Heat.White));
+                AudioSource[] heard = music.GetComponents<AudioSource>().Where(s => s.isPlaying).ToArray();
+                Assert.AreEqual(4, heard.Length, "only the layers of this floor still run");
+                music.PlayBoss();
+                yield return new WaitForSecondsRealtime(1.2f);
+                Assert.AreEqual(0f, music.LayerLevel(Heat.White));
+                Assert.AreEqual(5, music.GetComponents<AudioSource>().Count(s => s.isPlaying), "the boss and the silent layers");
+                int[] at = Enumerable.Range(0, 4).Select(i => music.LayerPosition((Heat)i)).ToArray();
+                Assert.Greater(at.Min(), 44100);
+                Assert.LessOrEqual(at.Max() - at.Min(), 1024);
+            }
         }
 
         [UnityTest]
@@ -459,7 +483,7 @@ namespace EmberHook.Tests
             var player = Object.FindAnyObjectByType<SoundPlayer>();
             var music = Object.FindAnyObjectByType<MusicPlayer>();
             yield return Tap(Middle("Climb"));
-            Assert.AreEqual(Song.Kitchens, music.Playing);
+            Assert.AreEqual(Song.Floor, music.Playing);
             player.Play(SoundId.BossBeaten);
             yield return null;
             Assert.AreEqual(1, player.Playing);

@@ -11,7 +11,7 @@ namespace EmberHook
         private const float GrowlEase = 6f;
         private const int GrowlRank = 140;
         private const float LetGoPitch = 0.7f;
-        private const float SqueakPitch = 1.6f;
+        private const int BigPay = 10;
 
         [SerializeField] private SoundSet set;
         [SerializeField] private SoundPlayer player;
@@ -34,16 +34,16 @@ namespace EmberHook
         {
             Silence();
             music.Quiet = false;
-            if (music.Playing != Song.Menu) music.Play(Song.Menu);
+            if (music.Playing != Song.Menu) music.PlayMenu();
         }
 
-        public void StartClimb()
+        public void StartClimb(ClimbRun run)
         {
             Silence();
             _climbing = true;
             music.Quiet = false;
             music.Heat = Heat.Cold;
-            music.Play(Song.Kitchens);
+            music.PlayFloor(set.IndexOf(run.Floor.name));
         }
 
         public void Hold(bool paused)
@@ -75,8 +75,10 @@ namespace EmberHook
 
             music.Heat = run.Heat;
             bool fighting = run.Fight != null && !run.Ended;
-            if (fighting && music.Playing == Song.Kitchens) music.Play(Song.Boss);
-            else if (!fighting && music.Playing == Song.Boss) music.BackToKitchens();
+            int floor = set.IndexOf(run.Floor.name);
+            if (!fighting && music.Playing == Song.Boss) music.BackToFloor();
+            if (floor != music.Floor) music.PlayFloor(floor);
+            if (fighting && music.Playing == Song.Floor) music.PlayBoss();
             Growl(run);
         }
 
@@ -105,16 +107,18 @@ namespace EmberHook
                     if (happening.Count > 0) player.Play(SoundId.CoinRun, 1f, EffectView.FirstCoinLands);
                     break;
                 case RunEvent.Warning:
-                    player.Play(SoundId.WarningSoup + happening.Count - 1);
+                    player.Play(SoundId.WarningSoup + 3 * (int)run.Floor.boss + happening.Count - 1);
                     break;
                 case RunEvent.EnemyWarning:
-                    // shortcut: borrowed sounds, give each enemy its own with its floor's art and audio
                     player.Play((EnemyKind)happening.Count switch
                     {
-                        EnemyKind.PageMoth => SoundId.WarningSoup,
-                        EnemyKind.FalseRing => SoundId.Step, // a quiet click
-                        _ => SoundId.WarningArm
-                    }, SqueakPitch);
+                        EnemyKind.PageMoth => SoundId.WarningMoth,
+                        EnemyKind.FalseRing => SoundId.WarningFalseRing,
+                        _ => SoundId.WarningImp
+                    });
+                    break;
+                case RunEvent.Coin when happening.Count >= BigPay && run.Note == NoteKind.Treasure: // a chest
+                    player.Play(SoundId.CoinRun);
                     break;
                 case RunEvent.Coin:
                     _streak = _sinceCoin < StreakTime ? _streak + 1 : 0;

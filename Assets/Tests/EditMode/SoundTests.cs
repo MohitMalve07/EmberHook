@@ -52,7 +52,10 @@ namespace EmberHook.Tests
                 Assert.Greater(set.sounds[(int)loud].duck, 0f, "it pushes the music back");
             }
             Assert.AreEqual(180, Rank(SoundId.Brazier));
-            foreach (SoundId warning in new[] { SoundId.WarningSoup, SoundId.WarningArm, SoundId.WarningBoil }) Assert.AreEqual(160, Rank(warning));
+            SoundId[] warnings = ids.Where(id => id.ToString().StartsWith("Warning")).ToArray();
+            Assert.AreEqual(3 * Enum.GetValues(typeof(BossKind)).Length + 3, warnings.Length, "three for each boss and one for each enemy that warns");
+            foreach (SoundId warning in warnings) Assert.AreEqual(160, Rank(warning));
+            Assert.AreEqual(warnings.Length, warnings.Select(w => set.sounds[(int)w].clip).Distinct().Count(), "each has its own sound");
             Assert.AreEqual(150, Rank(SoundId.HookHit), "below every warning");
             Assert.AreEqual(110, Rank(SoundId.Coin));
             foreach (SoundId quiet in new[] { SoundId.Spark, SoundId.Step })
@@ -62,17 +65,35 @@ namespace EmberHook.Tests
             }
         }
 
-        [Test]
-        public void TheFourKitchensLayersAreEquallyLongAndStartOnTheSameSample()
+        [TestCase(BossKind.Stockpot, SoundId.WarningSoup)]
+        [TestCase(BossKind.Overdue, SoundId.WarningPages)]
+        [TestCase(BossKind.Regulator, SoundId.WarningWeights)]
+        public void TheWarningsOfABossStandTogetherInItsPlace(BossKind boss, SoundId first) =>
+            Assert.AreEqual(first, SoundId.WarningSoup + 3 * (int)boss);
+
+        [TestCase("The Kitchens", 124f)]
+        [TestCase("The Library", 118f)]
+        [TestCase("The Clockwork", 132f)]
+        public void TheFourLayersOfAFloorAreEquallyLongAndStartOnTheSameSample(string floor, float tempo)
         {
-            AudioClip[] layers = Set.kitchens;
+            SoundSet.FloorSongs songs = Set.floors[Set.IndexOf(floor)];
+            AudioClip[] layers = songs.layers;
             Assert.AreEqual(4, layers.Length);
             Assert.AreEqual(1, layers.Select(l => l.samples).Distinct().Count(), "or they drift apart at the first loop");
             Assert.AreEqual(1, layers.Select(l => l.frequency).Distinct().Count());
-            Assert.AreEqual(16 * 4 * 60f / 124f, layers[0].length, 0.001f, "16 bars at 124 beats per minute");
+            Assert.AreEqual(16 * 4 * 60f / tempo, layers[0].length, 0.001f, "16 bars");
             foreach (AudioClip layer in layers) Assert.AreEqual(AudioClipLoadType.CompressedInMemory, layer.loadType, "a streamed layer starts late");
-            Assert.AreEqual(16 * 4 * 60f / 96f, Set.menu.length, 0.001f);
-            Assert.AreEqual(16 * 4 * 60f / 150f, Set.boss.length, 0.001f);
+            Assert.AreEqual(16 * 4 * 60f / 150f, songs.boss.length, 0.001f);
+        }
+
+        [Test]
+        public void EveryFloorHasItsOwnSongs()
+        {
+            SoundSet set = Set;
+            foreach (Floor floor in TestTuning.Load().rooms.floors) Assert.DoesNotThrow(() => set.IndexOf(floor.name));
+            AudioClip[] all = set.floors.SelectMany(f => f.layers.Append(f.boss)).Append(set.menu).ToArray();
+            Assert.AreEqual(all.Length, all.Distinct().Count());
+            Assert.AreEqual(16 * 4 * 60f / 96f, set.menu.length, 0.001f);
         }
 
         [Test]
@@ -80,7 +101,7 @@ namespace EmberHook.Tests
         {
             string credits = File.ReadAllText(Folder + "/AUDIO_CREDITS.md");
             string[] files = Directory.GetFiles(Folder, "*.*", SearchOption.AllDirectories).Where(f => f.EndsWith(".ogg") || f.EndsWith(".wav")).ToArray();
-            Assert.AreEqual(19, files.Length);
+            Assert.AreEqual(38, files.Length);
             foreach (string file in files) StringAssert.Contains($"/{Path.GetFileName(file)}` |", credits);
             foreach (string source in Directory.GetFiles("Tools/audio_pipeline/sources"))
                 StringAssert.Contains($"| `{Path.GetFileNameWithoutExtension(source)}` |", credits);

@@ -124,7 +124,7 @@ namespace EmberHook
             _unspent = 0f;
             _slowLeft = 0f;
             _playing = true;
-            sounds.StartClimb();
+            sounds.StartClimb(Run);
             Resume();
         }
 
