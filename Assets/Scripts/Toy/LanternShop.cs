@@ -33,8 +33,8 @@ namespace EmberHook
             {
                 var kind = (LanternKind)i;
                 LanternNumbers numbers = tuning.lanterns[i];
-                bool owned = save.Owns(kind), carried = save.Carried == kind;
-                states[i].text = carried ? "IN USE" : owned ? "USE" : save.bestHeight < numbers.unlockMeters ? $"AT {numbers.unlockMeters} M" : numbers.price.ToString();
+                bool owned = save.Owns(kind), carried = save.Carried == kind, lent = save.loan != LanternKind.Tallow;
+                states[i].text = lent && kind == save.loan ? "NEXT RUN" : carried ? lent ? "AFTER IT" : "IN USE" : owned ? "USE" : save.bestHeight < numbers.unlockMeters ? $"AT {numbers.unlockMeters} M" : numbers.price.ToString();
                 looks.Paint(buttons[i], states[i], !carried && (owned || save.CanBuy(kind, tuning)));
             }
         }

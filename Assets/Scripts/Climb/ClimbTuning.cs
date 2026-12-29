@@ -93,6 +93,15 @@ namespace EmberHook
         public int flames = 3;
         public float safeTime = 1.6f;
 
+        [Header("Ad rewards")]
+        [Tooltip("In the order of the AdPlace enum. 0 is no daily limit: the Second Wind comes once per run.")]
+        public int[] adsPerDay = { 0, 5, 3, 2, 1 };
+        public int crateCoins = 150;
+        [Tooltip("So far the Blaze drops back when he goes on.")]
+        public float secondWindDrop = 10f;
+        [Tooltip("The least he rises when he goes on.")]
+        public float secondWindHop = 3f;
+
         [Header("Lantern")]
         public float sparkDamage = 1f;
         [Tooltip("In the order of the LanternKind enum.")]

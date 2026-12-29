@@ -6,7 +6,7 @@ namespace EmberHook
     public enum NoteKind
     {
         Banked, Brazier, PotLost, HurlHit, Treasure, FallenLantern, RopeBounced,
-        ToppleHit, Singed, SecretDoor, WickLit, CandleSpent, Stolen, BossBeaten, LetGo, NewFloor, Fused, Borrowed
+        ToppleHit, Singed, SecretDoor, WickLit, CandleSpent, Stolen, BossBeaten, LetGo, NewFloor, Fused, Borrowed, SecondWind
     }
 
     /// <summary>A body the hero threw down.</summary>
@@ -93,7 +93,6 @@ namespace EmberHook
         private bool _candleSpent;
         private bool _stolen;
         private int _floor;
-        private readonly LanternKind _carried;
         private readonly IReadOnlyList<LanternKind> _lendable;
         private readonly SeededRng _lending; // its own, or the towers would change with what he owns
         private int _nextLentFloor;
@@ -104,6 +103,8 @@ namespace EmberHook
         public Blaze Blaze { get; }
         public CoinPot Pot { get; }
         public SparkGun Lantern { get; }
+        /// <summary>What he set out with. A borrowed lantern hangs in its place until the floor ends.</summary>
+        public LanternKind Carried { get; }
         public RunStats Stats { get; } = new();
         public WickSet Wicks { get; }
         /// <summary>The row of three on its way down, or null.</summary>
@@ -167,7 +168,7 @@ namespace EmberHook
             Hero = new Climber(new Vector2(0f, _startY), tuning);
             Blaze = new Blaze(Hero.FeetY, tuning);
             Lantern = new SparkGun(tuning, carried);
-            _carried = carried;
+            Carried = carried;
             _lendable = lendable ?? System.Array.Empty<LanternKind>();
             _lending = new SeededRng(seed ^ 0x1A27E121u);
             _nextLentFloor = opening ? 1 : 0; // the first rooms teach one thing at a time
@@ -271,7 +272,7 @@ namespace EmberHook
             if (_tuning.FloorNumber(Height) > _floor)
             {
                 _floor = _tuning.FloorNumber(Height);
-                if (Lantern.Kind != _carried) Lantern.Kind = _carried;
+                if (Lantern.Kind != Carried) Lantern.Kind = Carried;
                 Tell(NoteKind.NewFloor, 0);
             }
 
@@ -468,6 +469,21 @@ namespace EmberHook
             }
             Ended = true;
             EndCause = cause;
+        }
+
+        /// <summary>The Second Wind: he goes on from here with one flame, once per run. Only after the run has ended.</summary>
+        public void Revive()
+        {
+            Ended = false;
+            EndCause = "";
+            Stats.SecondWinds++;
+            Flames = 1;
+            _safe = _tuning.safeTime;
+            Claim(Hero.Hooked, null);
+            // As high as the Blaze itself would throw him. From far above it a hop is enough, and keeps him in sight in an arena.
+            Hero.Throw(Mathf.Max(_tuning.secondWindHop, _tuning.blazeThrowHeight - Mathf.Max(0f, Hero.FeetY - Blaze.Y)));
+            Blaze.DropBack(_tuning.secondWindDrop);
+            Tell(NoteKind.SecondWind, 0);
         }
 
         private void Heal() => Flames = Mathf.Min(Flames + 1, MostFlames);

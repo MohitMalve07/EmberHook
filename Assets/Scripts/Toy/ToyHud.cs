@@ -120,6 +120,7 @@ namespace EmberHook
             NoteKind.SecretDoor => "SECRET DOOR +" + coins,
             NoteKind.WickLit => WickWords.Name(wick) + "\n" + WickWords.Effect(wick),
             NoteKind.CandleSpent => "SPARE CANDLE!",
+            NoteKind.SecondWind => "SECOND WIND!",
             NoteKind.Stolen => "STOLEN: " + coins,
             NoteKind.LetGo => "TOO EARLY!",
             _ => "ROPE BLOCKED"

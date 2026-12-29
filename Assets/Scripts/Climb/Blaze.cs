@@ -32,12 +32,16 @@ namespace EmberHook
             _extraGap = Mathf.Max(0f, feetY - Y - _tuning.blazeMaxGap); // or it would leap up when the fight ends
         }
 
+        public void DropBack(float units)
+        {
+            Y -= units;
+            _extraGap += units; // or the maximum gap would undo it at once
+        }
+
         /// <returns>True when this meal makes it burp a treasure.</returns>
         public bool Eat(float shoveTimes = 1f)
         {
-            float shove = _tuning.blazeShove * shoveTimes;
-            Y -= shove;
-            _extraGap += shove; // or the maximum gap would undo the shove at once
+            DropBack(_tuning.blazeShove * shoveTimes);
             return ++Meals % _tuning.mealsPerBurp == 0;
         }
     }

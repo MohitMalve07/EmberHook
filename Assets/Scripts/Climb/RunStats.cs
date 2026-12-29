@@ -32,6 +32,7 @@ namespace EmberHook
         /// <summary>All boss fights together.</summary>
         public float BossSeconds;
         public int HurtByBoss;
+        public int SecondWinds;
         /// <summary>Counts every hit, also one that leaves the flames as they were, like the Spare Candle's.</summary>
         public int Hurts => HurtByBlaze + HurtByEnemies + HurtByBoss;
     }

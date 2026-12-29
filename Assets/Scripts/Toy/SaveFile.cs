@@ -26,6 +26,18 @@ namespace EmberHook
         /// <summary>The upgrades he earned the right to buy.</summary>
         public List<UpgradeKind> earned = new();
 
+        /// <summary>Lent for the next run by an ad. The Tallow means none.</summary>
+        public LanternKind loan;
+        /// <summary>Burns from the start of the next run. A list, because the first wick has the number 0.</summary>
+        public List<Wick> firstWicks = new();
+        /// <summary>The day the ads below were counted on, in days since 1970.</summary>
+        public int adDay;
+        /// <summary>In the order of the AdPlace enum. It may be shorter than the enum. Ask AdsUsed instead.</summary>
+        public List<int> adCounts = new();
+        /// <summary>The Lamplighter Pass: every ad reward at once, within the same limits.</summary>
+        // shortcut: nothing sells it yet, and a hand can write it in the file. Ask the store for the purchase when there is one
+        public bool pass;
+
         public LanternKind Carried => Owns(picked) ? picked : LanternKind.Tallow;
 
         public bool Owns(LanternKind kind) => kind == LanternKind.Tallow || bought.Contains(kind);
@@ -33,11 +45,14 @@ namespace EmberHook
         public bool CanBuy(LanternKind kind, ClimbTuning tuning) =>
             !Owns(kind) && bestHeight >= tuning.lanterns[(int)kind].unlockMeters && coins >= tuning.lanterns[(int)kind].price;
 
-        /// <summary>What rooms may lend him.</summary>
+        /// <summary>What the next run starts with.</summary>
+        public LanternKind NextLantern => loan != LanternKind.Tallow ? loan : Carried;
+
+        /// <summary>What rooms and ads may lend him.</summary>
         public List<LanternKind> NotOwned()
         {
             var kinds = new List<LanternKind>((LanternKind[])Enum.GetValues(typeof(LanternKind)));
-            kinds.RemoveAll(Owns);
+            kinds.RemoveAll(kind => Owns(kind) || kind == loan);
             return kinds;
         }
 
@@ -54,6 +69,14 @@ namespace EmberHook
         public bool CanBuy(UpgradeKind kind, ClimbTuning tuning) =>
             IsOpen(kind, tuning) && !IsFull(kind, tuning) && coins >= Price(kind, tuning);
 
+        public int AdsUsed(AdPlace place, int today) => today == adDay && (int)place < adCounts.Count ? adCounts[(int)place] : 0;
+
+        public int AdsLeft(AdPlace place, ClimbTuning tuning, int today)
+        {
+            int most = tuning.adsPerDay[(int)place];
+            return most == 0 ? int.MaxValue : most - AdsUsed(place, today);
+        }
+
         // Each change makes a new save, so the one from before a run stays as it was.
 
         /// <summary>With one more run on top. Counted from the save before that run, so it may be asked again as the run goes on.</summary>
@@ -64,6 +87,8 @@ namespace EmberHook
             next.bestHeight = Mathf.Max(bestHeight, run.Height);
             next.runs++;
             next.lanterns = FallenLanterns.AfterRun(lanterns, run.Height, run.Pot.Banked, tuning);
+            next.loan = LanternKind.Tallow;
+            next.firstWicks = new List<Wick>();
             next.earned = new List<UpgradeKind>(earned);
             foreach (UpgradeKind kind in Upgrades.All)
                 if (!IsOpen(kind, tuning) && Upgrades.Earned(kind, run, tuning)) next.earned.Add(kind);
@@ -94,6 +119,23 @@ namespace EmberHook
             next.upgrades = new List<int>(upgrades);
             while (next.upgrades.Count <= (int)kind) next.upgrades.Add(0);
             next.upgrades[(int)kind] = Level(kind, tuning) + 1;
+            return next;
+        }
+
+        /// <summary>With the reward of one ad, which counts for today. The Second Wind belongs to the run, not to the save.</summary>
+        /// <param name="what">The coins, the lantern or the wick.</param>
+        /// <returns>Null when today's are used up.</returns>
+        public PlayerSave With(AdPlace place, int what, ClimbTuning tuning, int today)
+        {
+            if (AdsLeft(place, tuning, today) <= 0) return null;
+            var next = (PlayerSave)MemberwiseClone();
+            next.adDay = today;
+            next.adCounts = today == adDay ? new List<int>(adCounts) : new List<int>();
+            while (next.adCounts.Count <= (int)place) next.adCounts.Add(0);
+            next.adCounts[(int)place]++;
+            if (place is AdPlace.DoubleCoins or AdPlace.NightCrate) next.coins += what;
+            if (place == AdPlace.LanternLoan) next.loan = (LanternKind)what;
+            if (place == AdPlace.HeadStart) next.firstWicks = new List<Wick> { (Wick)what };
             return next;
         }
     }

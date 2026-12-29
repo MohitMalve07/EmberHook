@@ -694,7 +694,7 @@ Boss fights, skilled bot, median of 60 runs for each boss (Stockpot, Overdue, Re
 - **The Stockpot is easier for everyone:** plain bots win 71% instead of 40%, and lose 1.5 flames instead of 2.2. The fight takes as long as before.
 
 **To confirm:**
-- **The Stockpot is easier now**, see above. If it is too easy for people, the shelter can end with the rope: `bossSoupShelter` 0.01 instead of 0.1 (not 0, which turns it off). Then plain bots win 56% without and 58% with the full Long Arm, slow tappers 57% and 52%.
+- **The Stockpot is easier now**, see above. **Decided: it stays this way.** If it is too easy for testers, the shelter can end with the rope: `bossSoupShelter` 0.01 instead of 0.1 (not 0, which turns it off). Then plain bots win 56% without and 58% with the full Long Arm, slow tappers 57% and 52%.
 - **Drops pass through him on the rope** with no sign of it on the screen. One that was very close as he hooks may even count as Singed.
 - **Long Arm still brings fewer coins** to bots, because longer ropes mean fewer hooks and so smaller pots.
 - **Spark Power's first levels do almost nothing outside boss fights.** With the Tallow a Soot Sprite takes 2 or 3 sparks at every level, and a bare guard needs one spark less only from level 3 or 4 on.
@@ -710,6 +710,15 @@ Boss fights, skilled bot, median of 60 runs for each boss (Stockpot, Overdue, Re
 - 5 opt-in rewarded ads with GDD caps: Second Wind, Double Coins, Head Start, Lantern Loan, Night Crate.
 - Lamplighter Pass: every ad reward instantly, within the same caps. No forced ads and no paid random boxes.
 - Player measurement for day 1 and day 7, consent screens, privacy policy.
+
+**State** (29 December 2026): the five rewards and the pass are in the code but **switched off and not verified**. You asked to leave ads for later. No ad button shows and no reward can be reached.
+- **To switch on:** `Play Test Ads` on the `RewardOffers` component in the Game scene. It plays a stand-in ad, only in the Editor and in builds whose app ID ends in `.dev`. A real service needs one class with the `IAdService` interface, after D9.
+- **Tests that wait:** `RewardTests` and four in `ToySceneTests` are marked Explicit, so a normal run leaves them out. In the only run of `RewardTests` 11 of 12 passed. The Second Wind one failed because no bot died in the Blaze, so that case is not tested. The four scene tests have never passed yet. Look at the new screens too.
+- **To confirm then:** the shop offers one lantern to borrow at a time, by turns. The Head Start is not offered in the first two runs. The pass has no price in the GDD.
+
+**The tester build** (29 December 2026): `EmberHook-testers.apk` with `Docs/TESTER_GUIDE.md`, for the questions of Gates 1 to 3.
+- **Checks:** 280 EditMode and 20 PlayMode tests. 250 bot runs are bit for bit the same as before the ad work. Four runs in real time without errors: a new player to 921 m, one with all upgrades through three floors and two bosses, and two against the Stockpot (one lost, one won, with all three attacks).
+- **Not checked:** this build on a phone, and people.
 
 ### 4D. Mobile, testing and store
 - Performance on a low, middle and high Android phone. Proposed targets: steady 60 fps on the middle phone, 30 fps minimum on the low one, no memory growth over 30 minutes.

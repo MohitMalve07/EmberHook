@@ -26,6 +26,8 @@ namespace EmberHook.Tests
         private Accelerometer _sensor;
         private int _nextTouch = 1;
         private ToyGame _game;
+        private RewardOffers _offers;
+        private IAdService _testAd;
 
         [UnitySetUp]
         public IEnumerator Load()
@@ -60,6 +62,8 @@ namespace EmberHook.Tests
             yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
             _game = Object.FindAnyObjectByType<ToyGame>();
+            _offers = Object.FindAnyObjectByType<RewardOffers>();
+            _testAd = Object.FindAnyObjectByType<TestAd>();
         }
 
         [UnityTearDown]
@@ -462,7 +466,7 @@ namespace EmberHook.Tests
             yield return Tap(Middle("Pause"));
             yield return Tap(Middle("End Run"));
             int earned = _game.Run.Pot.Banked;
-            StringAssert.EndsWith(",Fan,,", File.ReadAllLines(PlaytestLog.FilePath).Last());
+            StringAssert.Contains(",Fan,,,", File.ReadAllLines(PlaytestLog.FilePath).Last());
 
             yield return Restart();
             Assert.AreEqual((50 + earned, LanternKind.Fan), (SaveFile.Load().coins, SaveFile.Load().Carried));
@@ -496,6 +500,122 @@ namespace EmberHook.Tests
             yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
             _game = Object.FindAnyObjectByType<ToyGame>();
+        }
+
+        /// <summary>Hooks once and hangs about until the last flame is out.</summary>
+        private IEnumerator ClimbUntilTheEnd()
+        {
+            yield return Tap(Middle("Hook Button"));
+            for (float t = 0f; t < 20f && !_game.Run.Ended; t += Time.deltaTime) yield return null;
+            Assert.IsTrue(_game.Run.Ended);
+            yield return new WaitForSeconds(1.3f);
+        }
+
+        private IEnumerator WatchTheAd()
+        {
+            Assert.IsNull(GameObject.Find("Close Ad"), "the reward waits for the end of the ad");
+            yield return new WaitForSecondsRealtime(TestAd.Length + 0.2f);
+            yield return Tap(Middle("Close Ad"));
+        }
+
+        [UnityTest, Explicit("The ads are switched off for now")]
+        public IEnumerator ASecondWindGoesOnWithTheSameRunOnceAndItCountsOnce()
+        {
+            _offers.Ads = _testAd;
+            yield return Tap(Middle("Climb"));
+            ClimbRun run = _game.Run;
+            yield return ClimbUntilTheEnd();
+            Assert.AreEqual(GameScreen.SecondWind, _game.Shown);
+            Assert.AreEqual(1, SaveFile.Load().runs, "saved already, he may never come back from the ad");
+
+            yield return Tap(Middle("Go On"));
+            yield return Tap(Middle("Close Ad Early"));
+            Assert.AreEqual(GameScreen.SecondWind, _game.Shown, "an ad closed early gives nothing");
+            Assert.IsTrue(run.Ended);
+
+            yield return Tap(Middle("Go On"));
+            Hold(Key.Escape);
+            yield return null;
+            Hold();
+            yield return WatchTheAd();
+            Assert.AreEqual(GameScreen.Climb, _game.Shown);
+            Assert.AreSame(run, _game.Run);
+            Assert.IsFalse(run.Ended);
+            Assert.AreEqual(1, run.Flames);
+
+            yield return ClimbUntilTheEnd();
+            Assert.AreEqual(GameScreen.Results, _game.Shown, "once per run");
+            Assert.AreEqual(1, SaveFile.Load().runs);
+            Assert.AreEqual(2, File.ReadAllLines(PlaytestLog.FilePath).Length, "a header and one run");
+        }
+
+        [UnityTest, Explicit("The ads are switched off for now")]
+        public IEnumerator SayingNoToASecondWindShowsTheResults()
+        {
+            _offers.Ads = _testAd;
+            yield return Tap(Middle("Climb"));
+            yield return ClimbUntilTheEnd();
+            yield return Tap(Middle("No Second Wind"));
+            Assert.AreEqual(GameScreen.Results, _game.Shown);
+            Assert.IsFalse(_game.Playing);
+            StringAssert.Contains(",Blaze,", File.ReadAllLines(PlaytestLog.FilePath)[1]);
+        }
+
+        [UnityTest, Explicit("The ads are switched off for now")]
+        public IEnumerator TheNightCratePaysOnceADayAndAHeadStartBurnsFromTheStart()
+        {
+            _offers.Ads = _testAd;
+            SaveFile.Write(new PlayerSave { runs = 5 });
+            Object.Destroy(_game.gameObject);
+            yield return null;
+            yield return SceneManager.LoadSceneAsync("Game");
+            yield return null;
+            _game = Object.FindAnyObjectByType<ToyGame>();
+            Object.FindAnyObjectByType<RewardOffers>().Ads = Object.FindAnyObjectByType<TestAd>();
+            yield return Tap(Middle("Upgrades"));
+            yield return Tap(Middle("Upgrades Done")); // the menu fills its buttons as it opens
+
+            yield return Tap(Middle("Night Crate"));
+            yield return WatchTheAd();
+            Assert.AreEqual(150, SaveFile.Load().coins);
+            Assert.IsNull(GameObject.Find("Night Crate"), "until tomorrow");
+
+            yield return Tap(Middle("Head Start"));
+            Assert.AreEqual(GameScreen.HeadStart, _game.Shown);
+            Wick wanted = Rewards.FirstWicks(SaveFile.Load(), Rewards.Today)[1];
+            yield return Tap(Middle("Wick 1"));
+            yield return WatchTheAd();
+            Assert.IsTrue(_game.Playing);
+            CollectionAssert.AreEqual(new[] { wanted }, _game.Run.Wicks.Burning);
+            Assert.AreEqual(150, SaveFile.Load().coins, "the crate is still there");
+        }
+
+        [UnityTest, Explicit("The ads are switched off for now")]
+        public IEnumerator WithThePassTheResultsDoubleTheCoinsAtOnceAndOnlyOnce()
+        {
+            SaveFile.Write(new PlayerSave { pass = true, runs = 5, lanterns = { new FallenLantern { height = 8, bonus = 40, runsLeft = 2 } } });
+            Object.Destroy(_game.gameObject);
+            yield return null;
+            yield return SceneManager.LoadSceneAsync("Game");
+            yield return null;
+            _game = Object.FindAnyObjectByType<ToyGame>();
+
+            yield return Tap(Middle("Climb"));
+            for (float t = 0f; t < 10f && _game.Run.Pot.Banked == 0; t += Time.deltaTime) yield return Tap(Middle("Hook Button"));
+            int coins = _game.Run.Pot.Banked;
+            Assert.Greater(coins, 0);
+            _game.Pause();
+            yield return null;
+            yield return Tap(Middle("End Run"));
+            yield return new WaitForSeconds(0.9f);
+            coins = _game.Run.Pot.Banked;
+            Assert.AreEqual(coins, SaveFile.Load().coins);
+            yield return Tap(Middle("Double Coins"));
+            Assert.AreEqual(2 * coins, SaveFile.Load().coins);
+            Assert.IsNull(GameObject.Find("Double Coins"));
+            yield return Tap(Middle("Climb Again"));
+            Assert.IsTrue(_game.Playing);
+            Assert.AreEqual(2 * coins, SaveFile.Load().coins);
         }
 
         [UnityTest]

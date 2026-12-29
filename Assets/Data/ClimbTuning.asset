@@ -66,6 +66,10 @@ MonoBehaviour:
   mealsPerBurp: 5
   flames: 3
   safeTime: 1.6
+  adsPerDay: 0000000005000000030000000200000001000000i
+  crateCoins: 150
+  secondWindDrop: 10
+  secondWindHop: 3
   sparkDamage: 1
   lanterns:
   - unlockMeters: 0

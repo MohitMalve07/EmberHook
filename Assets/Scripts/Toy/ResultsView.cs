@@ -36,5 +36,7 @@ namespace EmberHook
             goalText.text = "NEXT: " + goal.Words;
             goalFill.sizeDelta = new Vector2(Mathf.Round(goalWidth * goal.Share), goalFill.sizeDelta.y);
         }
+
+        public void ShowCoins(int coins) => values[2].text = coins.ToString();
     }
 }

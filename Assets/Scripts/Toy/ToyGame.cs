@@ -10,7 +10,7 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 namespace EmberHook
 {
     /// <summary>In the order of the groups in ToyGame.</summary>
-    public enum GameScreen { Menu, Climb, Pause, Settings, Results, Lanterns, Upgrades }
+    public enum GameScreen { Menu, Climb, Pause, Settings, Results, Lanterns, Upgrades, SecondWind, HeadStart }
 
     /// <summary>Runs the climb and decides which screen shows.</summary>
     public sealed class ToyGame : MonoBehaviour
@@ -37,6 +37,7 @@ namespace EmberHook
         [SerializeField] private TiltInput tilt;
         [SerializeField] private LanternShop lanternShop;
         [SerializeField] private UpgradeShop upgradeShop;
+        [SerializeField] private RewardOffers offers;
 
         [Header("Screens")]
         [Tooltip("In the order of the GameScreen enum.")]
@@ -56,6 +57,8 @@ namespace EmberHook
         [SerializeField] private Button settingsDoneButton;
         [SerializeField] private Button climbAgainButton;
         [SerializeField] private Button resultsMenuButton;
+        [SerializeField] private Button noSecondWindButton;
+        [SerializeField] private Button noHeadStartButton;
 
         private readonly RunWatcher _watcher = new();
         private bool _playing;
@@ -65,6 +68,7 @@ namespace EmberHook
         private float _slowLeft;
         private float _endedAt = -1f;
         private float _waitBefore;
+        private bool _doubled;
         private PlayerSave _before; // this run
         private PlayerSave _latest; // with it. Kept here too, so a disk that refuses loses nothing until the game closes
 
@@ -94,6 +98,10 @@ namespace EmberHook
             upgradesDoneButton.onClick.AddListener(() => Show(GameScreen.Menu));
             lanternShop.Chosen += kind => Keep(_latest.With(kind, tuning));
             upgradeShop.Chosen += kind => Keep(_latest.With(kind, tuning));
+            offers.Earned += TakeReward;
+            offers.HeadStartOpened += () => Show(GameScreen.HeadStart);
+            noSecondWindButton.onClick.AddListener(LetItEnd);
+            noHeadStartButton.onClick.AddListener(() => Show(GameScreen.Menu));
             _latest = SaveFile.Load();
             LogPendingRow(); // from a run the phone closed
             NewRun();
@@ -141,6 +149,8 @@ namespace EmberHook
             if (_playing) return;
             _waitBefore = _endedAt < 0f ? -1f : Time.unscaledTime - _endedAt;
             if (Run.Ended || Run.Started) NewRun();
+            foreach (Wick wick in _before.firstWicks)
+                if (!Run.Wicks.Has(wick)) Run.LightWick(wick); // here and not in NewRun, so he sees and hears it
             _unspent = 0f;
             _slowLeft = 0f;
             _playing = true;
@@ -195,24 +205,60 @@ namespace EmberHook
             SaveFile.Write(_latest);
             NewRun(); // the run that waits still had the old things, and would save the old coins
             FillShops();
+            FillOffers(); // he may own now what an ad would lend him
+        }
+
+        private void TakeReward(AdPlace place, int what)
+        {
+            if (place == AdPlace.SecondWind)
+            {
+                Run.Revive();
+                Resume();
+                return;
+            }
+            PlayerSave next = _latest.With(place, what, tuning, Rewards.Today);
+            if (next == null) return;
+            if (place == AdPlace.DoubleCoins)
+            {
+                // Not through Keep: a new run would change the wall and the song behind the results.
+                _doubled = true;
+                _latest = next;
+                SaveFile.Write(_latest);
+                results.ShowCoins(Run.Pot.Banked + what);
+                FillOffers();
+                return;
+            }
+            Keep(next);
+            if (place == AdPlace.HeadStart) Play();
+        }
+
+        private void FillOffers() => offers.Fill(_latest, !_playing && Run.Started && !_doubled ? Run.Pot.Banked : 0);
+
+        private void LetItEnd()
+        {
+            End(Run.EndCause);
+            Show(GameScreen.Results);
         }
 
         /// <summary>Escape, which is also Android's back button.</summary>
         private void Back()
         {
+            if (offers.Watching) return; // the ad has its own way out
             if (Shown == GameScreen.Climb) Pause();
             else if (Shown == GameScreen.Pause) Resume();
             else if (Shown == GameScreen.Settings) CloseSettings();
-            else if (Shown is GameScreen.Lanterns or GameScreen.Upgrades) Show(GameScreen.Menu);
+            else if (Shown is GameScreen.Lanterns or GameScreen.Upgrades or GameScreen.HeadStart) Show(GameScreen.Menu);
+            else if (Shown == GameScreen.SecondWind && ScreenOf(GameScreen.SecondWind).interactable) LetItEnd();
             else if (Shown == GameScreen.Results && ScreenOf(GameScreen.Results).interactable) Show(GameScreen.Menu);
         }
 
         private void NewRun()
         {
             _before = _latest;
+            _doubled = false;
             if (_raised != null) Destroy(_raised);
             _raised = Upgrades.Raise(tuning, _before);
-            Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), _raised, _before.lanterns, _before.runs < tuning.openingRuns, _before.Carried, _before.NotOwned());
+            Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), _raised, _before.lanterns, _before.runs < tuning.openingRuns, _before.NextLantern, _before.NotOwned());
             view.Begin(Run);
             stockpot.Begin(Run);
             hud.Begin(Run);
@@ -236,6 +282,7 @@ namespace EmberHook
         /// </summary>
         private List<FallenLantern> SaveProgress(string cause)
         {
+            if (Run.Ended) cause = Run.EndCause; // also when he leaves the app instead of choosing
             _latest = _before.After(Run, tuning);
             SaveFile.Write(_latest);
             PlayerPrefs.SetString(PendingKey, PlaytestLog.Row(Run, _latest, $"Tilt {tilt.Level + 1}", cause, _waitBefore));
@@ -257,31 +304,40 @@ namespace EmberHook
         private void Show(GameScreen next)
         {
             Shown = next;
+            FillOffers();
             view.CoverPlay(next == GameScreen.Results);
             if (next == GameScreen.Results) effects.Clear();
             if (next == GameScreen.Menu) sounds.ShowMenu();
             else if (_playing) sounds.Hold(next != GameScreen.Climb);
-            menuBackdrop.SetActive(next is GameScreen.Menu or GameScreen.Lanterns or GameScreen.Upgrades || next == GameScreen.Settings && !_playing);
+            menuBackdrop.SetActive(next is GameScreen.Menu or GameScreen.Lanterns or GameScreen.Upgrades or GameScreen.HeadStart || next == GameScreen.Settings && !_playing);
             foreach (GameScreen screen in Enum.GetValues(typeof(GameScreen)))
             {
                 CanvasGroup group = ScreenOf(screen);
                 bool front = screen == next;
                 group.alpha = front || screen == GameScreen.Climb && _playing ? 1f : 0f; // the readouts stay up behind a pause
                 group.blocksRaycasts = front;
-                group.interactable = front && next != GameScreen.Results;
+                group.interactable = front && !ComesByItself(next);
             }
         }
+
+        /// <summary>It may open under a finger that was still climbing, so its buttons wait for a moment.</summary>
+        private static bool ComesByItself(GameScreen screen) => screen is GameScreen.Results or GameScreen.SecondWind;
 
         private void Update()
         {
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Back();
+            if (ComesByItself(Shown) && Time.unscaledTime - _endedAt >= PanelDelay) ScreenOf(Shown).interactable = true;
             if (_playing)
             {
                 if (Shown != GameScreen.Climb) return; // paused: the picture stands still too
-                Advance();
+                if (!Run.Ended) Advance();
+                else if (Time.unscaledTime - _endedAt >= ResultDelay)
+                {
+                    SaveProgress(Run.EndCause); // he may never come back from the ad
+                    Show(GameScreen.SecondWind);
+                }
             }
             else if (Shown == GameScreen.Climb && Time.unscaledTime - _endedAt >= ResultDelay) Show(GameScreen.Results);
-            else if (Shown == GameScreen.Results && Time.unscaledTime - _endedAt >= PanelDelay) ScreenOf(GameScreen.Results).interactable = true;
 
             effects.Take(_watcher.New, Run.Tower.Boss?.Name); // first, because a brazier dims the room before it is drawn
             view.Draw(Run, _unspent / ClimbRun.StepTime);
@@ -327,7 +383,13 @@ namespace EmberHook
                 _slowLeft = Mathf.Max(_slowLeft, Run.TakeSlow());
             }
             hookButton.Draw(Run.Hero, held, failed);
-            if (Run.Ended) End(Run.EndCause);
+            if (!Run.Ended) return;
+            if (Run.Stats.SecondWinds == 0 && offers.IsOpen(AdPlace.SecondWind, _latest))
+            {
+                hookButton.Rest();
+                _endedAt = Time.unscaledTime; // the offer comes when the flame is out
+            }
+            else End(Run.EndCause);
         }
 
         /// <summary>
