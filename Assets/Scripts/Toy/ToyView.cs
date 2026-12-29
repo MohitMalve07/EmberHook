@@ -118,6 +118,8 @@ namespace EmberHook
             frame.gameObject.SetActive(!covered);
         }
 
+        public void Wear(AvatarKind avatar) => hero.Wear(avatar);
+
         public void BeforeStep(ClimbRun run) => _heroBefore = run.Hero.Position;
 
         /// <param name="blend">How far between the last two steps this frame falls, from 0 to 1.</param>

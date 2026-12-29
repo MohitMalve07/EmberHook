@@ -26,6 +26,21 @@ namespace EmberHook
         /// <summary>The upgrades he earned the right to buy.</summary>
         public List<UpgradeKind> earned = new();
 
+        // All his runs together. None of these ever goes down.
+        /// <summary>In meters.</summary>
+        public int climbed;
+        /// <summary>Coins that runs brought home. The coins he has go down when he buys something.</summary>
+        public int banked;
+        public int bosses;
+        /// <summary>Runs that passed the first floor.</summary>
+        public int goodRuns;
+        /// <summary>The avatars he earned, oldest first. The Lamplighter is everyone's and not listed.</summary>
+        public List<AvatarKind> avatars = new();
+        /// <summary>How many of them he was shown. The phone may close the game before he sees a new one.</summary>
+        public int avatarsShown;
+        /// <summary>The avatar he picked. Ask Worn instead.</summary>
+        public AvatarKind avatar;
+
         /// <summary>Lent for the next run by an ad. The Tallow means none.</summary>
         public LanternKind loan;
         /// <summary>Burns from the start of the next run. A list, because the first wick has the number 0.</summary>
@@ -39,6 +54,13 @@ namespace EmberHook
         public bool pass;
 
         public LanternKind Carried => Owns(picked) ? picked : LanternKind.Tallow;
+
+        public AvatarKind Worn => Has(avatar) ? avatar : AvatarKind.Lamplighter;
+
+        public bool Has(AvatarKind kind) => kind == AvatarKind.Lamplighter || avatars.Contains(kind);
+
+        /// <summary>The next one to show him, or null.</summary>
+        public AvatarKind? NewAvatar => avatarsShown < avatars.Count ? avatars[avatarsShown] : null;
 
         public bool Owns(LanternKind kind) => kind == LanternKind.Tallow || bought.Contains(kind);
 
@@ -92,6 +114,53 @@ namespace EmberHook
             next.earned = new List<UpgradeKind>(earned);
             foreach (UpgradeKind kind in Upgrades.All)
                 if (!IsOpen(kind, tuning) && Upgrades.Earned(kind, run, tuning)) next.earned.Add(kind);
+            next.climbed += run.Height;
+            next.banked += run.Pot.Banked;
+            next.bosses += run.Stats.BossesBeaten;
+            if (run.Height >= tuning.floorMeters) next.goodRuns++;
+            next.EarnAvatars(tuning);
+            return next;
+        }
+
+        private void EarnAvatars(ClimbTuning tuning)
+        {
+            avatars = new List<AvatarKind>(avatars);
+            foreach (AvatarKind kind in Avatars.All)
+                if (!Has(kind) && Avatars.Done(kind, this) >= tuning.avatarNeeds[(int)kind]) avatars.Add(kind);
+        }
+
+        /// <summary>A save from before the avatars gets credit for what it can prove. Any other comes back as it is.</summary>
+        public PlayerSave CaughtUp(ClimbTuning tuning)
+        {
+            var next = (PlayerSave)MemberwiseClone();
+            if (version < SaveFile.AvatarsVersion)
+            {
+                next.climbed = bestHeight;
+                next.banked = coins;
+                foreach (LanternKind kind in bought) next.banked += tuning.lanterns[(int)kind].price;
+                foreach (UpgradeKind kind in Upgrades.All)
+                    for (int i = 0; i < Level(kind, tuning); i++) next.banked += tuning.upgrades[(int)kind].prices[i];
+                next.bosses = tuning.FloorNumber(bestHeight); // one guards the end of every floor
+                next.goodRuns = Mathf.Min(1, next.bosses);
+            }
+            next.EarnAvatars(tuning);
+            return next;
+        }
+
+        /// <returns>Null when he has not earned that one.</returns>
+        public PlayerSave Wearing(AvatarKind kind)
+        {
+            if (!Has(kind)) return null;
+            var next = (PlayerSave)MemberwiseClone();
+            next.avatar = kind;
+            return next;
+        }
+
+        /// <summary>After he was shown the next new avatar.</summary>
+        public PlayerSave WithAvatarShown()
+        {
+            var next = (PlayerSave)MemberwiseClone();
+            next.avatarsShown++;
             return next;
         }
 
@@ -148,7 +217,9 @@ namespace EmberHook
     {
         /// <summary>Raise it when a field changes its meaning, and convert older saves in Load.</summary>
         // shortcut: an older app drops the fields it does not know, handle it when stores allow going back
-        public const int Version = 1;
+        public const int Version = 2;
+        /// <summary>From here on a save counts all runs together.</summary>
+        public const int AvatarsVersion = 2;
 
         private static readonly string[] Names = { "save_a.txt", "save_b.txt" };
 

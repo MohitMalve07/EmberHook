@@ -723,6 +723,26 @@ Boss fights, skilled bot, median of 60 runs for each boss (Stockpot, Overdue, Re
 
 **The UI and art audit** (29 December 2026): 13 findings, all fixed. The list, what stays as it is, and the checks are in `Docs/UI_ART_AUDIT.md`. The rules of the climb did not change.
 - **To confirm:** the pot under the coins instead of under the chain, DONE in stone instead of gold, and the copper bricks of the Clockwork.
+
+**The eight avatars** (29 December 2026). The user asked for them, so they come before Phase 5 and unlock by milestones, not by rows of windows as the GDD says. A look never changes power. Each has all frames of the first hero in the same places: 46 for the body, 16 for the arm, 16 for the scarf, 15 for the lantern, and one asleep for the locked alcove.
+
+| Avatar | Unlocks when he | New bot, at run | Regular bot | Skilled bot |
+|---|---|---|---|---|
+| Lamplighter | starts | 0 | 0 | 0 |
+| Sweep | climbed 5,000 m in all | 8 to 11 | 4 to 5 | 4 to 5 |
+| Cook | beat a boss | 18 to 44 | 3 to 7 | 3 to 10 |
+| Librarian | banked 4,000 coins in all | 31 to 35 | 14 to 18 | 13 to 17 |
+| Clockmaker | passed 1,600 m in 10 runs | not in 300 | 32 to 34 | 27 to 32 |
+| Knight | beat 25 bosses in all | 188 to 215 | 39 to 46 | 33 to 38 |
+| Moonkeeper | banked 30,000 coins in all | 141 to 157 | 76 to 78 | 59 to 67 |
+| Ember King | climbed 4,000 m in one run | not in 300 | not in 400 | once or more in 400 |
+
+- The bots are stronger than the GDD's players (new: 911 m and 138 coins a run against 550 m and 88; regular: 1,620 m and 375 coins against 1,050 m and 243), so real players will unlock later than the table says. They also never learn: the new bot gets the Moonkeeper before the Knight and never the Clockmaker. The numbers are `avatarNeeds` in `ClimbTuning`.
+- The tester build is older than this work.
+- The save (version 2) counts meters, coins, bosses and good runs over all runs. An older save gets credit for what it can prove: its best height, its coins, and what it spent.
+- A new avatar is shown after the run, also when he gives up, or at the next start if the phone closed the game.
+- All looks keep the pointed hood, a cyan scarf and a lantern (Art Bible). The pictures come from `lib/outfits.mjs` in the generator.
+- **To confirm:** the milestones above. Rows of windows (Phase 5) will need another prize, or more looks.
 - The tester build is older than this work.
 
 ### 4D. Mobile, testing and store
@@ -753,7 +773,7 @@ Boss fights, skilled bot, median of 60 runs for each boss (Stockpot, Overdue, Re
 - **Beacon** at 6,400 m: the tower glows for 3 seconds, then the **Second Night** begins with two rules at once, boss twists and a faster Blaze. Later nights stack more.
 - **Daily Tower:** one shared layout, twist and set of wick offers a day, three attempts.
 - **Three daily tasks,** up to 300 coins in total.
-- **40 windows** with goals; full rows unlock hoods, scarves and lantern shapes that never change power.
+- **40 windows** with goals; full rows unlock hoods, scarves and lantern shapes that never change power. Eight looks are in the game already, with milestones of their own.
 - Last 4 rooms, making 32. Storm Spire art, music and boss track.
 
 **Release preparation**

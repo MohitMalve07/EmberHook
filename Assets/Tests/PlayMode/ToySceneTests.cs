@@ -506,6 +506,90 @@ namespace EmberHook.Tests
             Assert.AreEqual((50, 4), (SaveFile.Load().coins, _game.Run.Flames));
         }
 
+        [UnityTest]
+        public IEnumerator NewAvatarsAreShownOneByOneWornAndKept()
+        {
+            // One earned already, and one a single meter away.
+            SaveFile.Write(new PlayerSave { runs = 5, climbed = 4999, bosses = 1 });
+            yield return Restart();
+            Assert.AreEqual(GameScreen.NewAvatar, _game.Shown, "one was earned but never shown");
+            Assert.AreEqual(Song.Menu, Object.FindAnyObjectByType<MusicPlayer>().Playing);
+            yield return Tap(Middle("New Avatar Screen/Panel"));
+            Assert.IsNull(GameObject.Find("Wear New"), "a panic tap does not skip the show");
+            yield return new WaitForSecondsRealtime(1.6f);
+            yield return Tap(Middle("Wear Later"));
+            Assert.AreEqual(GameScreen.Menu, _game.Shown);
+            Assert.AreEqual((1, AvatarKind.Lamplighter), (SaveFile.Load().avatarsShown, SaveFile.Load().Worn));
+
+            yield return Tap(Middle("Climb"));
+            yield return new WaitForSeconds(0.2f);
+            yield return Tap(Middle("Hook Button"));
+            for (float t = 0f; t < 5f && _game.Run.Height < 1; t += Time.deltaTime) yield return null;
+            yield return Tap(Middle("Pause"));
+            yield return Tap(Middle("End Run"));
+            Assert.AreEqual(GameScreen.NewAvatar, _game.Shown, "also when he gives up");
+            ClimbRun run = _game.Run;
+            var sounds = Object.FindAnyObjectByType<SoundPlayer>();
+            int heard = 0;
+            for (float t = 0f; t < 1.6f; t += Time.unscaledDeltaTime)
+            {
+                heard = Mathf.Max(heard, sounds.Playing);
+                yield return null;
+            }
+            Assert.Greater(heard, 0, "the pause before does not hold its sounds");
+            yield return Tap(Middle("Wear New"));
+            Assert.AreEqual(GameScreen.Results, _game.Shown);
+            Assert.AreSame(run, _game.Run, "the results are of the same run");
+            Assert.AreEqual(4999 + run.Height, SaveFile.Load().climbed, "counted once");
+
+            yield return Restart();
+            Assert.AreEqual(GameScreen.Menu, _game.Shown, "never shown twice");
+            Assert.AreEqual(AvatarKind.Sweep, SaveFile.Load().Worn);
+            yield return Tap(Middle("Climb"));
+            yield return null;
+            StringAssert.StartsWith("hero_sweep_", GameObject.Find("Hero/Body/Figure").GetComponent<SpriteRenderer>().sprite.name);
+        }
+
+        [UnityTest]
+        public IEnumerator AnOldSaveShowsAllItEarnedOneAfterTheOther()
+        {
+            const string json = "{\"version\":1,\"number\":3,\"coins\":5000,\"bestHeight\":1700,\"runs\":20}";
+            File.WriteAllText(SaveFile.PathOf(0), Hash128.Compute(json) + "\n" + json);
+            yield return Restart();
+            Assert.AreEqual(GameScreen.NewAvatar, _game.Shown);
+            Assert.AreEqual("COOK", GameObject.Find("New Avatar Screen/Panel").GetComponentsInChildren<Text>(true).First(t => t.name == "Name").text);
+            yield return new WaitForSecondsRealtime(1.6f);
+            yield return Tap(Middle("Wear Later"));
+            Assert.AreEqual(GameScreen.NewAvatar, _game.Shown, "the next one");
+            yield return new WaitForSecondsRealtime(1.6f);
+            yield return Tap(Middle("Wear New"));
+            Assert.AreEqual(GameScreen.Menu, _game.Shown);
+
+            yield return Restart();
+            Assert.AreEqual(GameScreen.Menu, _game.Shown);
+            PlayerSave save = SaveFile.Load();
+            Assert.AreEqual((AvatarKind.Librarian, 2, 5000, 1700), (save.Worn, save.avatars.Count, save.coins, save.bestHeight));
+        }
+
+        [UnityTest]
+        public IEnumerator TheAvatarScreenWearsOnlyWhatIsHis()
+        {
+            SaveFile.Write(new PlayerSave { runs = 5, climbed = 6000, avatars = { AvatarKind.Sweep }, avatarsShown = 1 });
+            yield return Restart();
+            yield return Tap(Middle("Avatars"));
+            Assert.AreEqual(GameScreen.Avatars, _game.Shown);
+            yield return Tap(Middle("Knight Alcove"));
+            Assert.AreEqual("KNIGHT", GameObject.Find("Avatars Screen/Panel/Name").GetComponent<Text>().text);
+            Assert.AreEqual("0/25", GameObject.Find("Avatars Screen/Panel/Progress").GetComponent<Text>().text);
+            yield return Tap(Middle("Wear"));
+            Assert.AreEqual(AvatarKind.Lamplighter, SaveFile.Load().Worn, "still locked");
+            yield return Tap(Middle("Sweep Alcove"));
+            yield return Tap(Middle("Wear"));
+            Assert.AreEqual(AvatarKind.Sweep, SaveFile.Load().Worn);
+            yield return Tap(Middle("Avatars Done"));
+            Assert.AreEqual(GameScreen.Menu, _game.Shown);
+        }
+
         private IEnumerator Restart()
         {
             Object.DestroyImmediate(_game.gameObject);

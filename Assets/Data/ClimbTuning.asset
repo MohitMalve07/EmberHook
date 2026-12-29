@@ -129,6 +129,7 @@ MonoBehaviour:
   potBonus: 0
   coinMagnet: 0
   startChain: 0
+  avatarNeeds: 000000008813000001000000a00f00000a0000001900000030750000a00f0000i
   strikeDamage: 4
   hookKillTime: 1
   hurlSpeed: 12

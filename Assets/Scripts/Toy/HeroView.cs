@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace EmberHook
 {
-    /// <summary>In the order of the clips in HeroView.</summary>
+    /// <summary>In the order of the clips in HeroLooks.</summary>
     public enum HeroAction { Stand, Throw, Zip, Rise, Fall, Swing, Land, Hurt, Out }
 
     /// <summary>The lamplighter in layers: body, hook arm, scarf and lantern. Reads the run and never changes it.</summary>
@@ -16,27 +16,22 @@ namespace EmberHook
         private const float LanternStill = 2.5f;
         private const float ScarfFps = 8f;
         private const int ColdOutFrame = 6;     // from here on his own colors have gone cold
-        private static readonly Vector2 ScarfKnot = new(-3f * Pixel, 0f);
+        public static readonly Vector2 ScarfKnot = new(-3f * Pixel, 0f);
         private static readonly Vector2 Shoulder = new(4f * Pixel, -2f * Pixel);
         private const float ArmLength = 11f * Pixel;
 
         /// <summary>The middle of the lantern's glass. The wall light shines from here.</summary>
         public static readonly Vector2 LanternHand = new(9f * Pixel, -3f * Pixel);
-        private static readonly Vector2 LanternHandle = LanternHand + new Vector2(0f, 7f * Pixel);
+        public static readonly Vector2 LanternHandle = LanternHand + new Vector2(0f, 7f * Pixel);
 
         [SerializeField] private GameObject body;
         [SerializeField] private SpriteRenderer figure;
         [SerializeField] private SpriteRenderer arm;
         [SerializeField] private SpriteRenderer scarf;
         [SerializeField] private SpriteRenderer lantern;
-        [SerializeField] private SpriteClip[] actions;
-        [Tooltip("The first six actions again, with wide eyes.")]
-        [SerializeField] private SpriteClip[] scared;
-        [SerializeField] private Sprite[] arms;
-        [SerializeField] private Sprite[] scarves;
-        [Tooltip("Three tilts for each Heat, then three without a flame.")]
-        [SerializeField] private Sprite[] lanterns;
+        [SerializeField] private HeroLooks looks;
 
+        private HeroLooks.Look _look;
         private Vector2 _drift;
         private int _hurts;
         private bool _grounded;
@@ -46,6 +41,9 @@ namespace EmberHook
 
         /// <summary>Where the rope leaves the hand.</summary>
         public Vector2 Hand { get; private set; }
+
+        /// <summary>Changes his clothes. Before the first Draw he needs some.</summary>
+        public void Wear(AvatarKind avatar) => _look = looks.looks[(int)avatar];
 
         public void Begin(ClimbRun run)
         {
@@ -69,14 +67,14 @@ namespace EmberHook
 
             at = PixelScreen.Snap(at);
             transform.position = at;
-            bool hurt = _sinceHurt < actions[(int)HeroAction.Hurt].Length;
+            bool hurt = _sinceHurt < _look.actions[(int)HeroAction.Hurt].Length;
             body.SetActive(!run.Safe || run.Ended || hurt || Mathf.Repeat(run.Seconds * BlinkRate, 2f) < 1f);
 
             HeroAction action = Choose(run.Ended, hurt, climber.State, climber.Grounded,
-                _sinceLanding < actions[(int)HeroAction.Land].Length, climber.Velocity.y);
+                _sinceLanding < _look.actions[(int)HeroAction.Land].Length, climber.Velocity.y);
             Vector2 rope = climber.Hooked != null ? (climber.Hooked.Position - at).normalized : Vector2.up;
-            bool afraid = climber.FeetY - run.Blaze.Y < ScaredBelow && (int)action < scared.Length;
-            SpriteClip clip = (afraid ? scared : actions)[(int)action];
+            bool afraid = climber.FeetY - run.Blaze.Y < ScaredBelow && (int)action < _look.scared.Length;
+            SpriteClip clip = (afraid ? _look.scared : _look.actions)[(int)action];
             figure.sprite = action switch
             {
                 HeroAction.Swing => clip.frames[SwingFrame(rope)],
@@ -90,10 +88,10 @@ namespace EmberHook
             DrawArm(climber.Hooked != null && !run.Ended, rope, at);
             bool cold = run.Ended && (int)(_sinceEnd * clip.fps) >= ColdOutFrame;
             scarf.enabled = !cold;
-            scarf.sprite = scarves[ScarfDirection(_drift) * 2 + (int)Mathf.Repeat(run.Seconds * ScarfFps, 2f)];
+            scarf.sprite = _look.scarves[ScarfDirection(_drift) * 2 + (int)Mathf.Repeat(run.Seconds * ScarfFps, 2f)];
             scarf.transform.localPosition = ScarfKnot;
             int tilt = _drift.x > LanternStill ? 2 : _drift.x < -LanternStill ? 0 : 1;
-            lantern.sprite = lanterns[(run.Ended ? 4 : (int)run.Heat) * 3 + tilt];
+            lantern.sprite = _look.lanterns[(run.Ended ? 4 : (int)run.Heat) * 3 + tilt];
             lantern.transform.localPosition = LanternHandle;
         }
 
@@ -102,7 +100,7 @@ namespace EmberHook
             arm.enabled = hooking;
             Vector2 shoulder = new(rope.x < 0f ? -Shoulder.x : Shoulder.x, Shoulder.y);
             arm.transform.localPosition = shoulder;
-            arm.sprite = arms[ArmFrame(rope)];
+            arm.sprite = _look.arms[ArmFrame(rope)];
             Hand = at + shoulder + rope * ArmLength;
         }
 

@@ -10,7 +10,7 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 namespace EmberHook
 {
     /// <summary>In the order of the groups in ToyGame.</summary>
-    public enum GameScreen { Menu, Climb, Pause, Settings, Results, Lanterns, Upgrades, SecondWind, HeadStart }
+    public enum GameScreen { Menu, Climb, Pause, Settings, Results, Lanterns, Upgrades, SecondWind, HeadStart, Avatars, NewAvatar }
 
     /// <summary>Runs the climb and decides which screen shows.</summary>
     public sealed class ToyGame : MonoBehaviour
@@ -37,6 +37,8 @@ namespace EmberHook
         [SerializeField] private TiltInput tilt;
         [SerializeField] private LanternShop lanternShop;
         [SerializeField] private UpgradeShop upgradeShop;
+        [SerializeField] private AvatarScreen avatarScreen;
+        [SerializeField] private AvatarUnlock avatarUnlock;
         [SerializeField] private RewardOffers offers;
 
         [Header("Screens")]
@@ -51,6 +53,8 @@ namespace EmberHook
         [SerializeField] private Button lanternsDoneButton;
         [SerializeField] private Button upgradesButton;
         [SerializeField] private Button upgradesDoneButton;
+        [SerializeField] private Button avatarsButton;
+        [SerializeField] private Button avatarsDoneButton;
         [SerializeField] private Button pauseButton;
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button pauseSettingsButton;
@@ -70,6 +74,7 @@ namespace EmberHook
         private float _endedAt = -1f;
         private float _waitBefore;
         private bool _doubled;
+        private bool _covered; // the climb behind an ended run
         private PlayerSave _before; // this run
         private PlayerSave _latest; // with it. Kept here too, so a disk that refuses loses nothing until the game closes
 
@@ -99,16 +104,20 @@ namespace EmberHook
             upgradesDoneButton.onClick.AddListener(() => Show(GameScreen.Menu));
             lanternShop.Chosen += kind => Keep(_latest.With(kind, tuning));
             upgradeShop.Chosen += kind => Keep(_latest.With(kind, tuning));
+            avatarsButton.onClick.AddListener(OpenAvatars);
+            avatarsDoneButton.onClick.AddListener(() => Show(GameScreen.Menu));
+            avatarScreen.Picked += Wear;
+            avatarUnlock.Closed += CloseNewAvatar;
             offers.Earned += TakeReward;
             offers.HeadStartOpened += () => Show(GameScreen.HeadStart);
             noSecondWindButton.onClick.AddListener(LetItEnd);
             noHeadStartButton.onClick.AddListener(() => Show(GameScreen.Menu));
-            _latest = SaveFile.Load();
+            _latest = SaveFile.Load().CaughtUp(tuning);
             LogPendingRow(); // from a run the phone closed
             NewRun();
         }
 
-        private void Start() => Show(GameScreen.Menu); // the songs are ready by now
+        private void Start() => ShowNext(); // the songs are ready by now
 
         private void OnEnable()
         {
@@ -177,7 +186,7 @@ namespace EmberHook
             if (Run.Started)
             {
                 End("gave up");
-                Show(GameScreen.Results);
+                ShowNext();
                 return;
             }
             _playing = false;
@@ -190,6 +199,47 @@ namespace EmberHook
         {
             FillShops();
             Show(which);
+        }
+
+        private void OpenAvatars()
+        {
+            avatarScreen.Open(_latest);
+            Show(GameScreen.Avatars);
+        }
+
+        /// <summary>Not through Keep: a look changes nothing in the run that waits, and nothing behind the results.</summary>
+        private void Wear(AvatarKind kind)
+        {
+            PlayerSave next = _latest.Wearing(kind);
+            if (_playing || next == null) return;
+            KeepLook(next);
+            view.Wear(kind);
+            avatarScreen.Fill(_latest);
+        }
+
+        private void KeepLook(PlayerSave next)
+        {
+            _latest = _before = next; // the run that waits must not bring the old look back
+            SaveFile.Write(_latest);
+        }
+
+        private void CloseNewAvatar(bool wear)
+        {
+            if (Shown != GameScreen.NewAvatar || _latest.NewAvatar is not { } kind) return;
+            KeepLook(_latest.WithAvatarShown());
+            if (wear) Wear(kind);
+            ShowNext();
+        }
+
+        /// <summary>New avatars first, one after the other. Then the results of the run, or the menu when there was none.</summary>
+        private void ShowNext()
+        {
+            if (_latest.NewAvatar is { } kind)
+            {
+                avatarUnlock.Begin(kind);
+                Show(GameScreen.NewAvatar);
+            }
+            else Show(Run.Started ? GameScreen.Results : GameScreen.Menu);
         }
 
         private void FillShops()
@@ -238,7 +288,7 @@ namespace EmberHook
         private void LetItEnd()
         {
             End(Run.EndCause);
-            Show(GameScreen.Results);
+            ShowNext();
         }
 
         /// <summary>Escape, which is also Android's back button.</summary>
@@ -248,7 +298,8 @@ namespace EmberHook
             if (Shown == GameScreen.Climb) Pause();
             else if (Shown == GameScreen.Pause) Resume();
             else if (Shown == GameScreen.Settings) CloseSettings();
-            else if (Shown is GameScreen.Lanterns or GameScreen.Upgrades or GameScreen.HeadStart) Show(GameScreen.Menu);
+            else if (Shown is GameScreen.Lanterns or GameScreen.Upgrades or GameScreen.HeadStart or GameScreen.Avatars) Show(GameScreen.Menu);
+            else if (Shown == GameScreen.NewAvatar) avatarUnlock.Close(false);
             else if (Shown == GameScreen.SecondWind && ScreenOf(GameScreen.SecondWind).interactable) LetItEnd();
             else if (Shown == GameScreen.Results && ScreenOf(GameScreen.Results).interactable) Show(GameScreen.Menu);
         }
@@ -260,6 +311,7 @@ namespace EmberHook
             if (_raised != null) Destroy(_raised);
             _raised = Upgrades.Raise(tuning, _before);
             Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), _raised, _before.lanterns, _before.runs < tuning.openingRuns, _before.NextLantern, _before.NotOwned());
+            view.Wear(_before.Worn);
             view.Begin(Run);
             stockpot.Begin(Run);
             hud.Begin(Run);
@@ -304,15 +356,17 @@ namespace EmberHook
 
         private void Show(GameScreen next)
         {
-            bool wasTower = menuBackdrop.activeSelf, wasResults = Shown == GameScreen.Results;
+            bool wasTower = menuBackdrop.activeSelf, wasCovered = _covered;
             Shown = next;
+            _covered = next == GameScreen.Results || next == GameScreen.NewAvatar && Run.Started;
             FillOffers();
-            view.CoverPlay(next == GameScreen.Results);
-            if (next == GameScreen.Results) effects.Clear();
-            if (next == GameScreen.Menu) sounds.ShowMenu();
+            view.CoverPlay(_covered);
+            if (_covered) effects.Clear();
+            if (next == GameScreen.Menu || next == GameScreen.NewAvatar && !Run.Started) sounds.ShowMenu();
             else if (_playing) sounds.Hold(next != GameScreen.Climb);
-            menuBackdrop.SetActive(next is GameScreen.Menu or GameScreen.Lanterns or GameScreen.Upgrades or GameScreen.HeadStart || next == GameScreen.Settings && !_playing);
-            change.Show((RectTransform)ScreenOf(next).transform, next != GameScreen.Climb, wasTower != menuBackdrop.activeSelf || wasResults != (next == GameScreen.Results));
+            menuBackdrop.SetActive(next is GameScreen.Menu or GameScreen.Lanterns or GameScreen.Upgrades or GameScreen.HeadStart or GameScreen.Avatars ||
+                next == GameScreen.Settings && !_playing || next == GameScreen.NewAvatar && !Run.Started);
+            change.Show((RectTransform)ScreenOf(next).transform, next != GameScreen.Climb, wasTower != menuBackdrop.activeSelf || wasCovered != _covered);
             foreach (GameScreen screen in Enum.GetValues(typeof(GameScreen)))
             {
                 CanvasGroup group = ScreenOf(screen);
@@ -340,7 +394,7 @@ namespace EmberHook
                     Show(GameScreen.SecondWind);
                 }
             }
-            else if (Shown == GameScreen.Climb && Time.unscaledTime - _endedAt >= ResultDelay) Show(GameScreen.Results);
+            else if (Shown == GameScreen.Climb && Time.unscaledTime - _endedAt >= ResultDelay) ShowNext();
 
             effects.Take(_watcher.New, Run.Tower.Boss?.Name); // first, because a brazier dims the room before it is drawn
             view.Draw(Run, _unspent / ClimbRun.StepTime);

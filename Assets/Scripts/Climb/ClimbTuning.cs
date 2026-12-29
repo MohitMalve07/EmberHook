@@ -139,6 +139,10 @@ namespace EmberHook
         [Tooltip("The chain a run begins with. Only the Warm Start raises it.")]
         public int startChain;
 
+        [Header("Avatars")]
+        [Tooltip("What unlocks each, in the order of the AvatarKind enum: nothing, meters in all, bosses, coins in all, runs past the first floor, bosses, coins in all, meters in one run.")]
+        public int[] avatarNeeds = { 0, 5000, 1, 4000, 10, 25, 30000, 4000 };
+
         [Header("Hooking enemies")]
         public int strikeDamage = 4;
         [Tooltip("A kill this soon after hooking the enemy still counts as a hook kill.")]
