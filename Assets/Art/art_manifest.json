@@ -2510,7 +2510,150 @@
    "repeat": false
   },
   {
+   "file": "Pickups/pickup_spark-slant.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Pickups/pickup_spark-heavy.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
    "file": "Pickups/pickup_lantern.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_lantern_tallow.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_lantern_fan.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Pickups/pickup_lantern-fan.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_lantern_firework.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Pickups/pickup_lantern-firework.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_lantern_prism.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Pickups/pickup_lantern-prism.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_lantern_bullseye.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Pickups/pickup_lantern-bullseye.png",
    "fps": 0,
    "pivotX": 0.5,
    "pivotY": 0.5,
@@ -3707,6 +3850,32 @@
   },
   {
    "file": "Effects/effect_wick_beam_02.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_lantern_beam_01.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_lantern_beam_02.png",
    "fps": 14,
    "pivotX": 0.5,
    "pivotY": 0.5,

@@ -10,7 +10,7 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 namespace EmberHook
 {
     /// <summary>In the order of the groups in ToyGame.</summary>
-    public enum GameScreen { Menu, Climb, Pause, Settings, Results }
+    public enum GameScreen { Menu, Climb, Pause, Settings, Results, Lanterns }
 
     /// <summary>Runs the climb and decides which screen shows.</summary>
     public sealed class ToyGame : MonoBehaviour
@@ -20,7 +20,7 @@ namespace EmberHook
         private const float PanelDelay = 0.8f;  // a panic tap must not skip the result
         private const float LongestFrame = 0.1f;
 
-        /// <summary>How many runs this player has finished. Tests point it elsewhere.</summary>
+        /// <summary>The finished runs of players from before the save file. Tests point it elsewhere.</summary>
         public static string RunsKey { get; set; } = "runs_finished";
 
         [SerializeField] private ClimbTuning tuning;
@@ -35,6 +35,7 @@ namespace EmberHook
         [SerializeField] private EffectView effects;
         [SerializeField] private RunSounds sounds;
         [SerializeField] private TiltInput tilt;
+        [SerializeField] private LanternShop shop;
 
         [Header("Screens")]
         [Tooltip("In the order of the GameScreen enum.")]
@@ -43,6 +44,8 @@ namespace EmberHook
         [SerializeField] private GameObject menuBackdrop;
         [SerializeField] private Button climbButton;
         [SerializeField] private Button menuSettingsButton;
+        [SerializeField] private Button lanternsButton;
+        [SerializeField] private Button lanternsDoneButton;
         [SerializeField] private Button pauseButton;
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button pauseSettingsButton;
@@ -59,8 +62,8 @@ namespace EmberHook
         private float _slowLeft;
         private float _endedAt = -1f;
         private float _waitBefore;
-        private int _runsBefore;
-        private List<FallenLantern> _lanterns;
+        private PlayerSave _before; // this run
+        private PlayerSave _latest; // with it. Kept here too, so a disk that refuses loses nothing until the game closes
 
         public ClimbRun Run { get; private set; }
         public GameScreen Shown { get; private set; }
@@ -80,6 +83,10 @@ namespace EmberHook
             menuSettingsButton.onClick.AddListener(() => Show(GameScreen.Settings));
             pauseSettingsButton.onClick.AddListener(() => Show(GameScreen.Settings));
             settingsDoneButton.onClick.AddListener(CloseSettings);
+            lanternsButton.onClick.AddListener(OpenShop);
+            lanternsDoneButton.onClick.AddListener(() => Show(GameScreen.Menu));
+            shop.Chosen += Choose;
+            _latest = SaveFile.Load();
             LogPendingRow(); // from a run the phone closed
             NewRun();
         }
@@ -155,20 +162,36 @@ namespace EmberHook
 
         private void CloseSettings() => Show(_playing ? GameScreen.Pause : GameScreen.Menu);
 
+        private void OpenShop()
+        {
+            shop.Fill(_latest);
+            Show(GameScreen.Lanterns);
+        }
+
+        private void Choose(LanternKind kind)
+        {
+            PlayerSave next = _playing ? null : _latest.With(kind, tuning);
+            if (next == null) return;
+            _latest = next;
+            SaveFile.Write(_latest);
+            NewRun(); // the run that waits still had the old lantern, and would save the old coins
+            shop.Fill(_latest);
+        }
+
         /// <summary>Escape, which is also Android's back button.</summary>
         private void Back()
         {
             if (Shown == GameScreen.Climb) Pause();
             else if (Shown == GameScreen.Pause) Resume();
             else if (Shown == GameScreen.Settings) CloseSettings();
+            else if (Shown == GameScreen.Lanterns) Show(GameScreen.Menu);
             else if (Shown == GameScreen.Results && ScreenOf(GameScreen.Results).interactable) Show(GameScreen.Menu);
         }
 
         private void NewRun()
         {
-            _lanterns = FallenLanterns.Load();
-            _runsBefore = PlayerPrefs.GetInt(RunsKey, 0);
-            Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), tuning, _lanterns, _runsBefore < tuning.openingRuns);
+            _before = _latest;
+            Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), tuning, _before.lanterns, _before.runs < tuning.openingRuns, _before.Carried, _before.NotOwned());
             view.Begin(Run);
             stockpot.Begin(Run);
             hud.Begin(Run);
@@ -192,11 +215,11 @@ namespace EmberHook
         /// </summary>
         private List<FallenLantern> SaveProgress(string cause)
         {
-            List<FallenLantern> waiting = FallenLanterns.AfterRun(_lanterns, Run.Height, Run.Pot.Banked, tuning);
-            PlayerPrefs.SetInt(RunsKey, _runsBefore + 1);
-            PlayerPrefs.SetString(PendingKey, PlaytestLog.Row(Run, _runsBefore + 1, $"Tilt {tilt.Level + 1}", cause, _waitBefore));
-            FallenLanterns.Save(waiting); // writes all of it to the disk
-            return waiting;
+            _latest = _before.After(Run, tuning);
+            SaveFile.Write(_latest);
+            PlayerPrefs.SetString(PendingKey, PlaytestLog.Row(Run, _latest.runs, _latest.Carried, $"Tilt {tilt.Level + 1}", cause, _waitBefore));
+            PlayerPrefs.Save();
+            return _latest.lanterns;
         }
 
         private static void LogPendingRow()
@@ -217,7 +240,7 @@ namespace EmberHook
             if (next == GameScreen.Results) effects.Clear();
             if (next == GameScreen.Menu) sounds.ShowMenu();
             else if (_playing) sounds.Hold(next != GameScreen.Climb);
-            menuBackdrop.SetActive(next == GameScreen.Menu || next == GameScreen.Settings && !_playing);
+            menuBackdrop.SetActive(next is GameScreen.Menu or GameScreen.Lanterns || next == GameScreen.Settings && !_playing);
             foreach (GameScreen screen in Enum.GetValues(typeof(GameScreen)))
             {
                 CanvasGroup group = ScreenOf(screen);

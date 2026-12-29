@@ -125,6 +125,9 @@ namespace EmberHook
                     _sinceCoin = 0f;
                     player.Play(SoundId.Coin, SoundRules.CoinPitch(_streak));
                     break;
+                case RunEvent.Fusion:
+                    player.Play(SoundId.FusionLightning + happening.Count - 1);
+                    break;
                 case RunEvent.Spark:
                     player.Play(SoundId.Spark);
                     break;

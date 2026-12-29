@@ -20,7 +20,7 @@ namespace EmberHook.Tests
         private InputSettings.BackgroundBehavior _background;
         private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
         private string _realLog;
-        private string _realLanterns;
+        private string _realLanterns, _realSave;
         private string _realRuns;
         private string _realSwitches;
         private Accelerometer _sensor;
@@ -43,6 +43,10 @@ namespace EmberHook.Tests
             _realLog = PlaytestLog.FilePath;
             PlaytestLog.FilePath = Path.Combine(Application.temporaryCachePath, "test_playtest_log.csv");
             File.Delete(PlaytestLog.FilePath);
+            _realSave = SaveFile.Folder;
+            SaveFile.Folder = Path.Combine(Application.temporaryCachePath, "test_scene_save");
+            ForgetSave();
+            Directory.CreateDirectory(SaveFile.Folder);
             _realLanterns = FallenLanterns.Key;
             FallenLanterns.Key = "test_fallen_lanterns";
             PlayerPrefs.DeleteKey(FallenLanterns.Key);
@@ -64,6 +68,8 @@ namespace EmberHook.Tests
             Object.Destroy(_game.gameObject); // so leaving Play mode does not log this run
             yield return null;
             PlaytestLog.FilePath = _realLog;
+            ForgetSave();
+            SaveFile.Folder = _realSave;
             PlayerPrefs.DeleteKey(FallenLanterns.Key);
             FallenLanterns.Key = _realLanterns;
             PlayerPrefs.DeleteKey(ToyGame.RunsKey);
@@ -76,6 +82,11 @@ namespace EmberHook.Tests
             InputSystem.RemoveDevice(_sensor);
             InputSystem.settings.backgroundBehavior = _background;
             InputSystem.settings.editorInputBehaviorInPlayMode = _editorInput;
+        }
+
+        private static void ForgetSave()
+        {
+            if (Directory.Exists(SaveFile.Folder)) Directory.Delete(SaveFile.Folder, true);
         }
 
         private static void ForgetSettings()
@@ -383,13 +394,15 @@ namespace EmberHook.Tests
 
             _game.SendMessage("OnApplicationPause", true);
             Assert.AreEqual(GameScreen.Pause, _game.Shown);
-            Assert.AreEqual(1, PlayerPrefs.GetInt(ToyGame.RunsKey), "saved, in case the phone closes the app now");
+            _game.Run.Pot.Bank(40);
+            _game.SendMessage("OnApplicationPause", true);
+            Assert.AreEqual((1, 40), (SaveFile.Load().runs, SaveFile.Load().coins), "saved, in case the phone closes the app now");
             Assert.IsFalse(File.Exists(PlaytestLog.FilePath));
 
             yield return null;
             yield return Tap(Middle("End Run"));
             Assert.AreEqual(GameScreen.Results, _game.Shown);
-            Assert.AreEqual(1, PlayerPrefs.GetInt(ToyGame.RunsKey), "the same run, not a second one");
+            Assert.AreEqual((1, 40), (SaveFile.Load().runs, SaveFile.Load().coins), "the same run, not a second one");
             Assert.AreEqual(2, File.ReadAllLines(PlaytestLog.FilePath).Length, "a header and one run");
 
             yield return new WaitForSeconds(0.9f);
@@ -398,11 +411,79 @@ namespace EmberHook.Tests
         }
 
         [UnityTest]
+        public IEnumerator CoinsAddUpOverRunsAlsoWhenTheDiskRefusedOnce()
+        {
+            string good = SaveFile.Folder;
+            int earned = 0;
+            for (int run = 1; run <= 3; run++)
+            {
+                yield return Tap(Middle(run == 1 ? "Climb" : "Climb Again"));
+                yield return new WaitForSeconds(0.2f);
+                yield return Tap(Middle("Hook Button"));
+                Assert.IsTrue(_game.Run.Started);
+                _game.Run.Pot.Bank(10);
+                if (run == 2)
+                {
+                    SaveFile.Folder = Path.Combine(good, "missing");
+                    LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Progress not saved"));
+                }
+                yield return Tap(Middle("Pause"));
+                yield return Tap(Middle("End Run"));
+                SaveFile.Folder = good;
+                Assert.AreEqual(GameScreen.Results, _game.Shown);
+                Assert.AreEqual(run == 2 ? 1 : run, SaveFile.Load().runs);
+                earned += _game.Run.Pot.Banked; // he may also reach a lantern of the run before
+                yield return new WaitForSeconds(0.9f);
+            }
+            Assert.GreaterOrEqual(earned, 30);
+            Assert.AreEqual(earned, SaveFile.Load().coins);
+        }
+
+        [UnityTest]
+        public IEnumerator ALanternBoughtBeforeTheFirstClimbIsCarriedAndStaysPaid()
+        {
+            SaveFile.Write(new PlayerSave { coins = 300, bestHeight = 250, runs = 5 });
+            yield return Restart();
+            yield return Tap(Middle("Lanterns"));
+            Assert.AreEqual(GameScreen.Lanterns, _game.Shown);
+            yield return Tap(Middle("Firework Button"));
+            Assert.AreEqual(300, SaveFile.Load().coins, "too high up still");
+            yield return Tap(Middle("Fan Button"));
+            yield return Tap(Middle("Fan Button"));
+            Assert.AreEqual(50, SaveFile.Load().coins, "bought once");
+            yield return Tap(Middle("Lanterns Done"));
+
+            yield return Tap(Middle("Climb"));
+            Assert.AreEqual(LanternKind.Fan, _game.Run.Lantern.Kind);
+            yield return new WaitForSeconds(0.2f);
+            yield return Tap(Middle("Hook Button"));
+            yield return new WaitForSeconds(0.2f);
+            Assert.GreaterOrEqual(_game.Run.Lantern.Sparks.Count, 3);
+            yield return Tap(Middle("Pause"));
+            yield return Tap(Middle("End Run"));
+            int earned = _game.Run.Pot.Banked;
+            StringAssert.EndsWith(",Fan,", File.ReadAllLines(PlaytestLog.FilePath).Last());
+
+            yield return Restart();
+            Assert.AreEqual((50 + earned, LanternKind.Fan), (SaveFile.Load().coins, SaveFile.Load().Carried));
+            Assert.AreEqual(LanternKind.Fan, _game.Run.Lantern.Kind);
+        }
+
+        private IEnumerator Restart()
+        {
+            Object.DestroyImmediate(_game.gameObject);
+            yield return SceneManager.LoadSceneAsync("Game");
+            yield return null;
+            _game = Object.FindAnyObjectByType<ToyGame>();
+        }
+
+        [UnityTest]
         public IEnumerator ARunThePhoneClosedIsLoggedAtTheNextStart()
         {
             yield return Tap(Middle("Climb"));
             yield return new WaitForSeconds(0.2f);
             yield return Tap(Middle("Hook Button"));
+            _game.Run.Pot.Bank(40);
             _game.SendMessage("OnApplicationPause", true);
 
             Object.DestroyImmediate(_game.gameObject); // closed without a word
@@ -412,6 +493,12 @@ namespace EmberHook.Tests
             string[] log = File.ReadAllLines(PlaytestLog.FilePath);
             Assert.AreEqual(2, log.Length, "a header and one run");
             StringAssert.Contains(",closed,", log[1]);
+
+            yield return Tap(Middle("Climb"));
+            yield return new WaitForSeconds(0.2f);
+            yield return Tap(Middle("Hook Button"));
+            _game.SendMessage("OnApplicationPause", true);
+            Assert.AreEqual((2, 40 + _game.Run.Pot.Banked), (SaveFile.Load().runs, SaveFile.Load().coins), "it goes on from the closed run");
         }
 
         [UnityTest]

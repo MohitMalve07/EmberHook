@@ -230,7 +230,7 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 - The theft can say "STOLEN: 0" when the pot is empty.
 - **Live check:** two real-time keyboard runs with a wick, a topple, the theft and two whole boss fights, no errors, 17 ms a frame. They used 12 flames and an early boss. The fight at 1,100 m with 3 flames was played only by the bots above.
 
-**Playtest log:** `playtest_log_3.csv`. `run_number`, `wick_rows_seen` and `opening` answer Gate 3.
+**Playtest log:** `playtest_log_3.csv`, since the lanterns `playtest_log_4.csv`, which also names the lantern picked and those borrowed. `run_number`, `wick_rows_seen` and `opening` answer Gate 3.
 
 ### 3B. Art and animation
 - New Pixel-Core generator at `D:\Unity Projects\Pixel-core\emberhook-generator`, based on the Dungeoneers one. That already enforces a locked 32-color palette and no soft transparency.
@@ -535,7 +535,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Boss time** (medians without a wick, 23 to 29 s): 15 to 22 s with Twin Flame, 21 to 24 s with Glass Lamp. The beam spares bosses (decided by the user), because it brought those fights down to 13 to 18 s.
 - **Normal play is a little harder with a random wick:** 32% of skilled bot runs beat the first boss instead of 38 to 39%. Median height is the same.
 - **To confirm:** how Short Fuse reads "only at braziers", that Glass Lamp also lowers the maximum, that oil flames rise, and the numbers above.
-- **Not there yet:** sounds for the fusions.
+- Their sounds came later, see "Sound for both floors".
 - **Checks:** 203 EditMode and 14 PlayMode tests. The 200 towers and 60 whole bot runs without wicks are the same as before. In two real-time runs a real later row made Chain Lightning and Gold Fishing, and both runs beat an early boss with no errors. A later run showed the lightning live. The beam, big body and oil were checked only in still pictures and tests. **Not checked:** a phone, and people.
 
 **The last 8 rooms, in gray box** (29 December 2026)
@@ -591,26 +591,64 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 
 **Sound for both floors** (29 December 2026)
 
-- **4 new songs in 10 files, and 9 new sounds**, all made by `build_audio.py` like the rest (7 songs in 16 files and 22 sounds now). Nothing was downloaded, and Fish Audio was not used (D6). The old songs and sounds did not change.
+- **4 new songs in 10 files, and 9 new sounds**, all made by `build_audio.py` like the rest (7 songs in 16 files; 22 sounds then, 26 with the fusions). Nothing was downloaded, and Fish Audio was not used (D6). The old songs and sounds did not change.
 - **Library:** G minor, 118 beats per minute, a harpsichord, with books and pages as drums. **Clockwork:** C Dorian, 132, bells, with a clock that ticks on every beat. Each has the four layers that Heat turns on.
 - **Each boss has its own song** in E Phrygian at 150, on its floor's lead sound: The Overdue on the harpsichord, The Regulator on the bells. The Stockpot keeps its own.
 - **The song changes with the floor.** The old one fades out while the new one starts from its first bar. `SoundSet.asset` holds the songs of each floor, found by the floor's name. A test fails when a floor has none.
 - **Nine own warnings:** three for each new boss, and one each for Page Moth, Bellows Imp and False Ring. All have rank 160, above hook hits. No warning borrows a sound any more.
-- **Still open in 4A:** sounds for the fusions.
+- **The four fusions** each have a sound (added after the user's playtest), only when they do something: Chain Lightning when it jumps to another enemy, Wrecking Ball when a thrown body hits, Gold Fishing when it takes something, Lighthouse when its beam comes on. Tests cover all four. In a real-time run three were heard, but no thrown body hit anything, so the Wrecking Ball was not.
 
 **To confirm:**
 - How the songs and warnings sound. They were measured, but no person has heard them yet.
 - **A chest** now plays the run of coins that a brazier plays. This was noted as missing, but was not part of this step. It has the brazier coins' rank of 180, so it also stands above warnings, while the Art Bible gives single coins 110.
+- **The fusion sounds** have rank 130, between coins and hook hits, because the Art Bible names none.
 - The False Ring's blink was a very quiet footstep click. It is now a short, soft chirp, at about half the loudness of the other warnings.
 
 **Checks:** 232 EditMode and 17 PlayMode tests. All songs keep to their key, have no click at the loop, and each floor gets louder layer by layer about as much as the Kitchens do (from about -22 to -16 LUFS). Real-time runs crossed all three floors and beat both new bosses with no errors. They played the right songs and all three warnings of each boss, with the layers never more than one audio buffer apart and a highest peak of -1.8 dB. A fourth one opened a chest and heard its coins. **Not checked:** a phone, and people.
 
 ### 4B. Progression and economy
-- 5 lanterns: Tallow, Fan, Firework, Prism, Lighthouse (gets a new name, see D11). Borrowed lanterns in rooms: no room is set aside for them, so where they are lent is still to be decided.
+- 5 lanterns: Tallow, Fan, Firework, Prism, Bullseye, and borrowed lanterns in rooms. **Done, see "The lanterns".**
 - 8 upgrades, each unlocked by using what it improves: Coin Magnet, Spark Power, Extra Flame, Long Arm, Hard Hitter, Heavy Throw, Deep Pot, Warm Start.
 - Lantern mastery and starting wicks, priced after measuring real income from Phase 3.
-- Full save with versioning, backup and damage recovery.
+- Full save with versioning, backup and damage recovery. **Done, see "The save file".**
 - Economy simulation: the shop costs about 45,000 coins, or about 185 regular runs.
+
+**The save file** (29 December 2026)
+
+- **What it keeps:** coins, best height (it unlocks lanterns), finished runs and the lanterns that hang in the tower. Coins were not kept between runs before. Settings stay in the phone's preferences.
+- **Two copies that take turns** (`save_a.txt`, `save_b.txt`), each with a checksum and a number that goes up. A write never touches the newest good copy. A damaged or half written one is skipped, and the one before it loads.
+- **When it saves:** at the end of a run and when the player leaves the app. A run counts once, however often it is saved.
+- **A full disk** loses nothing while the game stays open: the next write has everything.
+- **Versions:** the file has a version number, and a field that an older save lacks starts at its default. The run count and lanterns of older test builds are taken over.
+- **Not there yet:** what unlocks the upgrades (a chain of 5, three braziers in one run and so on) is not recorded until the upgrades exist. If the app is killed in the middle of a run without being left first, that run is lost.
+- **Checks:** 246 EditMode and 18 PlayMode tests, with cut, empty and altered files, both copies damaged, a disk that refuses, and an app closed in the middle of a run. A real-time run was left and continued: 39 coins saved when leaving, 104 at the end, one run counted. **Not checked:** a phone.
+
+**The lanterns** (29 December 2026)
+
+| Lantern | Sparks | Damage of each | Every | Unlocks at | Price |
+|---|---|---|---|---|---|
+| Tallow | 1 straight up | 1 | 0.24 s | start | free |
+| Fan | 3, 14 degrees apart | 1 | 0.52 s | 200 m | 250 |
+| Firework | 3 in a row | 1.7 | 0.64 s | 600 m | 600 |
+| Prism | 2 at 40 degrees that bounce off the walls | 1 | 0.36 s | 1,600 m | 1,200 |
+| Bullseye | a steady beam straight up, through enemies | 0.35 | 0.08 s | 3,200 m | 2,400 |
+
+- **Names:** the user picked Bullseye for the GDD's Lighthouse lantern, because the fusion keeps that name (D11).
+- **The numbers** started from Hell Fall's weapons and were changed until each lantern was best at what the GDD names for it. A test keeps that so: the Fan clears three side by side fastest, the Firework a guard without its shield, the Prism enemies at both walls, the Bullseye three in a stack. The Tallow plays exactly as before: 250 bot runs came out the same.
+- **The shop:** a Lanterns button in the menu opens it. It shows the coins, and one tap buys and picks. Prices and heights are the GDD's. What he owns is in the save file.
+- **Borrowed lanterns:** one that the player does not own hangs between 100 and 160 m of each floor, to one side, near a ring to hook it from. He carries it until the next floor begins, then his own comes back. None hangs on the first floor of the two opening runs, or once he owns all five. The towers are the same with and without it.
+- **Wicks:** Twin Flame adds one spark to every pattern (one plain spark beside the beam). Glass Lamp and Heat work on all of them.
+
+**To confirm:**
+- **Shields still stop every spark**, as the GDD says. The Firework is best against guards only once the hook has stripped the shield: one row then finishes a guard.
+- **The Bullseye's beam hurts an open boss.** Only the Lighthouse fusion spares bosses. Its beam already goes through enemies, so White heat adds nothing to it but the faster rate.
+- **He may take a lent lantern by accident** and lose the one he paid for until the floor ends. It hangs to one side to make that rare. Only people can tell if it is rare enough.
+- **His lantern looks the same whichever kind he carries**, because the GDD keeps lantern shapes for looks that never change power.
+- **The Prism has a blind spot:** from the middle of the shaft it hits nothing straight above him until about 10 units up. Near a wall both sparks fly side by side. That is where it wants him, but it costs 1,200 coins.
+- **One tap spends the coins.** There is no second question and no way back.
+- The results screen does not say when a run unlocked a lantern.
+
+**Checks:** 259 EditMode and 19 PlayMode tests. One of them buys a lantern before the first climb, climbs, closes the game and finds it still owned and paid. A bench of 400 towers for each floor found a place to hang one in 398, 400 and 393 of them. In a real-time run a bought Fan was swapped for a lent Prism and came back on the next floor, two bosses were beaten, and there were no errors. The shop was looked at on a short and a tall screen. **Not checked:** a phone, people, and whether the prices fit real income.
 
 ### 4C. Ads, purchase and measurement
 - 5 opt-in rewarded ads with GDD caps: Second Wind, Double Coins, Head Start, Lantern Loan, Night Crate.
@@ -681,7 +719,7 @@ None of these block Phase 0 or Phase 1.
 | D8 | Middle upgrade levels, mastery and starting wick prices | Phase 4 | Set them from Phase 3 income data |
 | D9 | Ad, purchase and measurement services | Phase 4 | Choose together, since they share consent rules |
 | D10 | Store accounts and permanent app ID | Phase 4 | The ID cannot change after the first upload |
-| D11 | "Lighthouse" is both a lantern and a fusion | Phase 4 | **Decided:** the fusion keeps the name. The lantern gets a new one when the shop is built |
+| D11 | "Lighthouse" is both a lantern and a fusion | Phase 4 | **Decided:** the fusion keeps the name. The lantern is the Bullseye |
 | D12 | The remaining window goals | Phase 5 | The GDD gives one example of 40. I draft, you approve |
 | D13 | Does the Daily Tower need online scores? | Phase 5 | The GDD wants fair comparison but names no leaderboard. An online one adds a server and privacy work |
 | D14 | Daily twists and Second Night boss twists | Phase 5 | I draft, you approve |

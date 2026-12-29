@@ -28,6 +28,8 @@ namespace EmberHook
         [SerializeField] private SpriteRenderer oilPrefab;
         [SerializeField] private SpriteRenderer arcPrefab;
         [SerializeField] private SpriteRenderer beamPrefab;
+        [Tooltip("Behind the rings, because it always points at what he wants to hook next.")]
+        [SerializeField] private SpriteRenderer steadyBeamPrefab;
 
         [Header("Looks")]
         [SerializeField] private Sprite chandelier;
@@ -42,12 +44,14 @@ namespace EmberHook
         [SerializeField] private SpriteClip oil;
         [SerializeField] private SpriteClip arc;
         [SerializeField] private SpriteClip beam;
+        [Tooltip("The Bullseye lantern.")]
+        [SerializeField] private SpriteClip steadyBeam;
         [Tooltip("In the order of the Wick enum.")]
         [SerializeField] private Sprite[] wickIcons;
         [SerializeField] private Color plainName;
         [SerializeField] private Color glowingName;
 
-        private SpritePool _bolts, _doors, _bodies, _cracks, _wicks, _icons, _lines, _glows, _oil, _arcs, _beams;
+        private SpritePool _bolts, _doors, _bodies, _cracks, _wicks, _icons, _lines, _glows, _oil, _arcs, _beams, _steadyBeams;
         private SpritePool[] _pools;
 
         private float ShaftHalfWidth => tuning.shaftHalfWidth;
@@ -59,7 +63,7 @@ namespace EmberHook
                 _bolts = new SpritePool(boltPrefab), _doors = new SpritePool(doorPrefab), _bodies = new SpritePool(bodyPrefab),
                 _cracks = new SpritePool(crackPrefab), _wicks = new SpritePool(wickPrefab), _icons = new SpritePool(iconPrefab),
                 _lines = new SpritePool(linePrefab), _glows = new SpritePool(glowPrefab), _oil = new SpritePool(oilPrefab),
-                _arcs = new SpritePool(arcPrefab), _beams = new SpritePool(beamPrefab)
+                _arcs = new SpritePool(arcPrefab), _beams = new SpritePool(beamPrefab), _steadyBeams = new SpritePool(steadyBeamPrefab)
             };
         }
 
@@ -74,6 +78,7 @@ namespace EmberHook
             if (run.SinceArc < ArcTime)
                 for (int i = 1; i < run.Arc.Count; i++) Ray(_arcs, arc.Loop(run.Seconds), run.Arc[0], run.Arc[i]);
             if (run.Lantern.Beaming) Ray(_beams, beam.Loop(run.Seconds), run.Lantern.BeamFrom, run.Lantern.BeamTo);
+            if (run.Lantern.Shining && !run.Ended) Ray(_steadyBeams, steadyBeam.Loop(run.Seconds), run.Lantern.ShineFrom, run.Lantern.ShineTo);
             foreach (SpritePool pool in _pools) pool.End();
         }
 
@@ -129,7 +134,7 @@ namespace EmberHook
             SpriteRenderer ray = pool.Place((from + to) / 2f);
             ray.sprite = sprite;
             ray.transform.rotation = Quaternion.FromToRotation(Vector3.up, to - from);
-            ray.size = new Vector2(ray.size.x, Vector2.Distance(from, to));
+            ray.size = new Vector2(sprite.bounds.size.x, Vector2.Distance(from, to));
         }
 
         /// <summary>A thin line of whole pixels, straight up or straight across.</summary>

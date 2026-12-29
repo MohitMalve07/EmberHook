@@ -81,7 +81,7 @@ namespace EmberHook
             {
                 noteText.text = Words(run);
                 noteText.color = run.Note is NoteKind.PotLost or NoteKind.RopeBounced or NoteKind.Stolen ? Danger : run.Note is NoteKind.Singed or NoteKind.LetGo ? Plain : Gold;
-                _noteLeft = run.Note is NoteKind.WickLit or NoteKind.Fused ? WickNoteTime : NoteTime;
+                _noteLeft = run.Note is NoteKind.WickLit or NoteKind.Fused or NoteKind.Borrowed ? WickNoteTime : NoteTime;
             }
             if (_noteLeft <= 0f) return;
             _noteLeft -= Time.deltaTime;
@@ -93,6 +93,7 @@ namespace EmberHook
             NoteKind.NewFloor => run.Floor.name.ToUpperInvariant(),
             NoteKind.BossBeaten => run.Tower.Boss.Name.ToUpperInvariant() + " BEATEN +" + run.NoteCoins,
             NoteKind.Brazier => (run.Wicks.Has(Wick.ShortFuse) ? "BRAZIER X4: " : "BRAZIER X2: ") + run.NoteCoins,
+            NoteKind.Borrowed => LanternWords.Name(run.Lantern.Kind) + " LANTERN\n" + LanternWords.Sparks(run.Lantern.Kind) + ", THIS FLOOR",
             NoteKind.Fused => WickWords.Name(run.NoteFusion) + "!\n" + WickWords.Effect(run.NoteFusion),
             _ => Words(run.Note, run.NoteCoins, run.NoteWick)
         };

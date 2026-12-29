@@ -39,6 +39,11 @@ MonoBehaviour:
   missRecharge: 0.55
   slipRecharge: 0.3
   missHover: 0.15
+  longestWait: 1.75
+  fightLongestWait: 1.1
+  mashGap: 0.27
+  frameMemory: 0.06
+  fightFrameMemory: 0.12
   launchSideSpeed: 8
   ropeCarry: 0.35
   catchEarly: 0.1
@@ -62,7 +67,32 @@ MonoBehaviour:
   flames: 3
   safeTime: 1.6
   sparkDamage: 1
-  sparkInterval: 0.24
+  lanterns:
+  - unlockMeters: 0
+    price: 0
+    damage: 1
+    interval: 0.24
+  - unlockMeters: 200
+    price: 250
+    damage: 1
+    interval: 0.52
+  - unlockMeters: 600
+    price: 600
+    damage: 1.7
+    interval: 0.64
+  - unlockMeters: 1600
+    price: 1200
+    damage: 1
+    interval: 0.36
+  - unlockMeters: 3200
+    price: 2400
+    damage: 0.35
+    interval: 0.08
+  fanAngle: 14
+  prismAngle: 40
+  fireworkGap: 0.065
+  lentFromMeters: 100
+  lentToMeters: 160
   sparkSpeed: 26
   sparkRange: 12
   warmFireRate: 1.15
@@ -74,6 +104,7 @@ MonoBehaviour:
   hurlHitCoins: 5
   shieldCoins: 3
   treasureCoins: 25
+  guardedChestCoins: 40
   coinPickupRadius: 0.9
   fallenLanternShare: 0.25
   fallenLanternRuns: 3
@@ -92,8 +123,26 @@ MonoBehaviour:
   doubleKnotReach: 3.5
   badTasteShove: 2
   warmHeartEvery: 3
+  springCoilLaunch: 1
+  magnetReach: 3
+  magnetSpeed: 30
+  looseChangeCoins: 3
+  glassLampDamage: 1.5
+  oilEvery: 0.75
+  oilDamage: 2
+  oilTime: 1.5
+  oilSpread: 1.5
+  oilRise: 8
+  goldFishingReach: 9
+  wreckingBallGrowth: 0.5
+  wreckingBallMost: 1.5
+  beamSweepTime: 0.8
+  beamWidest: 75
+  beamDamage: 2
   floorMeters: 1600
   theftMeters: 500
+  specialFromMeters: 800
+  specialToMeters: 1000
   theftCoins: 10
   bossMeters: 1100
   bossHealth: 60
@@ -145,5 +194,6 @@ MonoBehaviour:
   openingRuns: 2
   tierStartMeters: 0000000020030000d0070000i
   currentTierShare: 0.7
+  ownRoomChance: 0.45
   brazierEveryMeters: 200
   brazierMinChain: 3

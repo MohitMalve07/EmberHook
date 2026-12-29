@@ -68,6 +68,14 @@ namespace EmberHook
         [SerializeField] private Sprite fallenLantern;
         [SerializeField] private Sprite treasure;
         [SerializeField] private Sprite shutTreasure;
+        [Tooltip("In the order of the LanternKind enum. The Tallow is never lent, so its place is not used.")]
+        [SerializeField] private Sprite[] lentLanterns;
+        [SerializeField] private Sprite spark;
+        [Tooltip("Flies up to the right.")]
+        [SerializeField] private Sprite slantedSpark;
+        [SerializeField] private Sprite heavySpark;
+
+        private const float HeavyFrom = 1.5f; // in Tallow sparks
 
         private SpritePool _rings, _ledges, _braziers, _enemies, _shields, _warnings, _sparks, _coins, _prizes, _fireballs, _gears;
         private SpritePool[] _pools;
@@ -128,7 +136,7 @@ namespace EmberHook
             Vector2 lanternAt = heroAt + HeroView.LanternHand;
             DrawTower(run, lanternAt);
             DrawEnemies(run);
-            for (int i = 0; i < run.Lantern.Sparks.Count; i++) _sparks.Place(run.Lantern.Sparks[i].Position);
+            for (int i = 0; i < run.Lantern.Sparks.Count; i++) DrawSpark(run.Lantern.Sparks[i]);
             for (int i = 0; i < run.Coins.Count; i++) _coins.Place(run.Coins[i].Position);
             foreach (Fireball ball in run.Fireballs) _fireballs.Place(ball.Position).sprite = fireball.Loop(run.Seconds);
             foreach (SpritePool pool in _pools) pool.End();
@@ -150,6 +158,7 @@ namespace EmberHook
                 if (target.Gone) continue;
                 if (target.Gear != null) DrawGear(target.Gear);
                 if (target.Kind == TargetKind.Ring) _rings.Place(target.Position);
+                else if (target is LentLantern lent) _prizes.Place(target.Position).sprite = lentLanterns[(int)lent.Lantern];
                 else if (target.Kind is TargetKind.Treasure or TargetKind.FallenLantern)
                 {
                     _prizes.Place(target.Position).sprite =
@@ -168,6 +177,14 @@ namespace EmberHook
             float inner = wallLight.Radii.y / PixelScreen.PixelsPerUnit;
             for (int i = 0; i < run.Tower.HiddenCoins.Count; i++)
                 if (Vector2.Distance(run.Tower.HiddenCoins[i], lanternAt) <= inner) _coins.Place(run.Tower.HiddenCoins[i]);
+        }
+
+        private void DrawSpark(in SparkGun.Spark shot)
+        {
+            SpriteRenderer drawn = _sparks.Place(shot.Position);
+            bool slanted = Mathf.Abs(shot.Velocity.x) > 0.5f * shot.Velocity.y;
+            drawn.sprite = slanted ? slantedSpark : shot.Power > HeavyFrom ? heavySpark : spark;
+            drawn.flipX = shot.Velocity.x < 0f;
         }
 
         private Sprite LedgeAt(Ledge ledge, float seconds)

@@ -26,7 +26,7 @@ namespace EmberHook
             public List<FallenLantern> lanterns = new();
         }
 
-        /// <summary>Tests point this elsewhere so they never touch the player's lanterns.</summary>
+        /// <summary>Where they were kept before the save file. Tests point it elsewhere.</summary>
         public static string Key { get; set; } = "fallen_lanterns";
 
         public static List<FallenLantern> Load()
@@ -39,12 +39,6 @@ namespace EmberHook
             {
                 return new List<FallenLantern>(); // unreadable save: start without lanterns
             }
-        }
-
-        public static void Save(List<FallenLantern> lanterns)
-        {
-            PlayerPrefs.SetString(Key, JsonUtility.ToJson(new Saved { lanterns = lanterns }));
-            PlayerPrefs.Save();
         }
 
         /// <summary>What waits for the next run, after a run that ended at this height with these coins.</summary>

@@ -30,6 +30,8 @@ namespace EmberHook
     /// <summary>Stacks hand-made rooms upward in random order: mirrored for variety, most from the current tier, the rest easier.</summary>
     public sealed class Tower
     {
+        /// <summary>RoomFor looks this far around.</summary>
+        public const float WidestClear = 3.5f;
         private const float FirstRoomY = 5f;
         private const int LongestMirrorStreak = 2;
 
@@ -117,6 +119,22 @@ namespace EmberHook
 
         /// <summary>For things that are not part of a room, such as a fallen lantern.</summary>
         public void AddTarget(HookTarget target) => _targets.Add(target);
+
+        /// <summary>Whether something more to hook can hang here: clear of everything else, and with a ring to hook it from.</summary>
+        public bool RoomFor(Vector2 at)
+        {
+            const float clear = 1.8f;
+            foreach (HookTarget target in _targets)
+                if (Vector2.Distance(target.Position, at) < clear + (target.Gear != null ? _tuning.gearRadius : 0f)) return false;
+            foreach (Enemy enemy in _enemies)
+                if (Vector2.Distance(enemy.Position, at) < (enemy.Type == EnemyKind.Thornball ? WidestClear : clear)) return false;
+            foreach (Topple topple in _topples)
+                if (Mathf.Abs(topple.Body.x - at.x) < clear + topple.HalfWidth && Mathf.Abs(topple.Body.y - at.y) < clear) return false;
+            foreach (Ledge ledge in _ledges)
+                if (Mathf.Abs(ledge.Top.x - at.x) < ledge.HalfWidth + 0.5f && Mathf.Abs(ledge.Top.y - at.y) < clear) return false;
+            // He flies up from a ring and steers over on the way.
+            return _rings.Exists(r => at.y - r.Position.y is > 2f and < 5f && Mathf.Abs(at.x - r.Position.x) < 2.5f);
+        }
 
         /// <summary>Moves everything that rides on a gear.</summary>
         public void TurnGears(float dt)

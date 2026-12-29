@@ -160,6 +160,34 @@ MonoBehaviour:
     randomPitch: 0.08
     most: 2
     duck: 0
+  - id: 21
+    clip: {fileID: 8300000, guid: 57b6984a3d178354eb0f52ec47724885, type: 3}
+    loudness: 0.5
+    rank: 130
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 22
+    clip: {fileID: 8300000, guid: cf62ecda20bba0348859ac2a9c82df83, type: 3}
+    loudness: 0.6
+    rank: 130
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 23
+    clip: {fileID: 8300000, guid: 32c4641b176ae184db95ae06fdfa4ccb, type: 3}
+    loudness: 0.5
+    rank: 130
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 24
+    clip: {fileID: 8300000, guid: 61355177a7fe32647ab3d8057ea6ffaa, type: 3}
+    loudness: 0.3
+    rank: 130
+    randomPitch: 0
+    most: 1
+    duck: 0
   menu: {fileID: 8300000, guid: 6489d01c391fa314490099415005ccca, type: 3}
   floors:
   - floor: The Kitchens

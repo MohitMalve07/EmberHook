@@ -6,7 +6,7 @@ namespace EmberHook
     public enum NoteKind
     {
         Banked, Brazier, PotLost, HurlHit, Treasure, FallenLantern, RopeBounced,
-        ToppleHit, Singed, SecretDoor, WickLit, CandleSpent, Stolen, BossBeaten, LetGo, NewFloor, Fused
+        ToppleHit, Singed, SecretDoor, WickLit, CandleSpent, Stolen, BossBeaten, LetGo, NewFloor, Fused, Borrowed
     }
 
     /// <summary>A body the hero threw down.</summary>
@@ -62,6 +62,7 @@ namespace EmberHook
         public const float StepTime = 1f / 60f;
         private const float BuildAhead = 40f;
         private const float KeepBelow = 4f;
+        private const float LentX = 2.6f; // to one side, or he would trade a lantern he paid for by accident
         private const float KnockSpeed = 2f;
         private const float TreasureGravity = 10f;
         private const float TreasureRise = 5f;
@@ -92,6 +93,10 @@ namespace EmberHook
         private bool _candleSpent;
         private bool _stolen;
         private int _floor;
+        private readonly LanternKind _carried;
+        private readonly IReadOnlyList<LanternKind> _lendable;
+        private readonly SeededRng _lending; // its own, or the towers would change with what he owns
+        private int _nextLentFloor;
 
         public uint Seed { get; }
         public Tower Tower { get; }
@@ -116,6 +121,8 @@ namespace EmberHook
         /// <summary>The path of the last Chain Lightning, from the enemy he struck.</summary>
         public IReadOnlyList<Vector2> Arc => _arc;
         public float SinceArc { get; private set; } = float.MaxValue;
+        /// <summary>Gold Fishing took something in this step.</summary>
+        public bool Fished { get; private set; }
         /// <summary>Where the Blaze last ate a body.</summary>
         public Vector2 MealAt { get; private set; }
 
@@ -141,8 +148,12 @@ namespace EmberHook
         public int NoteCount { get; private set; }
         public Wick NoteWick { get; private set; }
         public Fusion NoteFusion { get; private set; }
+        /// <summary>The lanterns he took from their hooks, in order. The last one is the one a note tells of.</summary>
+        public List<LanternKind> Borrowed { get; } = new();
 
-        public ClimbRun(uint seed, ClimbTuning tuning, IReadOnlyList<FallenLantern> lanterns = null, bool opening = false)
+        /// <param name="lendable">What may hang in the rooms: the lanterns he does not own. Null for none.</param>
+        public ClimbRun(uint seed, ClimbTuning tuning, IReadOnlyList<FallenLantern> lanterns = null, bool opening = false,
+            LanternKind carried = LanternKind.Tallow, IReadOnlyList<LanternKind> lendable = null)
         {
             Seed = seed;
             _tuning = tuning;
@@ -154,7 +165,11 @@ namespace EmberHook
             _nextWickY = _startY + tuning.firstWickMeters / tuning.metersPerUnit;
             Hero = new Climber(new Vector2(0f, _startY), tuning);
             Blaze = new Blaze(Hero.FeetY, tuning);
-            Lantern = new SparkGun(tuning);
+            Lantern = new SparkGun(tuning, carried);
+            _carried = carried;
+            _lendable = lendable ?? System.Array.Empty<LanternKind>();
+            _lending = new SeededRng(seed ^ 0x1A27E121u);
+            _nextLentFloor = opening ? 1 : 0; // the first rooms teach one thing at a time
 
             if (lanterns != null) Hang(lanterns);
             Build(BuildAhead);
@@ -175,12 +190,36 @@ namespace EmberHook
         {
             Boss before = Tower.Boss;
             Tower.BuildTo(height);
+            Lend(height);
             if (Tower.Boss == before) return;
             float top = Tower.Boss.Bottom + _tuning.FloorAt(Tower.Boss.Bottom * _tuning.metersPerUnit).arena.height;
             // A run that ended in the arena would leave its lantern inside the boss. It waits below the arena instead.
             foreach (HookTarget lantern in _lanterns.Keys)
                 if (lantern.Position.y > Tower.Boss.Bottom && lantern.Position.y < top)
                     lantern.Position = new Vector2(lantern.Position.x, Tower.Boss.Bottom - 1f);
+        }
+
+        /// <summary>Hangs one lantern low on each floor, once those rooms are built.</summary>
+        private void Lend(float builtTo)
+        {
+            if (_lendable.Count == 0) return;
+            float floor = _nextLentFloor * _tuning.floorMeters;
+            float from = (floor + _tuning.lentFromMeters) / _tuning.metersPerUnit, to = (floor + _tuning.lentToMeters) / _tuning.metersPerUnit;
+            if (builtTo < to + Tower.WidestClear || Tower.Boss != null && !Tower.Boss.Beaten) return;
+            _nextLentFloor++;
+            LanternKind lantern = _lendable[_lending.NextInt(0, _lendable.Count)];
+            float start = _lending.NextFloat();
+            for (float up = 0f; up < 1f; up += 0.02f)
+            {
+                float y = Mathf.Lerp(from, to, Mathf.Repeat(start + up, 1f));
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var at = new Vector2(side * (_nextLentFloor % 2 == 0 ? 1f : -1f) * LentX, y);
+                    if (!Tower.RoomFor(at)) continue;
+                    Tower.AddTarget(new LentLantern(at, lantern));
+                    return;
+                }
+            }
         }
 
         /// <summary>Seconds of slow motion asked for since the last call. The simulation itself never slows.</summary>
@@ -196,6 +235,7 @@ namespace EmberHook
             if (Ended) return;
 
             _burst.Clear();
+            Fished = false;
             foreach (Enemy enemy in Tower.Enemies)
                 enemy.Step(Hero.Position, Heat, StepTime, Fight == null && enemy.Position.y > Blaze.Y); // nothing attacks out of the fire, unseen, or during a boss fight
             if (Started) StepSparks();
@@ -230,6 +270,7 @@ namespace EmberHook
             if (_tuning.FloorNumber(Height) > _floor)
             {
                 _floor = _tuning.FloorNumber(Height);
+                if (Lantern.Kind != _carried) Lantern.Kind = _carried;
                 Tell(NoteKind.NewFloor, 0);
             }
 
@@ -301,6 +342,12 @@ namespace EmberHook
                     target.Gone = true;
                     Stats.LanternsClaimed++;
                     Pay(NoteKind.FallenLantern, lantern.bonus);
+                    break;
+                case TargetKind.LentLantern:
+                    target.Gone = true;
+                    Lantern.Kind = ((LentLantern)target).Lantern;
+                    Borrowed.Add(Lantern.Kind);
+                    Tell(NoteKind.Borrowed, 0);
                     break;
                 case TargetKind.Treasure when target is Chest chest:
                     Open(chest);

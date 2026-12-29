@@ -344,26 +344,5 @@ namespace EmberHook.Tests
             Assert.AreEqual(NoteKind.FallenLantern, run.Note);
             Assert.GreaterOrEqual(run.Pot.Banked, 40);
         }
-
-        [Test]
-        public void LanternsSurviveSavingAndABrokenSave()
-        {
-            string real = FallenLanterns.Key;
-            FallenLanterns.Key = "test_fallen_lanterns";
-            try
-            {
-                FallenLanterns.Save(new List<FallenLantern> { new() { height = 321, bonus = 12, runsLeft = 2 } });
-                Assert.AreEqual(321, FallenLanterns.Load().Single().height);
-                PlayerPrefs.SetString(FallenLanterns.Key, "not json");
-                Assert.IsEmpty(FallenLanterns.Load());
-                PlayerPrefs.DeleteKey(FallenLanterns.Key);
-                Assert.IsEmpty(FallenLanterns.Load());
-            }
-            finally
-            {
-                PlayerPrefs.DeleteKey(FallenLanterns.Key);
-                FallenLanterns.Key = real;
-            }
-        }
     }
 }

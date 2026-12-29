@@ -76,17 +76,32 @@ namespace EmberHook
         {
             bool gold = Wicks.Has(Fusion.GoldFishing);
             float reach = gold ? _tuning.goldFishingReach : _tuning.magnetReach;
-            foreach (LooseCoin coin in _coins) coin.Pulled |= Vector2.Distance(coin.Position, Hero.Position) <= reach;
+            bool took = false;
+            foreach (LooseCoin coin in _coins)
+            {
+                if (coin.Pulled || Vector2.Distance(coin.Position, Hero.Position) > reach) continue;
+                coin.Pulled = took = true;
+            }
             for (int i = Tower.HiddenCoins.Count - 1; i >= 0 && Heat >= Heat.Bright; i--)
             {
                 if (Vector2.Distance(Tower.HiddenCoins[i], Hero.Position) > reach) continue;
                 _coins.Add(new LooseCoin { Position = Tower.HiddenCoins[i], Pulled = true });
                 Tower.TakeHiddenCoin(i);
+                took = true;
             }
             if (!gold) return;
             foreach (HookTarget target in Tower.Targets)
-                if (target is Chest { Available: true } chest && chest != Hero.Hooked && Vector2.Distance(chest.Position, Hero.Position) <= reach) Open(chest);
-            if (_treasure != null && _treasure != Hero.Hooked && Vector2.Distance(_treasure.Position, Hero.Position) <= reach) TakeTreasure();
+            {
+                if (target is not Chest { Available: true } chest || chest == Hero.Hooked || Vector2.Distance(chest.Position, Hero.Position) > reach) continue;
+                Open(chest);
+                took = true;
+            }
+            if (_treasure != null && _treasure != Hero.Hooked && Vector2.Distance(_treasure.Position, Hero.Position) <= reach)
+            {
+                TakeTreasure();
+                took = true;
+            }
+            Fished = took;
         }
 
         private void Open(Chest chest)

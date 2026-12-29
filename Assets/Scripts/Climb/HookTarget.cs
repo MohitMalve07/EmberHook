@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace EmberHook
 {
-    public enum TargetKind { Ring, Enemy, FallenLantern, Treasure, SecretDoor, Bolt, BossPart, BossWeakPoint }
+    public enum TargetKind { Ring, Enemy, FallenLantern, Treasure, SecretDoor, Bolt, BossPart, BossWeakPoint, LentLantern }
 
     public class HookTarget
     {

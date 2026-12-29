@@ -10,7 +10,9 @@ namespace EmberHook
         // Three for each boss, in the order of BossKind and of its attacks.
         WarningSoup, WarningArm, WarningBoil, WarningPages, WarningDive, WarningStorm, WarningWeights, WarningSwing, WarningFeathers,
         WarningMoth, WarningImp, WarningFalseRing,
-        HookHit, Coin, Spark, Step
+        HookHit, Coin, Spark, Step,
+        // In the order of Fusion.
+        FusionLightning, FusionBall, FusionFishing, FusionLighthouse
     }
 
     /// <summary>Every short sound with its loudness and rank. The ranks are the Art Bible's: a higher number matters more.</summary>

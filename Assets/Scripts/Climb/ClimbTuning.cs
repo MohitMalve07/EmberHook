@@ -95,7 +95,20 @@ namespace EmberHook
 
         [Header("Lantern")]
         public float sparkDamage = 1f;
-        public float sparkInterval = 0.24f;
+        [Tooltip("In the order of the LanternKind enum.")]
+        public LanternNumbers[] lanterns =
+        {
+            new(0, 0, 1f, 0.24f), new(200, 250, 1f, 0.52f), new(600, 600, 1.7f, 0.64f), new(1600, 1200, 1f, 0.36f), new(3200, 2400, 0.35f, 0.08f)
+        };
+        [Tooltip("Degrees between two sparks of the Fan.")]
+        public float fanAngle = 14f;
+        [Tooltip("Degrees from straight up. Wide enough to reach a wall from the middle of the shaft and come back.")]
+        public float prismAngle = 40f;
+        [Tooltip("Seconds between the sparks of one Firework row.")]
+        public float fireworkGap = 0.065f;
+        [Tooltip("A lantern the player does not own hangs somewhere between these two heights of every floor. Farther apart, and it could pop up on the screen.")]
+        public float lentFromMeters = 100f;
+        public float lentToMeters = 160f;
         [Tooltip("Must beat the zip speed, or the hero outruns the sparks.")]
         public float sparkSpeed = 26f;
         [Tooltip("Sparks end here, so they never hit enemies above the screen.")]

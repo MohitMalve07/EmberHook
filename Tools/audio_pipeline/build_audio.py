@@ -488,6 +488,23 @@ def breath(seconds, low, high_, seed):
     return fade((band(noise(seconds, seed), low, high_) * (1 - u) + band(noise(seconds, seed), 2 * low, 2 * high_) * u) * u, .005, .02)
 
 
+def zap():
+    """A spark that jumps from one to the next: a buzz whose pitch leaps about while it falls, with crackle on top."""
+    t = clock(.36)
+    leaps = 1 + .5 * np.random.default_rng(43).uniform(-1, 1, 40)[(t / .012).astype(int)]
+    buzz = pulse(np.cumsum((2600 - 5600 * t).clip(500) * leaps) / SR, .3)
+    crackle = band(noise(.36, 44), 2500, 10000) * (np.random.default_rng(45).random(60)[(t / .007).astype(int)] > .55)
+    return fade((band(buzz, 400, 8000) + 1.1 * crackle) * np.exp(-8 * t), .001, .03)
+
+
+def beam():
+    """The light comes on: a soft fifth that swells up and lets go."""
+    t = clock(.8)
+    swell = np.sin(np.pi * (t / .8) ** .6) ** 2
+    tones = sum(loud * np.sin(2 * np.pi * f * t + .8 * np.sin(2 * np.pi * 6 * t)) for f, loud in ((440, 1), (660, .7), (880, .4), (1320, .25)))
+    return fade((tones + .25 * band(noise(.8, 46), 1500, 7000)) * swell, .005, .05)
+
+
 def growl():
     """Three seconds that loop: a low voice in the fire. Whole numbers of waves, so it ends where it began."""
     t = clock(3.0)
@@ -535,6 +552,10 @@ def sounds():
         "sound_last-flame-out": mix(1.9, (0, .9, low(.7, 300, 55, 5)), (0, .6, thud), (.1, .8, puff), *[(.35 + .22 * i, .55, pluck(n, 1.0)) for i, n in enumerate((62, 57, 53, 50))]),
         "sound_boss-beaten": mix(2.2, (0, 1, boom), *[(.45 + .11 * i, .5, pluck(n, .9)) for i, n in enumerate((50, 57, 62, 66, 69, 74))], (1.12, .3, shine(86, .8, 5))),
         "sound_blaze-growl": growl(),
+        "sound_fusion_lightning": zap(),
+        "sound_fusion_ball": mix(.4, (0, .8, low(.38, 170, 60, 8)), (0, 1.1, band(noise(.14, 41), 300, 1800) * np.exp(-26 * clock(.14))), (.03, .8, squeak(130, 260, .3, .5))),
+        "sound_fusion_fishing": mix(.5, (0, 1.4, breath(.24, 900, 3600, 42)), *[(.02 + .03 * i, .25, drum("tick")) for i in range(6)], (.22, .6, shine(86, .26, 12))),
+        "sound_fusion_lighthouse": beam(),
     }
 
 
@@ -625,7 +646,7 @@ def check():
         assert len(parts) == 4 and len({len(p) for p in parts}) == 1, f"the four layers of {floor} must be equally long"
         for heat in range(4):
             print(f"{floor} with {heat + 1} layers: %.1f LUFS, peak %.1f dB" % loudness(sum(parts[:heat + 1])) + "   the new one alone: %.1f LUFS" % loudness(parts[heat])[0])
-    warnings = {n: picture(decode(os.path.join(OUT, d, n))) for d, n in files() if "warning" in n or "hook-hit" in n}
+    warnings = {n: picture(decode(os.path.join(OUT, d, n))) for d, n in files() if "warning" in n or "hook-hit" in n or "fusion" in n}
     alike = sorted(((float((a * b).sum()), x, y) for x, a in warnings.items() for y, b in warnings.items() if x < y), reverse=True)
     print("most alike:", *["%.2f %s %s" % pair for pair in alike[:5]], sep="\n  ")
 

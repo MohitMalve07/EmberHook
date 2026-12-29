@@ -58,6 +58,9 @@ namespace EmberHook.Tests
             Assert.AreEqual(warnings.Length, warnings.Select(w => set.sounds[(int)w].clip).Distinct().Count(), "each has its own sound");
             Assert.AreEqual(150, Rank(SoundId.HookHit), "below every warning");
             Assert.AreEqual(110, Rank(SoundId.Coin));
+            Assert.AreEqual(Enum.GetValues(typeof(Fusion)).Length, 1 + ids.Count(id => id.ToString().StartsWith("Fusion")), "one for each, and none for None");
+            Assert.AreEqual(SoundId.FusionLighthouse, SoundId.FusionLightning + (int)Fusion.Lighthouse - 1);
+            foreach (SoundId fusion in ids.Where(id => id.ToString().StartsWith("Fusion"))) Assert.That(Rank(fusion), Is.InRange(111, 149), "between coins and hooks");
             foreach (SoundId quiet in new[] { SoundId.Spark, SoundId.Step })
             {
                 Assert.That(Rank(quiet), Is.InRange(60, 100));
@@ -101,7 +104,7 @@ namespace EmberHook.Tests
         {
             string credits = File.ReadAllText(Folder + "/AUDIO_CREDITS.md");
             string[] files = Directory.GetFiles(Folder, "*.*", SearchOption.AllDirectories).Where(f => f.EndsWith(".ogg") || f.EndsWith(".wav")).ToArray();
-            Assert.AreEqual(38, files.Length);
+            Assert.AreEqual(42, files.Length);
             foreach (string file in files) StringAssert.Contains($"/{Path.GetFileName(file)}` |", credits);
             foreach (string source in Directory.GetFiles("Tools/audio_pipeline/sources"))
                 StringAssert.Contains($"| `{Path.GetFileNameWithoutExtension(source)}` |", credits);

@@ -7,14 +7,14 @@ namespace EmberHook
     public enum RunEvent
     {
         HookHit, Strike, Hurled, Burst, BlazeMeal, BrazierLit, HeatUp, Singed, Hurt, LastFlameOut, BossBeaten, Warning, Coin, Spark, Step,
-        CleanCatch, LetGo, EnemyWarning
+        CleanCatch, LetGo, EnemyWarning, Fusion
     }
 
     public readonly struct Happening
     {
         public readonly RunEvent What;
         public readonly Vector2 At;
-        /// <summary>HookHit and CleanCatch: the chain with it. Warning: which attack of the boss, from 1. EnemyWarning: the EnemyKind. BrazierLit and Coin: the coins paid.</summary>
+        /// <summary>HookHit and CleanCatch: the chain with it. Warning: which attack of the boss, from 1. EnemyWarning: the EnemyKind. BrazierLit and Coin: the coins paid. Fusion: which one did its trick.</summary>
         public readonly int Count;
         /// <summary>Hurled: the body, which keeps falling.</summary>
         public readonly HurledBody Body;
@@ -43,7 +43,7 @@ namespace EmberHook
         private Vector2 _heroAt;
         private int _meals, _sparks, _banked;
         private float _walked;
-        private bool _grounded, _warned, _ended;
+        private bool _grounded, _warned, _ended, _beaming;
 
         /// <summary>Everything since the last Clear, in order.</summary>
         public IReadOnlyList<Happening> New => _new;
@@ -83,8 +83,20 @@ namespace EmberHook
             if (now.BraziersLit != _seen.BraziersLit) Add(RunEvent.BrazierLit, hero.LandedOn.Top, paid);
             else if (paid > 0) Add(RunEvent.Coin, hero.Position, paid);
             if (run.Lantern.Fired != _sparks) Add(RunEvent.Spark, hero.Position);
+            Fusions(run);
             Walk(hero);
             Remember(run);
+        }
+
+        /// <summary>Only when one does something, not each time it could.</summary>
+        private void Fusions(ClimbRun run)
+        {
+            if (run.SinceArc == 0f && run.Arc.Count > 1) Tell(Fusion.ChainLightning, run.Arc[0]);
+            if (run.Stats.HurlHits != _seen.HurlHits && run.Wicks.Has(Fusion.WreckingBall)) Tell(Fusion.WreckingBall, run.Hero.Position);
+            if (run.Fished) Tell(Fusion.GoldFishing, run.Hero.Position);
+            if (run.Lantern.Beaming && !_beaming) Tell(Fusion.Lighthouse, run.Hero.Position);
+
+            void Tell(Fusion fusion, Vector2 at) => Add(RunEvent.Fusion, at, (int)fusion);
         }
 
         private void Walk(Climber hero)
@@ -106,7 +118,9 @@ namespace EmberHook
             _banked = run.Pot.Banked;
             _warned = run.Fight != null && run.Fight.Warning;
             _ended = run.Ended;
+            _beaming = run.Lantern.Beaming;
             _seen.HookKills = run.Stats.HookKills;
+            _seen.HurlHits = run.Stats.HurlHits;
             _seen.Singed = run.Stats.Singed;
             _seen.BraziersLit = run.Stats.BraziersLit;
             _seen.BossesBeaten = run.Stats.BossesBeaten;

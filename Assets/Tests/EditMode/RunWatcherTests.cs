@@ -63,7 +63,8 @@ namespace EmberHook.Tests
                 emptyBraziers += told.Count(h => h.What == RunEvent.BrazierLit && h.Count == 0);
                 seen.UnionWith(told.Select(h => h.What));
             }
-            CollectionAssert.AreEquivalent(System.Enum.GetValues(typeof(RunEvent)), seen, "each one happens in 40 runs");
+            seen.Remove(RunEvent.Fusion); // too rare here, see below
+            CollectionAssert.AreEquivalent(System.Enum.GetValues(typeof(RunEvent)).Cast<RunEvent>().Where(e => e != RunEvent.Fusion), seen, "each one happens in 40 runs");
             TestContext.WriteLine($"braziers lit without a pot: {emptyBraziers}");
         }
 
@@ -97,6 +98,34 @@ namespace EmberHook.Tests
                 Watch(seed, told, run => run.Pot.Steal(0));
             }
             Assert.IsTrue(told.Any(h => h.What == RunEvent.BrazierLit && h.Count == 0));
+        }
+
+        [TestCase(Fusion.ChainLightning, Wick.DoubleKnot, Wick.Wildfire)]
+        [TestCase(Fusion.WreckingBall, Wick.BowlingBall, Wick.BadTaste)]
+        [TestCase(Fusion.GoldFishing, Wick.LongRope, Wick.MagnetTip)]
+        [TestCase(Fusion.Lighthouse, Wick.SlowBurn, Wick.TwinFlame)]
+        public void AFusionIsToldWhenItDoesSomethingAndNeverWithHalfOfIt(Fusion fusion, Wick one, Wick other)
+        {
+            _tuning.firstWickMeters = 1e6f; // no others
+            int Count(params Wick[] wicks)
+            {
+                int count = 0;
+                for (uint seed = 3; seed <= 30; seed += 3)
+                {
+                    var told = new List<Happening>();
+                    Watch(seed, told, run => { foreach (Wick wick in wicks) run.LightWick(wick); });
+                    Happening[] tricks = told.Where(h => h.What == RunEvent.Fusion).ToArray();
+                    Assert.IsTrue(tricks.All(h => h.Count == (int)fusion));
+                    Assert.Less(tricks.Length, told.Count(h => h.What == RunEvent.HookHit) + 1, "not at every step");
+                    count += tricks.Length;
+                }
+                return count;
+            }
+            int both = Count(one, other);
+            TestContext.WriteLine($"{fusion}: {both} times in 10 runs");
+            Assert.Greater(both, 0);
+            Assert.AreEqual(0, Count(one));
+            Assert.AreEqual(0, Count(other));
         }
 
         [Test]

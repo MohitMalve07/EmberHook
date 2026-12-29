@@ -26,6 +26,10 @@ Some have a real recording mixed in. All recordings are CC0 1.0 (public domain):
 | `Sounds/sound_brazier.wav` | Synthesized + `match_strike_385167` | Own work, CC0 1.0 parts |
 | `Sounds/sound_coin-run.wav` | Synthesized | Own work |
 | `Sounds/sound_coin.wav` | Synthesized | Own work |
+| `Sounds/sound_fusion_ball.wav` | Synthesized | Own work |
+| `Sounds/sound_fusion_fishing.wav` | Synthesized | Own work |
+| `Sounds/sound_fusion_lighthouse.wav` | Synthesized | Own work |
+| `Sounds/sound_fusion_lightning.wav` | Synthesized | Own work |
 | `Sounds/sound_hook-hit.wav` | Synthesized + `metal_clink_96134` | Own work, CC0 1.0 parts |
 | `Sounds/sound_hurt.wav` | Synthesized + `thud_215162` + `wood_crack_351422` | Own work, CC0 1.0 parts |
 | `Sounds/sound_last-flame-out.wav` | Synthesized + `thud_215162` | Own work, CC0 1.0 parts |
