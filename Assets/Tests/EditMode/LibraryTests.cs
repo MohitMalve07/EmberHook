@@ -55,9 +55,9 @@ namespace EmberHook.Tests
 
                 const float library = 400f, edge = 15f; // a room that starts below the border still belongs to the floor below
                 Assert.IsTrue(tower.Ledges.Where(l => l.Top.y < library).All(l => !l.Wooden));
-                Assert.IsTrue(tower.Ledges.Where(l => l.Top.y > library + edge).All(l => l.Wooden != l.Brazier), "all wood, but for the stone braziers");
+                Assert.IsTrue(tower.Ledges.Where(l => l.Top.y > library + edge).All(l => l.Wooden != (l.Brazier || tower.Topples.Any(t => t.Ledge == l))), "all wood, but for the stone braziers and the cracked shelves");
                 Assert.IsTrue(tower.Enemies.Where(e => e.Type is EnemyKind.PageMoth or EnemyKind.BellowsImp).All(e => e.Position.y > library));
-                Assert.IsTrue(tower.Topples.Where(t => t.Position.y > library + edge).All(t => t.Type == ToppleKind.Bookcase));
+                Assert.IsTrue(tower.Topples.Where(t => t.Position.y > library + edge).All(t => t.Type is ToppleKind.Bookcase or ToppleKind.CrackedLedge));
             }
         }
 
@@ -123,7 +123,7 @@ namespace EmberHook.Tests
         {
             _tuning.flames = 50;
             int covered = 0, fighting = 0;
-            for (uint seed = 1; seed <= 40; seed++)
+            for (uint seed = 1; seed <= 80; seed++)
             {
                 _tuning.bossMeters = 60f + seed * 5f; // so that different rooms end up under the arena
                 new ClimbBot(_tuning) { Rhythm = seed % 2 == 0 ? 0.6f : 0.95f }.Play(seed, 60f, run =>

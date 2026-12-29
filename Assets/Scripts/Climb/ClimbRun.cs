@@ -205,6 +205,7 @@ namespace EmberHook
             SinceArc += StepTime;
             StepTreasure();
             ShowSecretDoors();
+            Tower.StepChests();
 
             Tower.TurnGears(StepTime);
             HookTarget before = Hero.Hooked;
@@ -299,6 +300,9 @@ namespace EmberHook
                     target.Gone = true;
                     Stats.LanternsClaimed++;
                     Pay(NoteKind.FallenLantern, lantern.bonus);
+                    break;
+                case TargetKind.Treasure when target is Chest chest:
+                    Open(chest);
                     break;
                 case TargetKind.Treasure:
                     TakeTreasure();

@@ -434,7 +434,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Clockwork:** rings ride on gears; False Ring; The Regulator. **Playable in gray box, see below.**
 - Floor rules built as separate modifiers that can stack, because the Second Night needs two at once.
 - 7 more wicks, making 15, and the 4 fusions: Chain Lightning, Wrecking Ball, Gold Fishing, Lighthouse. **Playable in gray box, see below.**
-- 16 more rooms, making 28: 6 for any floor, 4 Library, 4 Clockwork, 2 special.
+- 16 more rooms, making 28: 6 for any floor, 4 Library, 4 Clockwork, 2 special. **All 28 playable in gray box, see below.**
 - Art, music, boss tracks and readability check for both floors.
 
 **The Library, in gray box** (29 December 2026)
@@ -506,14 +506,37 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Weakest:** Spring Coil. The slow bot holds White heat half as long (15% instead of 29%) and earns 16% fewer coins, because each flight lasts longer. The bots do not use the extra height on purpose, so a person must judge it. In boss fights his highest point goes up by 0.7 units.
 - **Barely seen:** Hot Oil burns 0.6 to 1.7 enemies per 1,000 m, and Wrecking Ball adds about 0.3 hits per 1,000 m over its two halves for a bot that likes to fight.
 - **Short Fuse** nearly doubles the coins of a player who drops on braziers (523 instead of 270 per 1,000 m).
-- **Boss time** (medians without a wick, 23 to 29 s): 15 to 22 s with Twin Flame, 21 to 24 s with Glass Lamp. The beam was cut from boss fights, because it brought them down to 13 to 18 s.
+- **Boss time** (medians without a wick, 23 to 29 s): 15 to 22 s with Twin Flame, 21 to 24 s with Glass Lamp. The beam spares bosses (decided by the user), because it brought those fights down to 13 to 18 s.
 - **Normal play is a little harder with a random wick:** 32% of skilled bot runs beat the first boss instead of 38 to 39%. Median height is the same.
-- **To confirm:** how Short Fuse reads "only at braziers", that Glass Lamp also lowers the maximum, that oil flames rise, that the beam spares bosses, and the numbers above.
+- **To confirm:** how Short Fuse reads "only at braziers", that Glass Lamp also lowers the maximum, that oil flames rise, and the numbers above.
 - **Not there yet:** final icons, a finished look and sounds for the fusions. The 7 new icons, the ring, arc, beam and oil are placeholders.
-- **Checks:** 203 EditMode and 14 PlayMode tests. The 200 towers and 60 whole bot runs without wicks are the same as before. In two real-time runs a real later row made Chain Lightning and Gold Fishing, and both runs beat an early boss with no errors. The lightning, beam, big body and oil were checked in still pictures and tests, not in those runs. **Not checked:** a phone, and people.
+- **Checks:** 203 EditMode and 14 PlayMode tests. The 200 towers and 60 whole bot runs without wicks are the same as before. In two real-time runs a real later row made Chain Lightning and Gold Fishing, and both runs beat an early boss with no errors. A later run showed the lightning live. The beam, big body and oil were checked only in still pictures and tests. **Not checked:** a phone, and people.
+
+**The last 8 rooms, in gray box** (29 December 2026)
+
+- **6 rooms for any floor:** Zigzag and Sprite Column (easy), Long Gap and Loose Stone (medium), Thorn Lane and Shield Stairs (hard). They use only enemies from the Kitchens. Loose Stone has a cracked ledge to pull down, which is stone, so it does not burn in the Library.
+- **2 special rooms, a treasure room and a danger room** (chosen by the user, the GDD does not name them). One on every floor (chosen by the user), the first room that starts above a random height between 800 and 1,000 m of the floor, so after the thief and before the boss. They take turns, and either can come first.
+- **Treasure Room:** no enemies, an open chest with 25 coins, and 10 hidden coins that need Bright heat.
+- **Danger Room:** a Shield Guard and two Soot Sprites between two Thornballs. The chest over them is dark and shut until all three are beaten. It pays 40, as much as the first boss. Not in the GDD.
+- **Gold Fishing** grabs open chests too, as the GDD says.
+- **A layout rule learned:** the hook takes the nearest thing above him, so a chest must hang over his line and about 4.5 units up. Closer, he flies past it. And only one Shield Guard, low down, works in a "beat them all" room, because he rises past a guard before he can hit it twice.
+
+| Bot, one visit to the Danger Room | Flames lost | Takes the chest |
+|---|---|---|
+| Fights | 0.15 | 41 to 49% |
+| Skilled, only climbs | 0.4 to 0.5 | 4 to 8% |
+| Plain | 1.2 to 1.35 | never |
+
+- **The medium and hard shared rooms are as hard as the old ones of their tier.** Of the easy ones, Sprite Column is the hardest room below 800 m: it costs a plain bot 0.24 flames a visit, and the worst old easy room cost 0.13.
+- **Slow players:** a bot that taps every 0.8 s does as well as before (median 1,176 m, 1% end before 800 m). At 0.9 s, 95% instead of 98% see a wick.
+- **Each floor's own rooms are rarer now**, because there are 14 shared rooms and 4 per floor, as the GDD asks: Kitchens 20% of its rooms instead of 30%, Library 24% instead of 37%, Clockwork 31% instead of 46%. So Page Moths, Bellows Imps and False Rings are rarer too. Hell Fall forced one of a floor's own rooms up to 45% of the time.
+- **Normal play** (400 runs for each bot): median height is the same. 78% of plain and 96 to 99% of skilled runs reach a special room, and 41 to 46% take a chest. Coins went up for skilled bots, from a median of 35 to 54 and from 22 to 45, which the prices in 4B must count in. First boss wins fell a little: 22% instead of 25% for plain bots, 28 to 30% instead of 32% for skilled ones.
+- **To confirm:** the 40 coins, the 800 to 1,000 m window, and that the Danger Room is this harsh for a player who does not fight.
+- **Not there yet:** a finished shut and open look, and a sound when the chest opens. A shut chest is only darker for now. On short screens the chain counter covers it when it first comes into view.
+- **Checks:** 207 EditMode and 14 PlayMode tests. The room checker covers all 28 rooms in every order and mirroring, still and on turning gears. With the old rooms the new code builds the same 200 towers and 60 bot runs as before. One real-time run opened the chest of the Danger Room but flew past it, took the Treasure Room's chest and beat an early boss with no errors. **Not checked:** a phone, and people.
 
 ### 4B. Progression and economy
-- 5 lanterns: Tallow, Fan, Firework, Prism, Lighthouse (gets a new name, see D11). Borrowed lanterns in rooms.
+- 5 lanterns: Tallow, Fan, Firework, Prism, Lighthouse (gets a new name, see D11). Borrowed lanterns in rooms: no room is set aside for them, so where they are lent is still to be decided.
 - 8 upgrades, each unlocked by using what it improves: Coin Magnet, Spark Power, Extra Flame, Long Arm, Hard Hitter, Heavy Throw, Deep Pot, Warm Start.
 - Lantern mastery and starting wicks, priced after measuring real income from Phase 3.
 - Full save with versioning, backup and damage recovery.

@@ -13,7 +13,7 @@ namespace EmberHook.Tests
     {
         private readonly ClimbTuning _tuning = TestTuning.Load();
         /// <summary>The rooms that come up at random. The rest belong to the fixed opening.</summary>
-        private Room[] Rooms => _tuning.rooms.rooms.Concat(_tuning.rooms.floors.SelectMany(f => f.rooms)).Where(r => r.tier >= 0).ToArray();
+        private Room[] Rooms => _tuning.rooms.rooms.Concat(_tuning.rooms.special).Concat(_tuning.rooms.floors.SelectMany(f => f.rooms)).Where(r => r.tier >= 0).ToArray();
 
         private sealed class Layout
         {
@@ -86,13 +86,13 @@ namespace EmberHook.Tests
         }
 
         private IEnumerable<(Room room, bool gears)> OnEveryFloor() => _tuning.rooms.floors.SelectMany(floor =>
-            _tuning.rooms.rooms.Concat(floor.rooms).Where(r => r.tier >= 0).Select(r => (r, (floor.rules & FloorRules.GearRings) != 0))).Distinct();
+            _tuning.rooms.rooms.Concat(_tuning.rooms.special).Concat(floor.rooms).Where(r => r.tier >= 0).Select(r => (r, (floor.rules & FloorRules.GearRings) != 0))).Distinct();
 
         [Test]
         public void EveryJoinInEveryMirrorHasAWayUp()
         {
             (Room room, bool gears)[] all = OnEveryFloor().ToArray();
-            Assert.AreEqual(8 * 2 + 4 * 3, all.Length, "shared rooms count twice, still and on gears");
+            Assert.AreEqual(16 * 2 + 4 * 3, all.Length, "shared rooms count twice, still and on gears");
             foreach ((Room lower, bool lowerGears) in all)
                 foreach ((Room upper, bool upperGears) in all)
                     for (int mirrors = 0; mirrors < 4; mirrors++)
@@ -107,7 +107,7 @@ namespace EmberHook.Tests
         [Test]
         public void RoomsAreWellFormed()
         {
-            Assert.AreEqual(20, Rooms.Length);
+            Assert.AreEqual(28, Rooms.Length);
             float limit = _tuning.shaftHalfWidth;
             foreach (Room room in Rooms)
             {
@@ -260,6 +260,29 @@ namespace EmberHook.Tests
                 for (int i = 0; i < near.Length; i++)
                     Assert.GreaterOrEqual(ways[i], moments / 2, $"seed {seed}: stuck {near[i].Position.y - arena} units from the arena's floor");
             }
+        }
+
+        [Test]
+        public void EveryFloorHasOneSpecialRoomAndTheyTakeTurns()
+        {
+            Assert.IsTrue(_tuning.rooms.special.All(r => r.chests.Length == 1), "the chest is how this test finds them");
+            var first = new HashSet<bool>();
+            for (uint seed = 0; seed < 200; seed++)
+            {
+                var tower = new Tower(seed, _tuning, seed % 2 == 0);
+                BuildPastBosses(tower, 1700f);
+                Chest[] chests = tower.Targets.OfType<Chest>().ToArray();
+                Assert.AreEqual(4, chests.Length);
+                first.Add(chests[0].Guarded);
+                for (int i = 0; i < chests.Length; i++)
+                {
+                    float meters = chests[i].Position.y * _tuning.metersPerUnit - i * _tuning.floorMeters;
+                    Assert.That(meters, Is.InRange(_tuning.specialFromMeters, _tuning.specialToMeters + 120f), "a room late at most, and the chest is inside its own");
+                    Assert.AreEqual(chests[i].Guarded, chests[i].Hidden);
+                    if (i > 0) Assert.AreNotEqual(chests[i - 1].Guarded, chests[i].Guarded);
+                }
+            }
+            Assert.AreEqual(2, first.Count, "either can come first");
         }
 
         [Test]

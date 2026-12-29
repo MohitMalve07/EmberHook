@@ -57,6 +57,7 @@ namespace EmberHook
         [SerializeField] private Color burning;
         [Tooltip("While its ring sinks. A gear that lifts is brighter, because that is the moment to let go.")]
         [SerializeField] private Color sinkingGear;
+        [SerializeField] private Color shutChest;
         [SerializeField] private SpriteClip brazierDark;
         [SerializeField] private SpriteClip brazierLit;
         [SerializeField] private Sprite fallenLantern;
@@ -142,8 +143,12 @@ namespace EmberHook
                 if (target.Gone) continue;
                 if (target.Gear != null) DrawGear(target.Gear);
                 if (target.Kind == TargetKind.Ring) _rings.Place(target.Position);
-                else if (target.Kind == TargetKind.Treasure) _prizes.Place(target.Position).sprite = treasure;
-                else if (target.Kind == TargetKind.FallenLantern) _prizes.Place(target.Position).sprite = fallenLantern;
+                else if (target.Kind is TargetKind.Treasure or TargetKind.FallenLantern)
+                {
+                    SpriteRenderer prize = _prizes.Place(target.Position);
+                    prize.sprite = target.Kind == TargetKind.Treasure ? treasure : fallenLantern;
+                    prize.color = target.Hidden ? shutChest : Color.white;
+                }
             }
             for (int i = 0; i < run.Tower.Ledges.Count; i++)
             {

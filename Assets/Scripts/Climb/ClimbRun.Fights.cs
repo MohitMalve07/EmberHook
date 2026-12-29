@@ -83,7 +83,16 @@ namespace EmberHook
                 _coins.Add(new LooseCoin { Position = Tower.HiddenCoins[i], Pulled = true });
                 Tower.TakeHiddenCoin(i);
             }
-            if (gold && _treasure != null && _treasure != Hero.Hooked && Vector2.Distance(_treasure.Position, Hero.Position) <= reach) TakeTreasure();
+            if (!gold) return;
+            foreach (HookTarget target in Tower.Targets)
+                if (target is Chest { Available: true } chest && chest != Hero.Hooked && Vector2.Distance(chest.Position, Hero.Position) <= reach) Open(chest);
+            if (_treasure != null && _treasure != Hero.Hooked && Vector2.Distance(_treasure.Position, Hero.Position) <= reach) TakeTreasure();
+        }
+
+        private void Open(Chest chest)
+        {
+            chest.Gone = true;
+            Pay(NoteKind.Treasure, chest.Guarded ? _tuning.guardedChestCoins : _tuning.treasureCoins);
         }
 
         private void TakeTreasure()

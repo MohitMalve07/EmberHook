@@ -104,6 +104,8 @@ namespace EmberHook
         [Header("Coins")]
         public int shieldCoins = 3;
         public int treasureCoins = 25;
+        [Tooltip("A chest that enemies guard.")]
+        public int guardedChestCoins = 40;
         public float coinPickupRadius = 0.9f;
         [Range(0f, 1f)] public float fallenLanternShare = 0.25f;
         [Tooltip("The next run, then two more.")]
@@ -164,6 +166,9 @@ namespace EmberHook
         [Tooltip("Wicks and the boss come back at the same heights on every floor.")]
         public float floorMeters = 1600f;
         public float theftMeters = 500f;
+        [Tooltip("The special room starts somewhere between these two heights of its floor, after the thief and before the boss.")]
+        public float specialFromMeters = 800f;
+        public float specialToMeters = 1000f;
         public int theftCoins = 10;
         public float bossMeters = 1100f;
         [Tooltip("The Stockpot's.")]

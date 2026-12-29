@@ -48,6 +48,8 @@ namespace EmberHook
         public ToppleSpot[] topples;
         [Tooltip("Appear only at White heat.")]
         public Vector2[] secretDoors;
+        [Tooltip("Shut until every enemy of the room that can be hooked is beaten. Open from the start in a room without any.")]
+        public Vector2[] chests;
     }
 
     /// <summary>What a floor changes. Rules add up, because the Second Night needs two at once.</summary>
@@ -75,6 +77,8 @@ namespace EmberHook
     {
         [Tooltip("For any floor, and those only for the fixed opening.")]
         public Room[] rooms;
+        [Tooltip("One on every floor, in turns. Their tier does not matter.")]
+        public Room[] special;
         [Tooltip("Bottom to top. Above the last one they start over.")]
         public Floor[] floors;
         [Tooltip("Room names, bottom to top, for the first runs. It teaches one job of the hook at a time.")]
@@ -83,6 +87,8 @@ namespace EmberHook
         public Room Find(string name)
         {
             foreach (Room room in rooms)
+                if (room.name == name) return room;
+            foreach (Room room in special)
                 if (room.name == name) return room;
             foreach (Floor floor in floors)
                 foreach (Room room in floor.rooms)

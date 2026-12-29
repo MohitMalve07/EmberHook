@@ -48,6 +48,8 @@ namespace EmberHook
         private float _nextRoomY = FirstRoomY;
         private float _nextBrazierY;
         private float _nextBossY;
+        private float _nextSpecialY = float.MaxValue;
+        private int _nextSpecial;
         private Room _lastRoom;
         private bool _lastMirror;
         private int _mirrorStreak;
@@ -70,6 +72,11 @@ namespace EmberHook
             _tuning = tuning;
             _nextBrazierY = BrazierStep;
             _nextBossY = tuning.bossMeters / tuning.metersPerUnit;
+            if (tuning.rooms.special.Length > 0)
+            {
+                _nextSpecial = _rng.NextInt(0, tuning.rooms.special.Length);
+                _nextSpecialY = SpecialY(0f);
+            }
             if (opening)
                 foreach (string name in tuning.rooms.opening) _opening.Enqueue(tuning.rooms.Find(name));
             _ledges.Add(new Ledge(Vector2.zero, tuning.shaftHalfWidth) { Landed = true, Passed = true });
@@ -77,6 +84,9 @@ namespace EmberHook
         }
 
         private float BrazierStep => _tuning.brazierEveryMeters / _tuning.metersPerUnit;
+
+        private float SpecialY(float floorMeters) =>
+            (floorMeters + Mathf.Lerp(_tuning.specialFromMeters, _tuning.specialToMeters, _rng.NextFloat())) / _tuning.metersPerUnit;
 
         public void BuildTo(float height)
         {
@@ -114,6 +124,11 @@ namespace EmberHook
             _clock += dt;
             foreach (HookTarget target in _targets)
                 if (target.Gear != null) target.Position = target.Gear.Ride(_clock, _tuning);
+        }
+
+        public void StepChests()
+        {
+            foreach (HookTarget target in _targets) (target as Chest)?.Step();
         }
 
         private void PutOnGear(HookTarget target, int index)
@@ -156,11 +171,7 @@ namespace EmberHook
                 Place(_opening.Dequeue(), tier, false);
                 return;
             }
-            int wanted = tier == 0 || _rng.NextFloat() < _tuning.currentTierShare ? tier : _rng.NextInt(0, tier);
-            _choices.Clear();
-            AddChoices(_tuning.rooms.rooms, wanted);
-            AddChoices(FloorHere.rooms, wanted);
-            Room room = _choices[_rng.NextInt(0, _choices.Count)];
+            Room room = _nextRoomY >= _nextSpecialY ? TakeSpecial() : Choose(tier);
 
             bool mirror = _rng.NextFloat() < 0.5f;
             if (_mirrorStreak >= LongestMirrorStreak) mirror = !_lastMirror;
@@ -168,6 +179,22 @@ namespace EmberHook
             _lastMirror = mirror;
 
             Place(room, tier, mirror);
+        }
+
+        private Room TakeSpecial()
+        {
+            Room[] special = _tuning.rooms.special;
+            _nextSpecialY = SpecialY((_tuning.FloorNumber(_nextRoomY * _tuning.metersPerUnit) + 1) * _tuning.floorMeters);
+            return special[_nextSpecial++ % special.Length];
+        }
+
+        private Room Choose(int tier)
+        {
+            int wanted = tier == 0 || _rng.NextFloat() < _tuning.currentTierShare ? tier : _rng.NextInt(0, tier);
+            _choices.Clear();
+            AddChoices(_tuning.rooms.rooms, wanted);
+            AddChoices(FloorHere.rooms, wanted);
+            return _choices[_rng.NextInt(0, _choices.Count)];
         }
 
         private Floor FloorHere => _tuning.FloorAt(_nextRoomY * _tuning.metersPerUnit);
@@ -200,13 +227,17 @@ namespace EmberHook
                 bool brazier = due || spot.brazier;
                 _ledges.Add(new Ledge(top, spot.halfWidth, brazier, wood && !brazier));
             }
+            var guards = new List<Enemy>();
             foreach (EnemySpot spot in room.enemies)
             {
                 var enemy = new Enemy(spot.type, At(spot.at), tier, _rng.NextFloat(), _tuning);
                 if (gears && spot.type == EnemyKind.FalseRing) PutOnGear(enemy, riders++);
                 _enemies.Add(enemy);
-                if (enemy.Hookable) _targets.Add(enemy);
+                if (!enemy.Hookable) continue;
+                _targets.Add(enemy);
+                guards.Add(enemy);
             }
+            foreach (Vector2 chest in room.chests) _targets.Add(new Chest(At(chest), guards.ToArray()));
             foreach (Vector2 coin in room.hiddenCoins) _hiddenCoins.Add(At(coin));
             foreach (ToppleSpot spot in room.topples)
             {
