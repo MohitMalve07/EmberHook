@@ -82,6 +82,7 @@ namespace EmberHook
                 Enemy enemy = tower.Enemies[i];
                 if (enemy.Gone || enemy == spark.LastHit || !enemy.Touches(spark.Position, SparkRadius)) continue;
                 if (enemy.Claimed) continue;
+                if (enemy.Type == EnemyKind.FalseRing) continue; // as through a real ring, or sparks would spot the liar for him
                 if (enemy.Type == EnemyKind.Thornball || enemy.Shielded) return true;
                 if (enemy.Damage(_tuning.sparkDamage))
                 {

@@ -461,22 +461,22 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 
 - **Where:** 3,200 to 4,800 m. Then the Kitchens come again (D3). Kitchens and Library did not change: 200 towers up to 3,180 m and 60 whole bot runs are the same as before.
 - **Gears:** every ring in a Clockwork room, shared rooms too, circles 0.7 units around its spot in 2.2 s. All rise together, so there is one beat to learn, and a gear is brighter while it rises. A clean catch or a swing let go adds the ring's speed, up to 2 units/s. A plain arrival adds nothing.
-- **False Ring:** 1 health, always shows teeth, rides a gear like the others, shuts its eye for 0.35 s every 1.5 s with a soft click nearby. Hooking it costs a flame and the pot, pays nothing, and it is gone. A well-timed bite gives no speed and no chain. Touching it does nothing.
+- **False Ring:** 1 health, always shows teeth, rides a gear like the others, shuts its eye for 0.35 s every 1.5 s with a soft click nearby. Hooking it costs a flame and the pot, pays nothing, and it is gone. A well-timed bite gives no speed and no chain. Touching it does nothing. Sparks pass through it as through real rings (decided by the user), but falling and thrown things still break it.
 - **4 rooms:** Gear Stair, Liar's Row, Counterweight (with a clock weight to pull down) and Pendulum Works. 20 of the 28 rooms exist now. The room tests check every join, and the way into and out of the arena, on turning gears.
 - **The Regulator** at 4,300 m, 44 health, 80 coins. Its hands meet every 4 s. The gear in its chest can be hooked for 1.4 s around that, and stays open while he is on the rope. Its attacks: three weights, lane by lane, with 1, 2 and 3 marks for the order (0.8 s warning); a pendulum at his height (0.8 s); and below 45% health three feathers aimed at him (0.7 s).
 
 | Bot | Clockwork first, at its real difficulty | False Ring bites per 1,000 m |
 |---|---|---|
-| Plain | 499 m median, 2% reach the boss | 0.9 |
-| Skilled, sees the blink | 935 m median, 30% reach the boss, 3% win | 0.1 |
-| Skilled, does not look | 520 m median, 4% reach the boss | 1.1 |
+| Plain, does not look | 374 m median, 1% reach the boss | 3.6 |
+| Skilled, sees the blink | 807 m median, 22% reach the boss, 2% win | 0.4 |
+| Skilled, does not look | 397 m median, 1% reach the boss | 3.5 |
 
 - **Boss time:** medians of 19 to 25 s. Won in 240 of 240 fights with 50 flames. It hits the bots 1 to 3 times a fight.
-- **Almost nobody gets there yet.** In normal play from the ground, the best of the 400 bot runs reached 4,398 m. The earlier floors were not retuned.
+- **Almost nobody gets there yet.** In normal play from the ground, the best bot run reached 4,234 m. The earlier floors were not retuned.
 - **To confirm:** a sinking ring never slows him; arena rings hang still; the gear and boss numbers above.
-- **Open question, sparks:** a False Ring has 1 health, so the lantern's own sparks burn about half of them (47 to 54% for bots that keep moving) while they are still above him. Those never test his attention. Sparks could pass through them as they pass real rings.
+- **What sparks changed:** before, they burned about half of the False Rings early, and bots that do not look were bitten about 1 time per 1,000 m. Now it is 3.5, and the False Ring ends the most plain runs (70 of 200). Watch this in playtests. Fewer False Rings per room is the first thing to try.
 - **Not there yet:** Clockwork walls, props, final art, own sounds and music. It shows Kitchens walls and plays Kitchens songs, and warnings borrow old sounds. On short 16:9 screens the health bar and notes cover the owl's eyes, but not its clock.
-- **Checks:** 184 EditMode and 14 PlayMode tests. Real-time runs with a made-up tilt sensor climbed through real Clockwork rooms and beat an early Regulator twice (21 s at 48 health, 29 s at 44) with no errors. **Not checked:** a phone, and people.
+- **Checks:** 185 EditMode and 14 PlayMode tests. Real-time runs with a made-up tilt sensor climbed through real Clockwork rooms and beat an early Regulator twice (21 s at 48 health, 29 s at 44) with no errors, both before sparks passed through False Rings. **Not checked:** a phone, and people.
 
 ### 4B. Progression and economy
 - 5 lanterns: Tallow, Fan, Firework, Prism, Lighthouse. Borrowed lanterns in rooms.

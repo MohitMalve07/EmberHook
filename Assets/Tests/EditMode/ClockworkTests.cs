@@ -209,6 +209,25 @@ namespace EmberHook.Tests
         }
 
         [Test]
+        public void SparksPassThroughAFalseRing()
+        {
+            var tower = new Tower(3, _tuning);
+            tower.BuildTo(200f);
+            Enemy ring = tower.Enemies.First(e => e.Type == EnemyKind.FalseRing);
+            var gun = new SparkGun(_tuning);
+            var defeated = new List<Enemy>();
+            bool crossed = false;
+            for (int i = 0; i < 120; i++)
+            {
+                gun.Step(ring.Position + Vector2.down * 1.5f, Heat.Cold, tower, defeated, Dt);
+                CollectionAssert.DoesNotContain(defeated, ring);
+                crossed |= gun.Sparks.Any(s => s.Position.y > ring.Position.y + ring.Radius && Mathf.Abs(s.Position.x - ring.Position.x) < ring.Radius);
+            }
+            Assert.IsTrue(crossed);
+            Assert.IsFalse(ring.Gone);
+        }
+
+        [Test]
         public void TheClockWeightFallsOnEnemies() =>
             PlayUntil(run => run.Tower.Topples.Any(t => t.Type == ToppleKind.ClockWeight && t.Hits > 0));
 
