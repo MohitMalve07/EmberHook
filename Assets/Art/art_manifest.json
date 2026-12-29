@@ -3901,6 +3901,45 @@
    "repeat": false
   },
   {
+   "file": "Interface/ui_hook_button-dim_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_hook_button-dim_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_hook_button-miss_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
    "file": "Interface/ui_flame_01.png",
    "fps": 0,
    "pivotX": 0.5,
@@ -3928,6 +3967,19 @@
   },
   {
    "file": "Interface/ui_target_frame.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_target_frame-wait.png",
    "fps": 0,
    "pivotX": 0.5,
    "pivotY": 0.5,

@@ -103,6 +103,13 @@ namespace EmberHook
         protected override void StepBody(HookTarget hooked, float dt)
         {
             _timer -= dt;
+            if (!Open && hooked == Body)
+            {
+                // The wings were a moment too late for him.
+                Open = _pinned[0] = _pinned[1] = true;
+                Body.Hidden = false;
+                _timer = 0f;
+            }
             if (Open && _timer <= 0f && hooked != Body) BreakFree();
             else if (!Open && _timer <= 0f)
                 for (int side = 0; side < 2; side++) Bolts[side].Hidden = _pinned[side];

@@ -161,6 +161,80 @@ namespace EmberHook.Tests
         }
 
         [UnityTest]
+        public IEnumerator EveryFingerOnTheButtonCountsAlsoBesideItAndWhileAnotherIsDown()
+        {
+            yield return Tap(Middle("Climb"));
+            yield return new WaitForSeconds(0.2f);
+            Climber hero = _game.Run.Hero;
+            var button = Object.FindAnyObjectByType<HookButton>();
+            Assert.IsTrue(button.Bright, "a ring is framed");
+            var corners = new Vector3[4];
+            ((RectTransform)button.transform).GetWorldCorners(corners);
+            float unit = (corners[2].x - corners[0].x) / 48f;
+            Vector2 middle = Middle("Hook Button");
+
+            int first = _nextTouch++, second = _nextTouch++;
+            Touch(first, TouchPhase.Began, new Vector2(corners[0].x - 10f * unit, middle.y)); // a thumb that slipped to the left
+            for (int i = 0; i < 5 && hero.Hooks == 0; i++) yield return null;
+            Assert.AreEqual(1, hero.Hooks, "just beside the button is close enough");
+
+            for (float t = 0f; t < 2f && hero.State != HookState.Swinging; t += Time.deltaTime) yield return null;
+            Touch(first, TouchPhase.Ended, middle);
+            for (float t = 0f; t < 1f && !hero.TapHooks; t += Time.deltaTime) yield return null;
+            Touch(first = _nextTouch++, TouchPhase.Began, new Vector2(Screen.width - 1f, 1f)); // the corner of the screen
+            for (int i = 0; i < 5 && hero.Hooks == 1; i++) yield return null;
+            Assert.AreEqual(2, hero.Hooks, "the corner behind the button counts");
+
+            // The first thumb stays down while the other one taps.
+            for (float t = 0f; t < 2f && hero.State != HookState.Swinging; t += Time.deltaTime) yield return null;
+            Assert.AreEqual(HookState.Swinging, hero.State);
+            Touch(second, TouchPhase.Began, middle);
+            yield return null;
+            yield return null;
+            Touch(second, TouchPhase.Ended, middle);
+            for (int i = 0; i < 10 && hero.State == HookState.Swinging; i++) yield return null;
+            Assert.AreEqual(HookState.Ready, hero.State, "the newest finger lifted");
+            for (float t = 0f; t < 1f && !hero.TapHooks; t += Time.deltaTime) yield return null;
+            Assert.IsTrue(hero.TapHooks);
+            Touch(second = _nextTouch++, TouchPhase.Began, middle);
+            for (int i = 0; i < 5 && hero.Hooks == 2; i++) yield return null;
+            Assert.AreEqual(3, hero.Hooks, "a second thumb is never ignored");
+            Touch(first, TouchPhase.Ended, middle);
+            Touch(second, TouchPhase.Ended, middle);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator TheButtonShowsWhenATapHooksNothing()
+        {
+            yield return Tap(Middle("Climb"));
+            Climber hero = _game.Run.Hero;
+            var button = Object.FindAnyObjectByType<HookButton>();
+            var face = button.GetComponent<Image>();
+            yield return new WaitForSeconds(0.2f);
+            Sprite ready = face.sprite;
+            yield return Lean(20f);
+            for (float t = 0f; t < 3f && hero.TapHooks; t += Time.deltaTime) yield return null;
+            yield return null;
+            Assert.IsFalse(button.Bright, "at the wall, the first ring is too far to the side");
+            Sprite dim = face.sprite;
+            Assert.AreNotSame(ready, dim);
+
+            Touch(_nextTouch, TouchPhase.Began, Middle("Hook Button"));
+            for (int i = 0; i < 5 && hero.EmptyTaps == 0; i++) yield return null;
+            Assert.AreEqual(1, hero.EmptyTaps);
+            Assert.AreNotSame(dim, face.sprite, "a failed tap is answered too");
+            Image fill = button.transform.GetChild(0).GetComponent<Image>();
+            Assert.IsTrue(fill.enabled, "the hand fills up again");
+            float before = fill.fillAmount;
+            yield return new WaitForSeconds(0.2f);
+            Assert.Greater(fill.fillAmount, before);
+            Touch(_nextTouch++, TouchPhase.Ended, Middle("Hook Button"));
+            yield return new WaitForSeconds(0.6f);
+            Assert.IsFalse(fill.enabled);
+        }
+
+        [UnityTest]
         public IEnumerator HoldingTheButtonSwingsAndReleaseLaunches()
         {
             yield return Tap(Middle("Climb"));

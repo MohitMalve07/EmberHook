@@ -81,6 +81,13 @@ namespace EmberHook
         protected override void StepBody(HookTarget hooked, float dt)
         {
             _lidTimer -= dt;
+            if (!Open && hooked == Soup)
+            {
+                // The lid was a moment too late for him.
+                Open = Lid.Hidden = true;
+                Soup.Hidden = false;
+                _lidTimer = 0f;
+            }
             if (Open && _lidTimer <= 0f && hooked != Soup) Shut();
             else if (!Open && _lidTimer <= 0f) Lid.Hidden = false;
 

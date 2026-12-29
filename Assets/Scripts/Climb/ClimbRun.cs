@@ -209,6 +209,7 @@ namespace EmberHook
 
             Tower.TurnGears(StepTime);
             HookTarget before = Hero.Hooked;
+            Hero.Fighting = Fight != null;
             Hero.Step(input, Tower, StepTime);
             if (Hero.Hooked != before) Claim(before, Hero.Hooked);
             if (Hero.RopeBounced)

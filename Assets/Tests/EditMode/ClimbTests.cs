@@ -132,11 +132,12 @@ namespace EmberHook.Tests
             hero.Step(Press, tower, Dt);
             Assert.AreEqual(1, hero.EmptyTaps);
             Assert.AreEqual(Vector2.zero, hero.Velocity);
-            for (int i = 0; i < 15; i++) hero.Step(Press, tower, Dt);
-            Assert.AreEqual(1, hero.EmptyTaps, "taps while recharging are not new misses");
+            for (int i = 0; i < 12; i++) hero.Step(Idle, tower, Dt);
+            hero.Step(Press, tower, Dt);
+            Assert.AreEqual(1, hero.EmptyTaps, "a tap while recharging is not a new miss");
             Assert.Less(hero.Velocity.y, 0f, "the hover ends");
             for (int i = 0; i < 25; i++) hero.Step(Idle, tower, Dt);
-            Assert.IsTrue(hero.Recharging, "but in the air they start the wait over");
+            Assert.IsTrue(hero.Recharging, "but in the air it starts the wait over");
             for (int i = 0; i < 15; i++) hero.Step(Idle, tower, Dt);
             hero.Step(Press, tower, Dt);
             Assert.AreEqual(2, hero.EmptyTaps);

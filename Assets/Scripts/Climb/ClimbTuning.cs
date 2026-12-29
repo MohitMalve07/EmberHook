@@ -37,11 +37,21 @@ namespace EmberHook
         public float hookFlightTime = 0.06f;
         public float zipSpeed = 18f;
         public float launchSpeed = 10f;
-        [Tooltip("The empty hand after a miss. Tapping again in the air starts it over, so spam stays empty.")]
+        [Tooltip("The empty hand after a miss. Tapping again in the air starts it over, see Longest Wait.")]
         public float missRecharge = 0.55f;
         [Tooltip("Shorter after a tap too early on the rope, because one slip is not spam.")]
         public float slipRecharge = 0.3f;
         public float missHover = 0.15f;
+        [Tooltip("In the air, a tap during such a wait starts it over, but this long after the miss the hand is full again. Less lets spam climb, more locks out a player in panic.")]
+        public float longestWait = 1.75f;
+        [Tooltip("The same in a boss fight, where there is often nothing to hook.")]
+        public float fightLongestWait = 1.1f;
+        [Tooltip("Taps closer together than this are mashing. While climbing, the hand stays empty until it stops.")]
+        public float mashGap = 0.27f;
+        [Tooltip("A tap this long after the frame went away still hooks that target. Longer lets spam climb.")]
+        public float frameMemory = 0.06f;
+        [Tooltip("The same in a boss fight, where a part can shut just before his thumb is down.")]
+        public float fightFrameMemory = 0.12f;
 
         [Header("Launch")]
         [Tooltip("Sideways launch speed at full steering. More than the steering speed, so a launch is a real choice.")]

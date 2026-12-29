@@ -325,7 +325,7 @@ Asked for after 3D, and it goes past the GDD on purpose. Changed on 29 December 
 - **Early on the rope: he lets go.** He flies on along the rope, slower the shorter the pull. No chain step and no coins, but the chain survives. The hand comes back empty, so the GDD's 0.5 s for a miss applies. It is also a way to stop short, dodge, or drop onto a brazier.
 - **On arrival (0.08 s before to 0.04 s after): a clean catch.** It counts as two chain steps, and each one in a row makes the rope and the launch 8% faster, up to 24%. A plain hook, a miss, letting go, landing or the Blaze resets that.
 - **No tap on arrival: a normal launch**, as before. New players lose nothing.
-- **No frame, no tap.** The frame is hidden while the hand is empty after a miss or an early tap. Tapping again in the air starts the 0.5 s over. On a ledge it does not.
+- **No frame, no tap.** The frame is hidden while the hand is empty after a miss or an early tap. Tapping again in the air starts the 0.5 s over. On a ledge it does not. (Now with a limit, see "A hook button that always answers" in 3F.)
 - **The hook goes where he points.** Targets more than 32 degrees from the aim are ignored. The frame shows this before the tap. Every ring above can still be reached with left, right or no steering, and a test checks it.
 - **The launch goes where he aims**, at up to 8 units/s sideways instead of 6.4. Tap Anywhere remembers the aim for a moment after the thumb lifts, so its launches can be steered too. With no aim he keeps 35% of the rope's sideways pull.
 
@@ -372,7 +372,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **The hook is one button and aims itself:** the nearest target within 30 degrees of straight up. He chooses a target by moving under it. In a fall any side counts (see "Saving a fall" below). The lid and the soup of the Stockpot count from any side.
 - **Tilt turns the swing at any time**, not only as it starts.
 - **Softer timing:** a clean catch now has 0.18 s (it was 0.12), and an early tap leaves the hand empty for 0.3 s (it was 0.5).
-- **Spam still fails:** a miss leaves the hand empty for 0.55 s (it was 0.5), and tapping during any such wait in the air starts 0.55 s.
+- **Spam still fails:** a miss leaves the hand empty for 0.55 s (it was 0.5), and tapping during any such wait in the air starts 0.55 s. (Now with a limit, see "A hook button that always answers" below.)
 - "TILT TO MOVE" shows before the first hook of the opening runs, because nothing on the screen shows that the phone steers.
 - **Gone:** the thumb drag, Tap Anywhere and the separate aim. The arrow keys and Space still work in the Editor.
 
@@ -411,8 +411,33 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Players:** all bots climb as far or further than in the table above. New 790 m (was 636), clumsy with little tilt 744 m (619), regular ones reach the boss in 71% (68%).
 - **The price:** one tap every 0.67 s with no steering at all now reaches the boss in 62% of runs (it was 5%) and beats it in 1%. From 2 taps a second it is still 0%.
 - **Tried and left out:** the true nearest in a fall, even with a ring overhead (new players fell back to 568 m, because he grabs low rings at his side), and no limit at any time (spam reaches the boss again).
-- **Still true:** after a missed tap he must wait 0.55 s, and tapping sooner starts the wait over. Tapping 2 to 5 times a second after a miss saves him in only 3 to 16% of falls. Dropping that rule in a fall saves 92 to 100%, but then spam at 3.3 taps a second with fair steering reaches the boss in 57 to 87% of runs (now 1%).
+- **After a missed tap** he must wait 0.55 s, and tapping sooner started the wait over (changed below). Tapping 2 to 5 times a second after a miss saves him in only 3 to 16% of falls. Dropping that rule in a fall saves 92 to 100%, but then spam at 3.3 taps a second with fair steering reaches the boss in 57 to 87% of runs (now 1%).
 - 158 EditMode and 14 PlayMode tests pass.
+
+**A hook button that always answers**, asked for on 29 December 2026 because presses got lost, most of all in boss fights.
+
+- **The main cause was our own rule, not the aim.** A tap with nothing framed emptied the hand for 0.55 s, and every new tap started that wait over without end. A player who tried again every 0.3 s never got out. In a fight everything is below him in 43 to 51% of his free time, so it began there far more often. Nothing on the screen showed it.
+- **Smaller causes:** a boss part that shut just before the thumb came down (up to 7.7% of taps), a second thumb while the first was still down, and taps just beside the button. There are no colliders, and reach and target order work the same in fights, so those stay.
+- **The wait has an end:** 1.75 s after the miss while climbing (`longestWait`), 1.1 s in a fight (`fightLongestWait`). Mashing (taps under 0.27 s apart, `mashGap`) still keeps the hand empty while climbing.
+- **Taps a moment too late count:** a target still hooks 0.12 s after its frame went away in a fight (`fightFrameMemory`), 0.06 s while climbing (`frameMemory`; longer lets spam climb). A boss part that just shut opens again for that rope.
+- **Tried and left out:** remembering a tap that came 0.15 s too early in a fight. It hooked things a skilled player did not mean, and cost wins at all three bosses.
+- **Touch:** the newest finger on the button always counts. The button also takes taps 14 pixels around it and all the way into its corner.
+- **The button shows what a tap does:** bright when it hooks or he is on the rope, gray when it hooks nothing, filling up while the hand is empty, a red rim after a failed tap. The target frame is small and dark while its target is found but cannot be hooked yet.
+
+| Measured with bots | Before | Now |
+|---|---|---|
+| Fight: taps every 0.3 s, no hook within 3 s | 22 to 23% | 0% |
+| Climb: the same | 3.3% | 0.4% |
+| Fight: sees the frame, taps 0.2 s later, hooks (Stockpot, Overdue, Regulator) | 96, 99.7, 91% | 98, 100, 97% |
+| New, regular and skilled players reach the boss | 4, 64, 92% | 4, 64, 93% |
+| Skilled bot beats the boss with 3 flames (same order) | 38, 68, 33% | 40, 70, 33% |
+| Spam 2 to 3.3 a second, steers fairly well, reaches the boss | 5 to 10% | 18 to 24%, beats it in 0 to 1% |
+| Spam 5 to 9 a second reaches the boss | 0% | 0% |
+
+- **Still so on purpose:** while he flies over a boss, or its weak part is shut, there may be nothing above him to hook. A press then hooks nothing, and the button is gray. A bot that taps without looking hooks with 52 to 57% of its first presses in a fight. Under 1% of them missed with an open target in reach. It then hooks 0.5 to 0.6 s after the first press on average, 1.4 s in the slowest tenth.
+- **Boss health, attacks and openings are unchanged.** Bots that play normally need 19 to 29 s for a boss, as before.
+- **The price:** a masher who does get to a boss can now win. A test bot that dodges perfectly and taps 3 times a second wins 55, 26 and 5% of fights with 3 flames, at 5 a second 0, 33 and 0% (all were 0%). At 9 a second it never does.
+- 226 EditMode and 16 PlayMode tests pass. The mashing limits in the tests were not touched. **Not checked:** real thumbs on a phone.
 
 **Deliverables:** Android build of the full Kitchens floor, approved Kitchens art set, three music tracks, credits file, performance report.
 

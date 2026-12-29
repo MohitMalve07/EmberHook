@@ -19,6 +19,11 @@ namespace EmberHook
         private float _hookTimer;
         private float _recharge;
         private float _hover;
+        private float _wait;
+        private float _emptyFor;
+        private HookTarget _lost;
+        private float _sinceFramed = float.MaxValue;
+        private float _sinceTap = float.MaxValue;
         private float _holdTime;
         private float _swingAngle;
         private float _swingTime;
@@ -34,13 +39,21 @@ namespace EmberHook
         public bool Grounded { get; private set; }
         public HookState State { get; private set; }
 
-        /// <summary>What a tap hooks right now. This is the ring to draw the frame on.</summary>
+        /// <summary>The nearest target he could hook from here.</summary>
         public HookTarget Framed { get; private set; }
         /// <summary>A Thornball is in the rope's path: a tap now bounces off.</summary>
         public bool FrameBlocked { get; private set; }
         /// <summary>The target the rope is on, or null.</summary>
         public HookTarget Hooked { get; private set; }
         public bool Recharging => _recharge > 0f;
+        /// <summary>How full the hand is after a miss or a slip, from 0 to 1.</summary>
+        public float Recharged => _recharge > 0f ? 1f - _recharge / _wait : 1f;
+        /// <summary>What the frame is drawn on: the framed target, or the one a tap still gets though he just lost it.</summary>
+        public HookTarget Aim => Framed ?? (State == HookState.Ready ? JustLost() : null);
+        /// <summary>A tap now hooks what he aims at.</summary>
+        public bool TapHooks => State == HookState.Ready && !Recharging && !FrameBlocked && Aim != null;
+        /// <summary>A boss leaves long gaps with nothing to hook, so taps are forgiven more.</summary>
+        public bool Fighting { get; set; }
         /// <summary>How far the hook looks. A wick makes it longer.</summary>
         public float Reach { get; internal set; }
         /// <summary>Straight up off a target. A wick can add to it.</summary>
@@ -50,6 +63,8 @@ namespace EmberHook
         public HookTarget ArrivedAt { get; private set; }
         public Ledge LandedOn { get; private set; }
         public bool RopeBounced { get; private set; }
+        /// <summary>He tapped with nothing to hook, or with an empty hand.</summary>
+        public bool Missed { get; private set; }
         /// <summary>He tapped just as he reached the target, and launches faster.</summary>
         public bool CaughtClean { get; private set; }
         /// <summary>He tapped too early and dropped off the rope.</summary>
@@ -85,13 +100,17 @@ namespace EmberHook
         public void Step(in ClimbInput input, Tower tower, float dt)
         {
             _recharge = Mathf.Max(0f, _recharge - dt);
+            _emptyFor += dt;
             ArrivedAt = null;
             LandedOn = null;
             RopeBounced = false;
+            Missed = false;
             CaughtClean = false;
             LetGo = false;
             GearLift = Vector2.zero;
             _sinceLaunch += dt;
+            _sinceTap += dt;
+            _sinceFramed += dt;
             if (Framed == null || !Framed.Available) Pick(tower); // the target went away since the last step
 
             switch (State)
@@ -114,6 +133,7 @@ namespace EmberHook
                     break;
             }
 
+            if (input.HookPressed) _sinceTap = 0f;
             _holdTime = input.HookHeld ? _holdTime + dt : 0f;
 
             // A used ring comes back once the hero has dropped below it.
@@ -155,7 +175,18 @@ namespace EmberHook
             bool falling = Hooked == null && !Grounded && Velocity.y < -_tuning.rescueFallSpeed;
             if (Framed == null && falling) Framed = HookTargeting.Pick(tower.Targets, from, shown, _used, Reach, 90f, _tuning);
             FrameBlocked = Framed != null && tower.RopeBlocked(from, Framed.Position);
+
+            if (Framed == null) return;
+            _sinceFramed = 0f;
+            _lost = FrameBlocked || Hooked != null ? null : Framed; // from the rope it may be far away
         }
+
+        private float FrameMemory => Fighting ? _tuning.fightFrameMemory : _tuning.frameMemory;
+
+        /// <summary>The target whose frame went away while his thumb was on its way down. It is still close, so nothing else is checked.</summary>
+        private HookTarget JustLost() =>
+            _sinceFramed <= FrameMemory && _lost is { Gone: false } && _lost != _used
+            && _lost.Position.y > Position.y - _tuning.heroHalfHeight ? _lost : null;
 
         private void Tap(float steer)
         {
@@ -176,7 +207,7 @@ namespace EmberHook
             LetGo = true;
             LetGos++;
             Momentum = 0;
-            _recharge = _tuning.slipRecharge;
+            Empty(_tuning.slipRecharge);
             Launch(_rope * (LaunchSpeed * _pulled / (_pulled + left))); // the longer the pull, the faster he flies on
         }
 
@@ -211,15 +242,23 @@ namespace EmberHook
         {
             if (Recharging)
             {
-                // No frame, no tap: grabbing again in the air starts the wait over. A ledge is safe, or he might never leave it.
-                if (!Grounded) _recharge = _tuning.missRecharge;
+                Missed = true;
+                if (Grounded) return; // or he might never leave the ledge
+                // In the air a hasty tap starts the wait over, so spam stays empty. But a player who only tries again must get out.
+                if (!Fighting) _wait = _tuning.missRecharge; // a slip becomes a miss
+                bool mashing = !Fighting && _sinceTap < _tuning.mashGap;
+                float most = mashing ? _wait : (Fighting ? _tuning.fightLongestWait : _tuning.longestWait) - _emptyFor;
+                _recharge = Mathf.Max(_recharge, Mathf.Min(_wait, most));
                 return;
             }
-            if (Framed == null)
+            HookTarget target = Aim;
+            if (target == null)
             {
+                Missed = true;
+                if (_sinceFramed <= FrameMemory) return; // no price when the target was taken from him
                 EmptyTaps++;
                 Momentum = 0;
-                _recharge = _tuning.missRecharge;
+                Empty(_tuning.missRecharge);
                 if (!Grounded) _hover = _tuning.missHover;
                 return;
             }
@@ -229,7 +268,7 @@ namespace EmberHook
                 EndChain();
                 return;
             }
-            Hooked = _used = Framed;
+            Hooked = _used = target;
             Hooks++;
             _hover = 0f;
             if (!_clean) Momentum = 0; // the last catch was a plain one
@@ -237,6 +276,12 @@ namespace EmberHook
             _pulled = 0f;
             _hookTimer = _tuning.hookFlightTime;
             State = HookState.Flying;
+        }
+
+        private void Empty(float seconds)
+        {
+            _recharge = _wait = seconds;
+            _emptyFor = 0f;
         }
 
         private void Zip(in ClimbInput input, float dt)

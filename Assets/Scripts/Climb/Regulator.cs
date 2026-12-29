@@ -106,7 +106,7 @@ namespace EmberHook
             if (hooked != Chest) _clock += dt; // the hands wait for a hero who was in time
             // Open for the same time before and after the hands meet.
             float share = Tuning.regulatorOpenTime / Tuning.regulatorLineUpEvery / 2f;
-            Open = HandGap < share || HandGap > 1f - share;
+            Open = hooked == Chest || HandGap < share || HandGap > 1f - share;
             Chest.Hidden = !Open;
 
             for (int i = _weights.Count - 1; i >= 0; i--)

@@ -29,9 +29,7 @@ namespace EmberHook
         [SerializeField] private StockpotView stockpot;
         [SerializeField] private OverdueView overdue;
         [SerializeField] private RegulatorView regulator;
-        [SerializeField] private Image hookButton;
-        [SerializeField] private Sprite hookUp;
-        [SerializeField] private Sprite hookDown;
+        [SerializeField] private HookButton hookButton;
         [SerializeField] private ToyHud hud;
         [SerializeField] private ResultsView results;
         [SerializeField] private EffectView effects;
@@ -185,7 +183,7 @@ namespace EmberHook
             sounds.EndClimb();
             results.Fill(Run, SaveProgress(cause));
             LogPendingRow();
-            hookButton.sprite = hookUp;
+            hookButton.Rest();
         }
 
         /// <summary>
@@ -259,7 +257,6 @@ namespace EmberHook
             ReadTouches();
             float steer = tilt.Steer;
             bool held = _hookTouch != NoTouch;
-            hookButton.sprite = held ? hookDown : hookUp;
 
             Keyboard keys = Keyboard.current;
             if (keys != null)
@@ -270,6 +267,7 @@ namespace EmberHook
                 held |= keys.spaceKey.isPressed;
             }
 
+            bool failed = false;
             float passed = Mathf.Min(Time.deltaTime, LongestFrame);
             float slow = Mathf.Min(passed, _slowLeft);
             _slowLeft -= slow;
@@ -280,25 +278,32 @@ namespace EmberHook
                 view.BeforeStep(Run);
                 Run.Step(new ClimbInput { Steer = steer, HookPressed = _pressed, HookHeld = held });
                 _pressed = false; // one tap is one press
+                failed |= Run.Hero.Missed || Run.Hero.RopeBounced;
                 _watcher.AfterStep(Run);
                 _slowLeft = Mathf.Max(_slowLeft, Run.TakeSlow());
             }
+            hookButton.Draw(Run.Hero, held, failed);
             if (Run.Ended) End(Run.EndCause);
         }
 
-        /// <summary>The hook fires as the finger comes down on its button. Holding on swings.</summary>
+        /// <summary>
+        /// The hook fires as a finger comes down on its button. Holding on swings.
+        /// The newest finger counts, so a second thumb, or one that comes down before the other is up, is never lost.
+        /// </summary>
         private void ReadTouches()
         {
+            bool down = false;
             foreach (Touch touch in Touch.activeTouches)
             {
-                if (touch.phase == TouchPhase.Began && _hookTouch == NoTouch
-                    && RectTransformUtility.RectangleContainsScreenPoint(hookButton.rectTransform, touch.screenPosition))
+                if (touch.phase == TouchPhase.Began && hookButton.Covers(touch.screenPosition))
                 {
                     _hookTouch = touch.touchId;
                     _pressed = true;
+                    down = true;
                 }
-                else if (touch.touchId == _hookTouch && touch.phase is TouchPhase.Ended or TouchPhase.Canceled) _hookTouch = NoTouch;
+                else if (touch.touchId == _hookTouch) down = touch.inProgress;
             }
+            if (!down) _hookTouch = NoTouch; // also when its end was never seen
         }
     }
 }

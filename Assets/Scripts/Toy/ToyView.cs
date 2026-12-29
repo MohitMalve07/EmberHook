@@ -37,6 +37,9 @@ namespace EmberHook
         [Header("Target frame")]
         [SerializeField] private SpriteRenderer frame;
         [SerializeField] private SpriteRenderer blockedCross;
+        [SerializeField] private Sprite frameReady;
+        [Tooltip("The target is found, but a tap does not hook it yet: he is on the rope, or his hand is empty.")]
+        [SerializeField] private Sprite frameWaiting;
 
         [Header("Copied as needed")]
         [SerializeField] private SpriteRenderer ringPrefab;
@@ -214,7 +217,7 @@ namespace EmberHook
 
         private void DrawFrame(Climber climber)
         {
-            HookTarget target = climber.Recharging ? null : climber.Framed; // no frame while a tap does nothing
+            HookTarget target = climber.Aim;
             if (target != _framed)
             {
                 bool wasShown = _framed != null;
@@ -224,6 +227,7 @@ namespace EmberHook
             }
             _frameTime += Time.deltaTime;
             frame.enabled = _framed != null;
+            frame.sprite = climber.TapHooks ? frameReady : frameWaiting;
             blockedCross.enabled = _framed != null && climber.FrameBlocked;
             if (_framed != null)
                 frame.transform.position = Vector2.Lerp(_frameFrom, _framed.Position, _frameTime / FrameMoveTime);
