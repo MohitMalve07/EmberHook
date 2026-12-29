@@ -21,6 +21,7 @@ namespace EmberHook
         private const float FrameMoveTime = 0.05f;
         private const float TurnRate = 10f;
         private const int InFrontOfPlay = 34; // above the hero, below the front layer and the Blaze
+        private const float BurnFlashRate = 12f;
         private const float LedgeOutline = 2f / PixelScreen.PixelsPerUnit;
 
         [SerializeField] private Camera viewCamera;
@@ -46,16 +47,19 @@ namespace EmberHook
         [SerializeField] private SpriteRenderer sparkPrefab;
         [SerializeField] private SpriteRenderer coinPrefab;
         [SerializeField] private SpriteRenderer prizePrefab;
+        [SerializeField] private SpriteRenderer fireballPrefab;
 
         [Header("Looks")]
         [SerializeField] private EnemyLook[] enemyLooks;
         [SerializeField] private Sprite[] ledges;
+        [SerializeField] private Color wood;
+        [SerializeField] private Color burning;
         [SerializeField] private SpriteClip brazierDark;
         [SerializeField] private SpriteClip brazierLit;
         [SerializeField] private Sprite fallenLantern;
         [SerializeField] private Sprite treasure;
 
-        private SpritePool _rings, _ledges, _braziers, _enemies, _shields, _warnings, _sparks, _coins, _prizes;
+        private SpritePool _rings, _ledges, _braziers, _enemies, _shields, _warnings, _sparks, _coins, _prizes, _fireballs;
         private SpritePool[] _pools;
         private Vector2 _heroBefore;
         private HookTarget _framed;
@@ -74,7 +78,8 @@ namespace EmberHook
             {
                 _rings = new SpritePool(ringPrefab), _ledges = new SpritePool(ledgePrefab), _braziers = new SpritePool(brazierPrefab),
                 _enemies = new SpritePool(enemyPrefab), _shields = new SpritePool(shieldPrefab), _warnings = new SpritePool(warningPrefab),
-                _sparks = new SpritePool(sparkPrefab), _coins = new SpritePool(coinPrefab), _prizes = new SpritePool(prizePrefab)
+                _sparks = new SpritePool(sparkPrefab), _coins = new SpritePool(coinPrefab), _prizes = new SpritePool(prizePrefab),
+                _fireballs = new SpritePool(fireballPrefab)
             };
         }
 
@@ -114,6 +119,7 @@ namespace EmberHook
             DrawEnemies(run);
             for (int i = 0; i < run.Lantern.Sparks.Count; i++) _sparks.Place(run.Lantern.Sparks[i].Position);
             for (int i = 0; i < run.Coins.Count; i++) _coins.Place(run.Coins[i].Position);
+            foreach (Fireball ball in run.Fireballs) _fireballs.Place(ball.Position);
             foreach (SpritePool pool in _pools) pool.End();
 
             wallLight.Draw(lanternAt, run.Heat, run.Tower.Ledges, _cameraY, viewCamera.orthographicSize, run.Tower.Boss, run.Fight != null);
@@ -141,6 +147,8 @@ namespace EmberHook
                 SpriteRenderer drawn = _ledges.Place(ledge.Top);
                 drawn.sprite = ledges[Mathf.Abs(Mathf.RoundToInt(ledge.Top.y * 7f)) % ledges.Length];
                 drawn.size = PixelScreen.Snap(new Vector2(ledge.HalfWidth * 2f + LedgeOutline, drawn.size.y));
+                bool flash = ledge.Burning && Mathf.Repeat(run.Seconds * BurnFlashRate, 2f) < 1f;
+                drawn.color = flash ? burning : ledge.Wooden ? wood : Color.white;
                 if (ledge.Brazier) _braziers.Place(ledge.Top).sprite = (ledge.Lit && !wallLight.Dimmed ? brazierLit : brazierDark).Loop(run.Seconds);
             }
             if (run.Heat < Heat.Bright) return;

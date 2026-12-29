@@ -40,8 +40,8 @@ namespace EmberHook.Tests
             }
         }
 
-        [TestCase(TargetKind.BossLid)]
-        [TestCase(TargetKind.BossSoup)]
+        [TestCase(TargetKind.BossPart)]
+        [TestCase(TargetKind.BossWeakPoint)]
         public void TheBossIsBigEnoughFromAnySide(TargetKind kind)
         {
             HookTarget boss = At(80f, kind);

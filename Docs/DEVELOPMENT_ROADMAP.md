@@ -1,9 +1,9 @@
 # Hook & Ember: development roadmap
 
-**Date:** 2026-12-28
+**Date:** 2026-12-29
 **Project:** EmberHook, Unity 6000.6.5f1, URP 2D
 **Sources of truth:** *Hook & Ember: game design document* and *Hook & Ember: art bible* (both Dec 28, 2026)
-**Status:** Phases 0, 1, 2 and stages 3A and 3B built and tested in the Editor. M1a, M2a, M2b, M2c and M3a are done. M3b is done except the app icon and title lettering, which wait for the name check (D2). M0 and M1b need a real phone, and Gates 1 and 2 need people to play
+**Status:** Phases 0 to 3 built and tested in the Editor, except the app icon and title lettering, which wait for the name check (D2). Phase 4 has begun: the Library plays in gray box. M0 and M1b need a real phone. Gates 1, 2 and 3 need people to play and were passed over without that, by the user's choice
 
 Items marked **(proposed)** are not in the GDD or Art Bible and need approval.
 
@@ -430,12 +430,32 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 **Depends on:** Gate 3, decisions D1 and D7 to D11
 
 ### 4A. Content
-- **Library:** ledges burn away 1.2 s after landing; Page Moth, Bellows Imp; The Overdue.
+- **Library:** ledges burn away 1.2 s after landing; Page Moth, Bellows Imp; The Overdue. **Playable in gray box, see below.**
 - **Clockwork:** rings ride on gears; False Ring; The Regulator.
 - Floor rules built as separate modifiers that can stack, because the Second Night needs two at once.
 - 7 more wicks, making 15, and the 4 fusions: Chain Lightning, Wrecking Ball, Gold Fishing, Lighthouse.
 - 16 more rooms, making 28: 6 for any floor, 4 Library, 4 Clockwork, 2 special.
 - Art, music, boss tracks and readability check for both floors.
+
+**The Library, in gray box** (29 December 2026)
+
+- **Floors are data now.** `Rooms.asset` holds a list of floors, each with its name, rules, own rooms, boss, boss coins and arena. Rules can stack. The Library runs from 1,600 to 3,200 m, then the Kitchens come again (D3). The Kitchens did not change: 200 towers and 60 whole bot runs below 1,600 m are the same as before.
+- **Burning ledges:** a ledge is gone 1.2 s after he first lands on it, also if he leaves. It flashes red until then.
+- **Bellows Imp:** 3 or 4 health. It sees him within 7 units, rests 0.5 s, swells for 0.6 s with a mark and a sound, then fires one straight fireball at 6 units/s. On the rope, out of sight, under the Blaze or in a boss fight it does not fire. Moths leave him alone there too. With a rest of 1.2 s it never got a shot at a quick player.
+- **Page Moth:** the one from Phase 2, now placed in rooms, with a warning sound.
+- **4 rooms:** Moth Gallery, Bellows Nook, Falling Shelf (with a bookcase to pull down) and Night Stacks. 16 of the 28 rooms exist now, not counting 5 that only the opening uses.
+- **The Overdue** at 2,700 m, 48 health, 60 coins. Pull a bookcase onto each wing, then strike the body for 5 s until it breaks free. Then the bookcases go back up. Its attacks: a dive across at his height (0.8 s warning), five loose pages with gaps (0.6 s), and below 45% health a page storm in two of the three lanes (0.9 s). It dives until both wings are pinned.
+
+| Bot | Library floor first, at its real difficulty | Kitchens at that same difficulty |
+|---|---|---|
+| Plain | 429 m median, 1% reach the boss | 487 m, 1% |
+| Skilled | 901 m median, 32% reach the boss, 5% win | 767 m, 23%, 2% |
+
+- **Boss time:** 21 to 28 s (the GDD wants 20 to 25), against 23 to 31 s for the Stockpot. Won in 200 of 200 fights with 50 flames. It hits the bots 1 to 2 times a fight, the Stockpot 2.4 times.
+- **Few get there.** In normal play from the ground, 2% of plain and 31% of skilled bots pass 1,600 m, 7% of the skilled reach The Overdue and 2% beat it. The Stockpot stops most. The GDD's typical skilled run is 2,280 m, the bots' median is 1,203 m. Nothing was retuned, because bots dodge worse than people. Playtests should settle it.
+- **To confirm:** braziers are stone and never burn; The Overdue still dives with one wing pinned (else he pins it so fast that the dive is hardly ever seen); the boss and imp numbers above.
+- **Not there yet:** Library walls, props, final art, own sounds and music. It still shows Kitchens walls and plays Kitchens songs, and all warnings, of moths, imps and The Overdue, borrow the Stockpot's three sounds.
+- **Checks:** 168 EditMode and 14 PlayMode tests. Two real-time runs with a made-up tilt sensor had no errors: one beat an early Overdue (12 flames) in 22 s, one climbed through a shortened Kitchens and Library with imp shots, both warning sounds and falling bookcases. Bots never stay on a ledge long enough to burn, so only a test covers that. **Not checked:** a phone, and people.
 
 ### 4B. Progression and economy
 - 5 lanterns: Tallow, Fan, Firework, Prism, Lighthouse. Borrowed lanterns in rooms.
@@ -507,7 +527,7 @@ None of these block Phase 0 or Phase 1.
 | D2 | Is the name free to use? | Phase 3 | Do the trademark check before the title art and icon |
 | D3 | What happens above the last finished floor? | Phase 3 | Repeat finished floors at the harder tier until the next one exists. **Built this way, not yet confirmed** |
 | D4 | Which 8 wicks go in the slice, and what is behind secret doors? | Phase 3 | **Decided:** Long Rope, Double Knot, Wildfire, Twin Flame, Bowling Ball, Bad Taste, Spare Candle, Warm Heart. A secret door pays 25 coins |
-| D5 | Boss attack patterns | Phase 3 for the Stockpot | **Decided for the Stockpot:** Soup Lob and Arm Slam, then Boil Over below 45% health |
+| D5 | Boss attack patterns | Phase 3 for the Stockpot, Phase 4 for the rest | **Decided for the Stockpot:** Soup Lob and Arm Slam, then Boil Over below 45% health. **Decided for The Overdue:** loose pages and a dive, then a page storm below 45% |
 | D6 | Fish Audio's role and plan | Phase 3 | Its public API lists no music or sound effect endpoint, and Hell Fall's notes say the free plan is non-commercial. Use it only for creature voices on a paid plan, or not at all. 3D did not need it |
 | D7 | How often do wick choices appear? | Phase 4 | The pacing chart shows one per floor. A typical skilled run (2,280 m) sees only two, so fusions would be rare. Favour the matching half in the second offer |
 | D8 | Middle upgrade levels, mastery and starting wick prices | Phase 4 | Set them from Phase 3 income data |

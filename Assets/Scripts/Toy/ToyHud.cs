@@ -28,9 +28,10 @@ namespace EmberHook
         [Header("Boss")]
         [SerializeField] private GameObject bossBar;
         [SerializeField] private RectTransform bossFill;
+        [SerializeField] private Text bossName;
         [SerializeField] private float bossWidth;
         [SerializeField] private Text bossPotText;
-        [Tooltip("Chain, Heat and pot. On a small screen they would cover the ring on the Stockpot, so a fight hides them.")]
+        [Tooltip("Chain, Heat and pot. On a small screen they would cover the ring on the boss, so a fight hides them.")]
         [SerializeField] private GameObject middle;
 
         private int _coins, _height, _chain, _heat, _pot, _notes;
@@ -63,6 +64,7 @@ namespace EmberHook
             bool fighting = run.Fight != null;
             bossBar.SetActive(fighting);
             middle.SetActive(!fighting);
+            if (fighting) bossName.text = "THE " + run.Fight.Name.ToUpperInvariant();
             noteText.rectTransform.anchoredPosition = new Vector2(0f, fighting ? FightNoteY : NoteY);
             if (fighting) bossFill.sizeDelta = new Vector2(Mathf.Max(1f, Mathf.Round(bossWidth * run.Fight.HealthShare)), bossFill.sizeDelta.y);
 
@@ -82,7 +84,12 @@ namespace EmberHook
             if (_noteLeft <= 0f) noteText.text = "";
         }
 
-        private static string Words(ClimbRun run) => Words(run.Note, run.NoteCoins, run.NoteWick);
+        private static string Words(ClimbRun run) => run.Note switch
+        {
+            NoteKind.NewFloor => run.Floor.name.ToUpperInvariant(),
+            NoteKind.BossBeaten => run.Tower.Boss.Name.ToUpperInvariant() + " BEATEN +" + run.NoteCoins,
+            _ => Words(run.Note, run.NoteCoins, run.NoteWick)
+        };
 
         private static string Words(NoteKind note, int coins, Wick wick) => note switch
         {
@@ -99,7 +106,6 @@ namespace EmberHook
             NoteKind.CandleSpent => "SPARE CANDLE!",
             NoteKind.Stolen => "STOLEN: " + coins,
             NoteKind.LetGo => "TOO EARLY!",
-            NoteKind.BossBeaten => "STOCKPOT BEATEN +" + coins,
             _ => "ROPE BLOCKED"
         };
 

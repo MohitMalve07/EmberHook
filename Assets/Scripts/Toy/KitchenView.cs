@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace EmberHook
 {
-    /// <summary>What the Kitchens add: topples, secret doors and wicks. Reads the run and never changes it.</summary>
+    /// <summary>Topples, secret doors and wicks. Reads the run and never changes it.</summary>
     public sealed class KitchenView : MonoBehaviour
     {
         private const float Pixel = 1f / PixelScreen.PixelsPerUnit;
@@ -28,6 +28,7 @@ namespace EmberHook
         [SerializeField] private Sprite chandelier;
         [SerializeField] private Sprite panRack;
         [SerializeField] private Sprite crackedLedge;
+        [SerializeField] private Sprite bookcase;
         [SerializeField] private Sprite cable;
         [SerializeField] private Sprite lanePost;
         [SerializeField] private SpriteClip wickFlame;
@@ -65,7 +66,13 @@ namespace EmberHook
             else
             {
                 SpriteRenderer body = _bodies.Place(topple.Body);
-                body.sprite = topple.Type == ToppleKind.Chandelier ? chandelier : topple.Type == ToppleKind.PanRack ? panRack : crackedLedge;
+                body.sprite = topple.Type switch
+                {
+                    ToppleKind.Chandelier => chandelier,
+                    ToppleKind.PanRack => panRack,
+                    ToppleKind.Bookcase => bookcase,
+                    _ => crackedLedge
+                };
             }
             if (topple.Falling) return;
             _bolts.Place(topple.Position);

@@ -50,14 +50,44 @@ namespace EmberHook
         public Vector2[] secretDoors;
     }
 
+    /// <summary>What a floor changes. Rules add up, because the Second Night needs two at once.</summary>
+    [Flags]
+    public enum FloorRules { None = 0, BurningLedges = 1 }
+
+    public enum BossKind { Stockpot, Overdue }
+
+    [Serializable]
+    public sealed class Floor
+    {
+        public string name;
+        public FloorRules rules;
+        [Tooltip("Only on this floor. Together with the shared rooms, each tier in use needs at least two.")]
+        public Room[] rooms;
+        public BossKind boss;
+        public int bossCoins;
+        [Tooltip("Where the boss is fought. The camera locks, so it must fit the shortest screen: 20 units.")]
+        public Room arena;
+    }
+
     /// <summary>All rooms. RoomTests checks every room, mirrored version and join, so run it after editing one.</summary>
     [CreateAssetMenu(menuName = "EmberHook/Room Set")]
     public sealed class RoomSet : ScriptableObject
     {
+        [Tooltip("For any floor, and those only for the fixed opening.")]
         public Room[] rooms;
+        [Tooltip("Bottom to top. Above the last one they start over.")]
+        public Floor[] floors;
         [Tooltip("Room names, bottom to top, for the first runs. It teaches one job of the hook at a time.")]
         public string[] opening;
-        [Tooltip("Where the Stockpot is fought. The camera locks, so it must fit the shortest screen: 20 units.")]
-        public Room arena;
+
+        public Room Find(string name)
+        {
+            foreach (Room room in rooms)
+                if (room.name == name) return room;
+            foreach (Floor floor in floors)
+                foreach (Room room in floor.rooms)
+                    if (room.name == name) return room;
+            throw new ArgumentException("no room named " + name);
+        }
     }
 }

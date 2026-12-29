@@ -213,126 +213,6 @@ MonoBehaviour:
     - {x: -3.5, y: 10.4}
     topples: []
     secretDoors: []
-  - name: Chandelier Hall
-    tier: 0
-    height: 14
-    rings:
-    - {x: -2.2, y: 1.5}
-    - {x: -3.3, y: 6.4}
-    - {x: -3.2, y: 10}
-    - {x: 3.3, y: 9}
-    - {x: -0.8, y: 13}
-    ledges:
-    - top: {x: 2.4, y: 3.6}
-      halfWidth: 1.1
-      brazier: 0
-    enemies:
-    - type: 0
-      at: {x: 0.1, y: 7}
-    - type: 0
-      at: {x: 1.3, y: 6.2}
-    - type: 0
-      at: {x: 2.5, y: 7}
-    hiddenCoins: []
-    topples:
-    - type: 0
-      bolt: {x: -2.7, y: 4.6}
-      body: {x: 1.3, y: 11.2}
-      halfWidth: 1.9
-    secretDoors: []
-  - name: Lever Pantry
-    tier: 1
-    height: 14
-    rings:
-    - {x: 0.5, y: 1.5}
-    - {x: 2.4, y: 4.6}
-    - {x: 2.6, y: 7.6}
-    - {x: -1.2, y: 9.6}
-    - {x: 1.6, y: 10.6}
-    - {x: 0, y: 13}
-    ledges:
-    - top: {x: -2.8, y: 4}
-      halfWidth: 1.1
-      brazier: 0
-    - top: {x: -1.2, y: 6.6}
-      halfWidth: 0.9
-      brazier: 0
-    enemies:
-    - type: 1
-      at: {x: -3, y: 5}
-    - type: 1
-      at: {x: -1.2, y: 7.6}
-    - type: 0
-      at: {x: -2.8, y: 8}
-    hiddenCoins: []
-    topples:
-    - type: 1
-      bolt: {x: 3.7, y: 9.2}
-      body: {x: -1.8, y: 11.6}
-      halfWidth: 2
-    secretDoors:
-    - {x: -3.7, y: 9.2}
-  - name: Cracked Shelf
-    tier: 1
-    height: 13
-    rings:
-    - {x: 0, y: 1.5}
-    - {x: -2.2, y: 4.6}
-    - {x: 0.2, y: 8.2}
-    - {x: -2.6, y: 10}
-    - {x: 0, y: 12}
-    ledges:
-    - top: {x: 2.8, y: 3.8}
-      halfWidth: 1.1
-      brazier: 0
-    enemies:
-    - type: 1
-      at: {x: 2.8, y: 4.8}
-    - type: 0
-      at: {x: 1.7, y: 6.4}
-    - type: 0
-      at: {x: 2.8, y: 7.4}
-    hiddenCoins:
-    - {x: -3.5, y: 7}
-    - {x: -3.5, y: 7.7}
-    topples:
-    - type: 2
-      bolt: {x: 2.2, y: 10}
-      body: {x: 2.2, y: 10}
-      halfWidth: 1.3
-    secretDoors: []
-  - name: Grand Kitchen
-    tier: 2
-    height: 15
-    rings:
-    - {x: 0, y: 1.5}
-    - {x: -2.4, y: 4.4}
-    - {x: 1, y: 4.2}
-    - {x: 2.6, y: 8.6}
-    - {x: -3.3, y: 9.8}
-    - {x: 0.4, y: 14.1}
-    ledges:
-    - top: {x: -2.4, y: 6.4}
-      halfWidth: 1
-      brazier: 0
-    - top: {x: 2.7, y: 5.4}
-      halfWidth: 1
-      brazier: 0
-    enemies:
-    - type: 1
-      at: {x: -2.1, y: 7.4}
-    - type: 1
-      at: {x: 2.2, y: 6.4}
-    - type: 3
-      at: {x: 0, y: 9.4}
-    hiddenCoins: []
-    topples:
-    - type: 1
-      bolt: {x: 0, y: 12.2}
-      body: {x: 0, y: 11.2}
-      halfWidth: 2.1
-    secretDoors:
-    - {x: 3.7, y: 11.6}
   - name: First Rings
     tier: -1
     height: 13
@@ -408,6 +288,279 @@ MonoBehaviour:
     hiddenCoins: []
     topples: []
     secretDoors: []
+  floors:
+  - name: The Kitchens
+    rules: 0
+    rooms:
+    - name: Chandelier Hall
+      tier: 0
+      height: 14
+      rings:
+      - {x: -2.2, y: 1.5}
+      - {x: -3.3, y: 6.4}
+      - {x: -3.2, y: 10}
+      - {x: 3.3, y: 9}
+      - {x: -0.8, y: 13}
+      ledges:
+      - top: {x: 2.4, y: 3.6}
+        halfWidth: 1.1
+        brazier: 0
+      enemies:
+      - type: 0
+        at: {x: 0.1, y: 7}
+      - type: 0
+        at: {x: 1.3, y: 6.2}
+      - type: 0
+        at: {x: 2.5, y: 7}
+      hiddenCoins: []
+      topples:
+      - type: 0
+        bolt: {x: -2.7, y: 4.6}
+        body: {x: 1.3, y: 11.2}
+        halfWidth: 1.9
+      secretDoors: []
+    - name: Lever Pantry
+      tier: 1
+      height: 14
+      rings:
+      - {x: 0.5, y: 1.5}
+      - {x: 2.4, y: 4.6}
+      - {x: 2.6, y: 7.6}
+      - {x: -1.2, y: 9.6}
+      - {x: 1.6, y: 10.6}
+      - {x: 0, y: 13}
+      ledges:
+      - top: {x: -2.8, y: 4}
+        halfWidth: 1.1
+        brazier: 0
+      - top: {x: -1.2, y: 6.6}
+        halfWidth: 0.9
+        brazier: 0
+      enemies:
+      - type: 1
+        at: {x: -3, y: 5}
+      - type: 1
+        at: {x: -1.2, y: 7.6}
+      - type: 0
+        at: {x: -2.8, y: 8}
+      hiddenCoins: []
+      topples:
+      - type: 1
+        bolt: {x: 3.7, y: 9.2}
+        body: {x: -1.8, y: 11.6}
+        halfWidth: 2
+      secretDoors:
+      - {x: -3.7, y: 9.2}
+    - name: Cracked Shelf
+      tier: 1
+      height: 13
+      rings:
+      - {x: 0, y: 1.5}
+      - {x: -2.2, y: 4.6}
+      - {x: 0.2, y: 8.2}
+      - {x: -2.6, y: 10}
+      - {x: 0, y: 12}
+      ledges:
+      - top: {x: 2.8, y: 3.8}
+        halfWidth: 1.1
+        brazier: 0
+      enemies:
+      - type: 1
+        at: {x: 2.8, y: 4.8}
+      - type: 0
+        at: {x: 1.7, y: 6.4}
+      - type: 0
+        at: {x: 2.8, y: 7.4}
+      hiddenCoins:
+      - {x: -3.5, y: 7}
+      - {x: -3.5, y: 7.7}
+      topples:
+      - type: 2
+        bolt: {x: 2.2, y: 10}
+        body: {x: 2.2, y: 10}
+        halfWidth: 1.3
+      secretDoors: []
+    - name: Grand Kitchen
+      tier: 2
+      height: 15
+      rings:
+      - {x: 0, y: 1.5}
+      - {x: -2.4, y: 4.4}
+      - {x: 1, y: 4.2}
+      - {x: 2.6, y: 8.6}
+      - {x: -3.3, y: 9.8}
+      - {x: 0.4, y: 14.1}
+      ledges:
+      - top: {x: -2.4, y: 6.4}
+        halfWidth: 1
+        brazier: 0
+      - top: {x: 2.7, y: 5.4}
+        halfWidth: 1
+        brazier: 0
+      enemies:
+      - type: 1
+        at: {x: -2.1, y: 7.4}
+      - type: 1
+        at: {x: 2.2, y: 6.4}
+      - type: 3
+        at: {x: 0, y: 9.4}
+      hiddenCoins: []
+      topples:
+      - type: 1
+        bolt: {x: 0, y: 12.2}
+        body: {x: 0, y: 11.2}
+        halfWidth: 2.1
+      secretDoors:
+      - {x: 3.7, y: 11.6}
+    boss: 0
+    bossCoins: 40
+    arena:
+      name: Stockpot Arena
+      tier: -1
+      height: 19
+      rings:
+      - {x: 0, y: 1.5}
+      - {x: -2.8, y: 4.8}
+      - {x: 2.8, y: 4.8}
+      - {x: -3.3, y: 8.2}
+      - {x: 3.3, y: 8.2}
+      - {x: -3.3, y: 11.5}
+      - {x: 3.3, y: 11.5}
+      ledges: []
+      enemies: []
+      hiddenCoins: []
+      topples: []
+      secretDoors: []
+  - name: The Library
+    rules: 1
+    rooms:
+    - name: Moth Gallery
+      tier: 1
+      height: 14
+      rings:
+      - {x: 0, y: 1.5}
+      - {x: -2.4, y: 4.6}
+      - {x: 2.2, y: 7.4}
+      - {x: -1.8, y: 10}
+      - {x: 1, y: 12.8}
+      ledges:
+      - top: {x: 2.8, y: 4}
+        halfWidth: 1.1
+        brazier: 0
+      - top: {x: -3, y: 7.6}
+        halfWidth: 1
+        brazier: 0
+      enemies:
+      - type: 2
+        at: {x: 0, y: 6}
+      - type: 2
+        at: {x: 0, y: 11.4}
+      hiddenCoins:
+      - {x: 3.5, y: 9.4}
+      - {x: 3.5, y: 10.1}
+      - {x: 3.5, y: 10.8}
+      topples: []
+      secretDoors: []
+    - name: Bellows Nook
+      tier: 1
+      height: 13
+      rings:
+      - {x: 1, y: 1.5}
+      - {x: -2, y: 4.4}
+      - {x: 1.8, y: 6.8}
+      - {x: -1.4, y: 9.4}
+      - {x: 0.8, y: 12}
+      ledges:
+      - top: {x: -3, y: 6.6}
+        halfWidth: 1
+        brazier: 0
+      enemies:
+      - type: 4
+        at: {x: -2.8, y: 8}
+      - type: 0
+        at: {x: 2.6, y: 10}
+      hiddenCoins:
+      - {x: 3.5, y: 4}
+      - {x: 3.5, y: 4.7}
+      topples: []
+      secretDoors:
+      - {x: 3.7, y: 8.4}
+    - name: Falling Shelf
+      tier: 2
+      height: 15
+      rings:
+      - {x: 0, y: 1.5}
+      - {x: -2.8, y: 4.4}
+      - {x: -3.2, y: 9.6}
+      - {x: 3.2, y: 9.8}
+      - {x: 0, y: 13.8}
+      ledges:
+      - top: {x: 2.3, y: 3.6}
+        halfWidth: 1.2
+        brazier: 0
+      enemies:
+      - type: 4
+        at: {x: 1.4, y: 5.4}
+      - type: 2
+        at: {x: 0.5, y: 7}
+      - type: 0
+        at: {x: 2.6, y: 7}
+      hiddenCoins: []
+      topples:
+      - type: 3
+        bolt: {x: -2.9, y: 7}
+        body: {x: 1.6, y: 11.8}
+        halfWidth: 2
+      secretDoors: []
+    - name: Night Stacks
+      tier: 2
+      height: 15
+      rings:
+      - {x: 0, y: 1.5}
+      - {x: 2.6, y: 4.6}
+      - {x: -2.4, y: 6}
+      - {x: 1.6, y: 9}
+      - {x: -2.8, y: 11.2}
+      - {x: 0.4, y: 13.6}
+      ledges:
+      - top: {x: -3, y: 3.8}
+        halfWidth: 1
+        brazier: 0
+      - top: {x: 2.9, y: 6.8}
+        halfWidth: 1.1
+        brazier: 0
+      enemies:
+      - type: 4
+        at: {x: 3, y: 11.6}
+      - type: 2
+        at: {x: 0, y: 7.4}
+      - type: 1
+        at: {x: -3, y: 8.2}
+      hiddenCoins:
+      - {x: -3.6, y: 13}
+      - {x: -3.6, y: 13.7}
+      topples: []
+      secretDoors:
+      - {x: 3.7, y: 9}
+    boss: 1
+    bossCoins: 60
+    arena:
+      name: Overdue Arena
+      tier: -1
+      height: 19
+      rings:
+      - {x: 0, y: 1.5}
+      - {x: -2.8, y: 4.8}
+      - {x: 2.8, y: 4.8}
+      - {x: -3.3, y: 8.2}
+      - {x: 3.3, y: 8.2}
+      - {x: -3.3, y: 11.5}
+      - {x: 3.3, y: 11.5}
+      ledges: []
+      enemies: []
+      hiddenCoins: []
+      topples: []
+      secretDoors: []
   opening:
   - First Rings
   - Sleepy Sprite
@@ -418,20 +571,3 @@ MonoBehaviour:
   - Chandelier Hall
   - Lone Guard
   - Sprite Bridge
-  arena:
-    name: Stockpot Arena
-    tier: -1
-    height: 19
-    rings:
-    - {x: 0, y: 1.5}
-    - {x: -2.8, y: 4.8}
-    - {x: 2.8, y: 4.8}
-    - {x: -3.3, y: 8.2}
-    - {x: 3.3, y: 8.2}
-    - {x: -3.3, y: 11.5}
-    - {x: 3.3, y: 11.5}
-    ledges: []
-    enemies: []
-    hiddenCoins: []
-    topples: []
-    secretDoors: []

@@ -96,7 +96,6 @@ MonoBehaviour:
   theftMeters: 500
   theftCoins: 10
   bossMeters: 1100
-  bossCoins: 40
   bossHealth: 60
   bossOpenTime: 5
   bossShutTime: 1.5
@@ -108,6 +107,14 @@ MonoBehaviour:
   bossSlamTime: 0.45
   bossBoilWarning: 0.9
   bossBoilTime: 1
+  ledgeBurnTime: 1.2
+  overdueHealth: 48
+  overduePageWarning: 0.6
+  overduePageSpeed: 4
+  overdueDiveWarning: 0.8
+  overdueDiveTime: 0.7
+  overdueStormWarning: 0.9
+  overdueStormTime: 1
   warningTime: 0.35
   mothSpeed: 2.2
   mothChaseSpeed: 3
@@ -115,6 +122,10 @@ MonoBehaviour:
   thornSwingAngle: 50
   thornSwingTime: 3.2
   thornRopeLength: 2.2
+  impSight: 7
+  impRest: 0.5
+  impWarning: 0.6
+  fireballSpeed: 6
   rooms: {fileID: 11400000, guid: 8d7057f7d3541d446a9cf75423724c20, type: 2}
   openingRuns: 2
   tierStartMeters: 0000000020030000d0070000i

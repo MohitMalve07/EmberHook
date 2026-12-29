@@ -15,20 +15,21 @@ namespace EmberHook
             Share = Mathf.Clamp01(share);
         }
 
-        /// <summary>The Stockpot when he fell to it. Otherwise whatever waits first above him: wicks or the Stockpot.</summary>
+        /// <summary>The boss when he fell to it. Otherwise whatever waits first above him: wicks or a boss.</summary>
         /// <param name="boss">The last one the tower built. Null before the first.</param>
-        public static NextGoal For(int height, Stockpot boss, bool fighting, ClimbTuning tuning)
+        public static NextGoal For(int height, Boss boss, bool fighting, ClimbTuning tuning)
         {
-            if (fighting) return new NextGoal("BEAT THE STOCKPOT", 1f - boss.HealthShare);
+            if (fighting) return new NextGoal("BEAT THE " + boss.Name.ToUpperInvariant(), 1f - boss.HealthShare);
 
             int wicks = Above(height, tuning.firstWickMeters, tuning.floorMeters);
             // Its arena starts at the first room edge past the planned height, so ask the one already built.
-            int pot = boss != null && !boss.Beaten
+            int fight = boss != null && !boss.Beaten
                 ? Mathf.RoundToInt(boss.Bottom * tuning.metersPerUnit)
                 : Above(height, tuning.bossMeters, tuning.floorMeters);
-            return wicks < pot
+            string name = tuning.FloorAt(fight).boss.ToString().ToUpperInvariant();
+            return wicks < fight
                 ? new NextGoal($"WICKS AT {wicks} M", (float)height / wicks)
-                : new NextGoal($"THE STOCKPOT AT {pot} M", (float)height / pot);
+                : new NextGoal($"THE {name} AT {fight} M", (float)height / fight);
         }
 
         private static int Above(int height, float first, float every) =>

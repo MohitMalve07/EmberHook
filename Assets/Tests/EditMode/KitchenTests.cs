@@ -276,7 +276,7 @@ namespace EmberHook.Tests
             var boss = new Stockpot(0f, _tuning);
             Assert.IsTrue(boss.Lid.Available);
             Assert.IsFalse(boss.Soup.Available);
-            boss.PullLid();
+            boss.Pull(boss.Lid);
             Assert.IsFalse(boss.Lid.Available);
             Assert.IsTrue(boss.Soup.Available);
             for (int i = 0; i < _tuning.bossOpenTime * 60 + 2; i++) boss.Step(Vector2.zero, boss.Soup, Dt);
@@ -331,7 +331,7 @@ namespace EmberHook.Tests
         public void BoilOverReachesTheUpperRingsButNotTheSoup()
         {
             var half = new Vector2(0.3f, 0.55f);
-            Vector2[] top = _tuning.rooms.arena.rings.OrderByDescending(r => r.y).Take(2).ToArray();
+            Vector2[] top = _tuning.rooms.floors[0].arena.rings.OrderByDescending(r => r.y).Take(2).ToArray();
             var boss = new Stockpot(0f, _tuning);
             boss.Damage(_tuning.bossHealth * 0.6f);
             int boils = 0;

@@ -139,6 +139,28 @@ namespace EmberHook
             }
         }
 
+        private void StepFireballs()
+        {
+            foreach (Enemy enemy in Tower.Enemies)
+            {
+                if (!enemy.Fires || enemy.Gone) continue;
+                Vector2 toHero = (Hero.Position - enemy.Position).normalized;
+                _fireballs.Add(new Fireball { Position = enemy.Position + toHero * enemy.Radius, Velocity = toHero * _tuning.fireballSpeed });
+            }
+            for (int i = _fireballs.Count - 1; i >= 0; i--)
+            {
+                Fireball ball = _fireballs[i];
+                ball.Position += ball.Velocity * StepTime;
+                bool hit = FireballGap(ball) <= 0f;
+                if (hit && !Ended) Hurt(EnemyKind.BellowsImp.ToString());
+                bool away = Mathf.Abs(ball.Position.x) > _tuning.shaftHalfWidth || Mathf.Abs(ball.Position.y - Hero.Position.y) > FireballLost;
+                if (hit || away) _fireballs.RemoveAt(i);
+            }
+        }
+
+        private float FireballGap(Fireball ball) =>
+            Mathf.Max(0f, Shapes.BoxGap(Hero.Position, HeroHalf, ball.Position, Vector2.zero) - Fireball.Radius);
+
         private bool Touching(Enemy enemy) => EnemyGap(enemy) <= 0f;
 
         private float EnemyGap(Enemy enemy) =>
@@ -212,7 +234,7 @@ namespace EmberHook
 
         private void StepFight()
         {
-            Stockpot boss = Tower.Boss;
+            Boss boss = Tower.Boss;
             if (Fight == null)
             {
                 if (boss == null || boss.Beaten || Hero.FeetY < boss.Bottom + 1f) return;
@@ -225,11 +247,12 @@ namespace EmberHook
 
         private void WinFight()
         {
-            Tower.AddRing(Fight.Lid.Position); // the way out
+            Tower.AddRing(Fight.WayOut);
+            int coins = _tuning.FloorAt(Fight.Bottom * _tuning.metersPerUnit).bossCoins;
             Fight = null;
             Stats.BossesBeaten++;
             Heal();
-            Pay(NoteKind.BossBeaten, _tuning.bossCoins);
+            Pay(NoteKind.BossBeaten, coins);
         }
 
         /// <summary>The Stockpot leans in and takes from the pot. Banked coins are always safe.</summary>
@@ -252,6 +275,7 @@ namespace EmberHook
             }
             float gap = Mathf.Max(0f, Hero.FeetY - Blaze.Y);
             if (Fight != null) gap = Mathf.Min(gap, Fight.Gap(Hero.Position, HeroHalf));
+            foreach (Fireball ball in _fireballs) gap = Mathf.Min(gap, FireballGap(ball));
             for (int i = 0; i < Tower.Enemies.Count; i++)
                 if (!Tower.Enemies[i].Hookable && !Tower.Enemies[i].Gone) gap = Mathf.Min(gap, EnemyGap(Tower.Enemies[i]));
 

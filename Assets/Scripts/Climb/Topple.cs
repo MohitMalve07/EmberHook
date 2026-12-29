@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace EmberHook
 {
-    public enum ToppleKind { Chandelier, PanRack, CrackedLedge }
+    public enum ToppleKind { Chandelier, PanRack, CrackedLedge, Bookcase }
 
     /// <summary>Something heavy that the hook pulls down. The hook takes the bolt, and the body crashes through everything below.</summary>
     public sealed class Topple : HookTarget

@@ -71,7 +71,7 @@ namespace EmberHook.Tests
             if (Steers)
             {
                 HookTarget goal = Goal(run);
-                bool soup = run.Fight != null && DodgeBlob(run, out steer);
+                bool soup = run.Fight != null && (DodgeBlob(run, out steer) || DodgePage(run, out steer));
                 if (soup) _air = Mathf.Min(_air, Rhythm - ClimbRun.StepTime); // waits for the soup to pass
                 else if (run.Fight != null && Dodge(run, out float away)) steer = away;
                 else if (goal != null) steer = Mathf.Clamp((goal.Position.x - hero.Position.x) / 2f, -1f, 1f);
@@ -88,6 +88,7 @@ namespace EmberHook.Tests
                 if (hero.Framed == near && !hero.FrameBlocked && !hero.Recharging) return new ClimbInput { Steer = steer, HookPressed = true };
                 steer = hero.Position.x < near.Position.x ? -1f : 1f;
             }
+            if (Steers && InTheDive(run)) _air = Mathf.Max(_air, Rhythm);
             bool press = _seen != null && !hero.Recharging && !(Steers && hero.FrameBlocked) && _air >= Rhythm
                 && _seenFor >= Mathf.Min(Rhythm, ReadTime) && _sinceTap >= TapGap;
             if (press) _sinceTap = 0f;
@@ -123,6 +124,8 @@ namespace EmberHook.Tests
         private HookTarget Goal(ClimbRun run)
         {
             Vector2 from = run.Hero.Position;
+            // With one wing down he crosses to the other bookcase, even while it is out of reach.
+            if (run.Fight is Overdue moth && moth.Pinned(0) != moth.Pinned(1)) return moth.Bolts[moth.Pinned(0) ? 1 : 0];
             HookTarget best = null;
             float bestScore = float.MinValue;
             foreach (HookTarget target in run.Tower.Targets)
@@ -142,11 +145,11 @@ namespace EmberHook.Tests
         /// <summary>Leaves the side of the arm, and heads for the lane that stays cool.</summary>
         private bool Dodge(ClimbRun run, out float steer)
         {
-            Stockpot boss = run.Fight;
+            Boss boss = run.Fight;
             float x = run.Hero.Position.x;
             steer = 0f;
-            if (boss.Attack == PotAttack.ArmSlam) steer = x * boss.ArmSide > -1f ? -boss.ArmSide : 0f;
-            else if (boss.Attack == PotAttack.BoilOver) steer = Mathf.Clamp(WickRow.LaneX(boss.SafeLane, _tuning.shaftHalfWidth) - x, -1f, 1f);
+            if (boss is Stockpot { Attack: PotAttack.ArmSlam } pot) steer = x * pot.ArmSide > -1f ? -pot.ArmSide : 0f;
+            else if (boss.AttackNumber == 3) steer = Mathf.Clamp(WickRow.LaneX(boss.SafeLane, _tuning.shaftHalfWidth) - x, -1f, 1f);
             else return false;
             return true;
         }
@@ -154,7 +157,8 @@ namespace EmberHook.Tests
         private static bool DodgeBlob(ClimbRun run, out float steer)
         {
             steer = 0f;
-            foreach (Stockpot.Blob blob in run.Fight.Blobs)
+            if (run.Fight is not Stockpot pot) return false;
+            foreach (Stockpot.Blob blob in pot.Blobs)
             {
                 float drop = blob.Position.y - run.Hero.Position.y;
                 float rise = blob.Velocity.y;
@@ -167,6 +171,24 @@ namespace EmberHook.Tests
             }
             return false;
         }
+
+        private static bool DodgePage(ClimbRun run, out float steer)
+        {
+            steer = 0f;
+            if (run.Fight is not Overdue moth) return false;
+            foreach (Overdue.Page page in moth.Pages)
+            {
+                float drop = page.Position.y - run.Hero.Position.y, x = run.Hero.Position.x - page.Position.x;
+                if (drop < -1f || drop > 4f || Mathf.Abs(x) > 1.2f) continue;
+                steer = x < 0f ? -1f : 1f;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>The moth is about to cross at his height, so he hooks up out of its way.</summary>
+        private static bool InTheDive(ClimbRun run) => run.Fight is Overdue { Attack: MothAttack.Dive } moth
+            && Mathf.Abs(moth.Diver.y - run.Hero.Position.y) < Overdue.DiveHalfSize.y + 1f;
 
         private static Ledge BrazierBelow(ClimbRun run)
         {

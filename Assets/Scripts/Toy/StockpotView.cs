@@ -75,7 +75,7 @@ namespace EmberHook
             _notes = run.NoteCount;
             _theft -= Time.deltaTime;
 
-            Stockpot boss = run.Tower.Boss;
+            var boss = run.Tower.Boss as Stockpot;
             bool here = boss != null && !boss.Beaten, fighting = here && run.Fight != null;
             pot.enabled = lid.enabled = arms[0].enabled = here || _theft > 0f;
             arms[1].enabled = ring.enabled = here;

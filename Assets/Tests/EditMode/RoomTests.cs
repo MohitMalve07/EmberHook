@@ -13,7 +13,7 @@ namespace EmberHook.Tests
     {
         private readonly ClimbTuning _tuning = TestTuning.Load();
         /// <summary>The rooms that come up at random. The rest belong to the fixed opening.</summary>
-        private Room[] Rooms => _tuning.rooms.rooms.Where(r => r.tier >= 0).ToArray();
+        private Room[] Rooms => _tuning.rooms.rooms.Concat(_tuning.rooms.floors.SelectMany(f => f.rooms)).Where(r => r.tier >= 0).ToArray();
 
         private sealed class Layout
         {
@@ -74,7 +74,7 @@ namespace EmberHook.Tests
         [Test]
         public void RoomsAreWellFormed()
         {
-            Assert.AreEqual(12, Rooms.Length);
+            Assert.AreEqual(16, Rooms.Length);
             float limit = _tuning.shaftHalfWidth;
             foreach (Room room in Rooms)
             {
@@ -91,10 +91,11 @@ namespace EmberHook.Tests
                 }
                 foreach (LedgeSpot ledge in room.ledges)
                     Assert.LessOrEqual(Mathf.Abs(ledge.top.x) + ledge.halfWidth, limit + 0.001f, room.name + ": ledge in the wall");
-                foreach (int tier in new[] { 0, 1, 2 })
-                    Assert.GreaterOrEqual(Rooms.Count(r => r.tier == tier), 2, "a tier needs two rooms, so none repeats at once");
             }
-            foreach (EnemyKind kind in new[] { EnemyKind.SootSprite, EnemyKind.ShieldGuard, EnemyKind.Thornball })
+            foreach (Floor floor in _tuning.rooms.floors)
+                foreach (int tier in new[] { 0, 1, 2 })
+                    Assert.GreaterOrEqual(_tuning.rooms.rooms.Concat(floor.rooms).Count(r => r.tier == tier), 2, $"{floor.name}: a tier needs two rooms, so none repeats at once");
+            foreach (EnemyKind kind in System.Enum.GetValues(typeof(EnemyKind)))
                 Assert.IsTrue(Rooms.Any(r => r.enemies.Any(e => e.type == kind)), kind + " is in no room");
         }
 
@@ -153,7 +154,7 @@ namespace EmberHook.Tests
             for (tower.BuildTo(height); tower.Boss != null && !tower.Boss.Beaten; tower.BuildTo(height))
             {
                 tower.Boss.Damage(9999f);
-                tower.AddRing(tower.Boss.Lid.Position);
+                tower.AddRing(tower.Boss.WayOut);
             }
         }
 
@@ -164,7 +165,7 @@ namespace EmberHook.Tests
             float y = 5f, brazier = 0f, sprites = 0f, chandelier = 0f, guard = 0f;
             foreach (string name in _tuning.rooms.opening)
             {
-                Room room = _tuning.rooms.rooms.Single(r => r.name == name);
+                Room room = _tuning.rooms.Find(name);
                 Add(layout, room, false, y);
                 if (sprites == 0f && room.enemies.Length > 0) sprites = y;
                 if (brazier == 0f && room.ledges.Any(l => l.brazier)) brazier = y + room.ledges[0].top.y;
@@ -185,22 +186,22 @@ namespace EmberHook.Tests
         [Test]
         public void TheArenaFitsTheShortestScreenAndConnectsBothWays()
         {
-            Room arena = _tuning.rooms.arena;
-            Assert.LessOrEqual(arena.height, 20f);
+            foreach (Floor floor in _tuning.rooms.floors) Assert.LessOrEqual(floor.arena.height, 20f);
             for (uint seed = 0; seed < 200; seed++)
             {
                 var tower = new Tower(seed, _tuning);
                 tower.BuildTo(700f);
-                Stockpot boss = tower.Boss;
+                Boss boss = tower.Boss;
                 Assert.That(boss.Bottom * _tuning.metersPerUnit, Is.InRange(_tuning.bossMeters, _tuning.bossMeters + 60f));
-                Assert.IsTrue(tower.Targets.All(t => t.Position.y <= boss.Lid.Position.y), "nothing to hook above a living boss");
+                Assert.IsTrue(tower.Targets.All(t => t.Position.y <= boss.Targets[0].Position.y), "nothing to hook above a living boss");
                 foreach (HookTarget ring in tower.Rings.Where(r => r.Position.y < boss.Bottom + 8f))
                     Assert.IsTrue(HasHigherRing(tower, ring.Position), $"seed {seed}: no way into the arena from {ring.Position}");
                 boss.Damage(9999f);
-                tower.AddRing(boss.Lid.Position);
-                tower.BuildTo(650f); // the next arena starts at 675
-                foreach (HookTarget ring in tower.Rings.Where(r => r.Position.y < 635f))
-                    Assert.IsTrue(HasHigherRing(tower, ring.Position), $"seed {seed}: no way out of the arena from {ring.Position}");
+                tower.AddRing(boss.WayOut);
+                BuildPastBosses(tower, 750f);
+                Assert.IsInstanceOf<Overdue>(tower.Boss);
+                foreach (HookTarget ring in tower.Rings.Where(r => r.Position.y < 735f))
+                    Assert.IsTrue(HasHigherRing(tower, ring.Position), $"seed {seed}: no way out of an arena from {ring.Position}");
             }
         }
 

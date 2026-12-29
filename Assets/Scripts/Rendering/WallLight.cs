@@ -51,7 +51,7 @@ namespace EmberHook
 
         /// <param name="boss">Its glow shows on the wall behind it. Null for none.</param>
         /// <param name="fighting">A boss fight makes every other light one step darker.</param>
-        public void Draw(Vector2 lantern, Heat heat, IReadOnlyList<Ledge> ledges, float cameraY, float halfHeight, Stockpot boss, bool fighting)
+        public void Draw(Vector2 lantern, Heat heat, IReadOnlyList<Ledge> ledges, float cameraY, float halfHeight, Boss boss, bool fighting)
         {
             if (heat != _heat)
             {
@@ -79,7 +79,7 @@ namespace EmberHook
 
         /// <summary>Fills one map. The light stays where it is in the world, and the bricks pass under it.</summary>
         /// <returns>The map's lowest row of bricks.</returns>
-        private int Light(int map, float shift, Vector2 lantern, IReadOnlyList<Ledge> ledges, float cameraBottom, Stockpot boss, bool fighting)
+        private int Light(int map, float shift, Vector2 lantern, IReadOnlyList<Ledge> ledges, float cameraBottom, Boss boss, bool fighting)
         {
             Vector2 InLayer(Vector2 world) => new Vector2(world.x, world.y - shift) * PixelScreen.PixelsPerUnit;
             _braziers.Clear();

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,15 +10,20 @@ namespace EmberHook
         public float HalfWidth { get; }
         public bool Brazier { get; }
         public bool Lit { get; internal set; }
+        /// <summary>Burns away after the first landing. Braziers are stone and stay.</summary>
+        public bool Wooden { get; }
+        public bool Burning { get; internal set; }
+        internal float BurnedFor { get; set; }
         // Each ledge counts once in the run's measurements.
         internal bool Landed { get; set; }
         internal bool Passed { get; set; }
 
-        public Ledge(Vector2 top, float halfWidth, bool brazier = false)
+        public Ledge(Vector2 top, float halfWidth, bool brazier = false, bool wooden = false)
         {
             Top = top;
             HalfWidth = halfWidth;
             Brazier = brazier;
+            Wooden = wooden;
         }
     }
 
@@ -56,7 +60,7 @@ namespace EmberHook
         public IReadOnlyList<Topple> Topples => _topples;
         public IReadOnlyList<HookTarget> SecretDoors => _doors;
         /// <summary>The boss of the arena built last, or null. Nothing is built above it until it is beaten.</summary>
-        public Stockpot Boss { get; private set; }
+        public Boss Boss { get; private set; }
 
         /// <param name="opening">Starts with the fixed rooms that teach the hook.</param>
         public Tower(uint seed, ClimbTuning tuning, bool opening = false)
@@ -66,7 +70,7 @@ namespace EmberHook
             _nextBrazierY = BrazierStep;
             _nextBossY = tuning.bossMeters / tuning.metersPerUnit;
             if (opening)
-                foreach (string name in tuning.rooms.opening) _opening.Enqueue(Array.Find(tuning.rooms.rooms, r => r.name == name));
+                foreach (string name in tuning.rooms.opening) _opening.Enqueue(tuning.rooms.Find(name));
             _ledges.Add(new Ledge(Vector2.zero, tuning.shaftHalfWidth) { Landed = true, Passed = true });
             AddRing(new Vector2(0f, tuning.heroHalfHeight + 3f));
         }
@@ -138,8 +142,8 @@ namespace EmberHook
             }
             int wanted = tier == 0 || _rng.NextFloat() < _tuning.currentTierShare ? tier : _rng.NextInt(0, tier);
             _choices.Clear();
-            foreach (Room candidate in _tuning.rooms.rooms)
-                if (candidate.tier == wanted && candidate != _lastRoom) _choices.Add(candidate);
+            AddChoices(_tuning.rooms.rooms, wanted);
+            AddChoices(FloorHere.rooms, wanted);
             Room room = _choices[_rng.NextInt(0, _choices.Count)];
 
             bool mirror = _rng.NextFloat() < 0.5f;
@@ -150,8 +154,17 @@ namespace EmberHook
             Place(room, tier, mirror);
         }
 
+        private Floor FloorHere => _tuning.FloorAt(_nextRoomY * _tuning.metersPerUnit);
+
+        private void AddChoices(Room[] rooms, int tier)
+        {
+            foreach (Room room in rooms)
+                if (room.tier == tier && room != _lastRoom) _choices.Add(room);
+        }
+
         private void Place(Room room, int tier, bool mirror)
         {
+            bool wood = (FloorHere.rules & FloorRules.BurningLedges) != 0;
             _lastRoom = room;
             Vector2 At(Vector2 local) => new(mirror ? -local.x : local.x, local.y + _nextRoomY);
             foreach (Vector2 ring in room.rings) AddRing(At(ring));
@@ -162,7 +175,7 @@ namespace EmberHook
                 if (due) _nextBrazierY += BrazierStep;
                 else if (spot.brazier) _nextBrazierY = top.y + BrazierStep;
                 bool brazier = due || spot.brazier;
-                _ledges.Add(new Ledge(top, spot.halfWidth, brazier));
+                _ledges.Add(new Ledge(top, spot.halfWidth, brazier, wood && !brazier));
             }
             foreach (EnemySpot spot in room.enemies)
             {
@@ -189,11 +202,10 @@ namespace EmberHook
 
         private void AddArena()
         {
-            Room arena = _tuning.rooms.arena;
+            Room arena = FloorHere.arena;
             foreach (Vector2 ring in arena.rings) AddRing(ring + Vector2.up * _nextRoomY);
-            Boss = new Stockpot(_nextRoomY, _tuning);
-            _targets.Add(Boss.Lid);
-            _targets.Add(Boss.Soup);
+            Boss = FloorHere.boss == BossKind.Overdue ? new Overdue(_nextRoomY, _tuning) : new Stockpot(_nextRoomY, _tuning);
+            _targets.AddRange(Boss.Targets);
             _nextRoomY += arena.height;
             _nextBossY += _tuning.floorMeters / _tuning.metersPerUnit;
         }

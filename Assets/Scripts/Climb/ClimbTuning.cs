@@ -133,13 +133,13 @@ namespace EmberHook
         public float badTasteShove = 2f;
         public int warmHeartEvery = 3;
 
-        [Header("Floor and Stockpot")]
+        [Header("Floors and bosses")]
         [Tooltip("Wicks and the boss come back at the same heights on every floor.")]
         public float floorMeters = 1600f;
         public float theftMeters = 500f;
         public int theftCoins = 10;
         public float bossMeters = 1100f;
-        public int bossCoins = 40;
+        [Tooltip("The Stockpot's.")]
         public float bossHealth = 60f;
         public float bossOpenTime = 5f;
         public float bossShutTime = 1.5f;
@@ -152,6 +152,17 @@ namespace EmberHook
         public float bossSlamTime = 0.45f;
         public float bossBoilWarning = 0.9f;
         public float bossBoilTime = 1f;
+        [Tooltip("A wooden ledge is gone this long after he first lands on it.")]
+        public float ledgeBurnTime = 1.2f;
+
+        [Header("The Overdue")]
+        public float overdueHealth = 48f;
+        public float overduePageWarning = 0.6f;
+        public float overduePageSpeed = 4f;
+        public float overdueDiveWarning = 0.8f;
+        public float overdueDiveTime = 0.7f;
+        public float overdueStormWarning = 0.9f;
+        public float overdueStormTime = 1f;
 
         [Header("Enemies")]
         public float warningTime = 0.35f;
@@ -161,6 +172,12 @@ namespace EmberHook
         public float thornSwingAngle = 50f;
         public float thornSwingTime = 3.2f;
         public float thornRopeLength = 2.2f;
+        [Tooltip("No farther than the shortest screen shows, so nothing fires from out of sight.")]
+        public float impSight = 7f;
+        public float impRest = 0.5f;
+        [Tooltip("The bellows swells this long before it fires.")]
+        public float impWarning = 0.6f;
+        public float fireballSpeed = 6f;
 
         [Header("Tower")]
         public RoomSet rooms;
@@ -172,6 +189,11 @@ namespace EmberHook
         public float brazierEveryMeters = 200f;
         [Tooltip("Landing on a brazier with a shorter chain does not light it.")]
         public int brazierMinChain = 3;
+
+        /// <summary>How many whole floors are below this height.</summary>
+        public int FloorNumber(float meters) => Mathf.Max(0, Mathf.FloorToInt(meters / floorMeters));
+
+        public Floor FloorAt(float meters) => rooms.floors[FloorNumber(meters) % rooms.floors.Length];
 
         public int TierAt(float meters)
         {

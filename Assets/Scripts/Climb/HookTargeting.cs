@@ -24,7 +24,7 @@ namespace EmberHook
                 Vector2 offset = target.Position - from;
                 float score = offset.magnitude;
                 if (offset.y < 0f || score > reach) continue;
-                bool boss = target.Kind is TargetKind.BossLid or TargetKind.BossSoup;
+                bool boss = target.Kind is TargetKind.BossPart or TargetKind.BossWeakPoint;
                 if (!boss && Vector2.Angle(Vector2.up, offset) > angle) continue;
                 if (target == framed) score *= 1f - tuning.switchMargin;
                 if (score >= bestScore) continue;

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace EmberHook
 {
-    public enum EnemyKind { SootSprite, ShieldGuard, PageMoth, Thornball }
+    public enum EnemyKind { SootSprite, ShieldGuard, PageMoth, Thornball, BellowsImp }
 
     public sealed class Enemy : HookTarget
     {
@@ -19,6 +19,10 @@ namespace EmberHook
         public bool Shielded { get; private set; }
         /// <summary>Shown for the warning time before every attack.</summary>
         public bool Warning { get; private set; }
+        /// <summary>True for the one step in which a warning starts.</summary>
+        public bool WarnsNow { get; private set; }
+        /// <summary>True for the one step in which a Bellows Imp shoots.</summary>
+        public bool Fires { get; private set; }
         public bool Chasing { get; private set; }
         public float SinceHooked { get; private set; } = float.MaxValue;
         /// <summary>The rope is on it. Nothing else may defeat it before the hero arrives.</summary>
@@ -37,7 +41,12 @@ namespace EmberHook
             Type = type;
             Shielded = type == EnemyKind.ShieldGuard;
             Radius = type == EnemyKind.Thornball ? 0.8f : 0.6f;
-            Health = type == EnemyKind.ShieldGuard ? 5 + Mathf.Min(tier, 2) : 2 + Mathf.Min(tier, 1);
+            Health = type switch
+            {
+                EnemyKind.ShieldGuard => 5 + Mathf.Min(tier, 2),
+                EnemyKind.BellowsImp => 3 + tier / 2,
+                _ => 2 + Mathf.Min(tier, 1)
+            };
             _time = phase * (type == EnemyKind.Thornball ? tuning.thornSwingTime : 2f);
             if (type == EnemyKind.Thornball) Position = ThornAt(at, _time, tuning);
         }
@@ -48,13 +57,27 @@ namespace EmberHook
             return anchor + new Vector2(Mathf.Sin(angle), -Mathf.Cos(angle)) * tuning.thornRopeLength;
         }
 
-        public void Step(Vector2 hero, Heat heat, float dt)
+        /// <param name="sees">False when he is hidden from it. Then moths and imps leave him alone.</param>
+        public void Step(Vector2 hero, Heat heat, float dt, bool sees = true)
         {
             _time += dt;
             SinceHooked += dt;
+            bool warned = Warning;
             if (Type == EnemyKind.SootSprite) Position = _home + Vector2.up * (0.3f * Mathf.Sin(_time * Mathf.PI));
             else if (Type == EnemyKind.Thornball) Position = ThornAt(_home, _time, _tuning);
-            else if (Type == EnemyKind.PageMoth) StepMoth(hero, heat, dt);
+            else if (Type == EnemyKind.PageMoth) StepMoth(hero, sees ? heat : Heat.Cold, dt);
+            else if (Type == EnemyKind.BellowsImp) StepImp(hero, sees, dt);
+            WarnsNow = Warning && !warned;
+        }
+
+        /// <summary>Rests, swells, fires, and starts over. Out of sight or on the rope it loses its breath.</summary>
+        private void StepImp(Vector2 hero, bool sees, float dt)
+        {
+            sees &= !Claimed && Vector2.Distance(hero, Position) <= _tuning.impSight;
+            _warned = sees ? _warned + dt : 0f;
+            Fires = _warned >= _tuning.impRest + _tuning.impWarning;
+            if (Fires) _warned = 0f;
+            Warning = _warned >= _tuning.impRest;
         }
 
         private void StepMoth(Vector2 hero, Heat heat, float dt)

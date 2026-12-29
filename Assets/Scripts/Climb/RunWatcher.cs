@@ -7,14 +7,14 @@ namespace EmberHook
     public enum RunEvent
     {
         HookHit, Strike, Hurled, Burst, BlazeMeal, BrazierLit, HeatUp, Singed, Hurt, LastFlameOut, BossBeaten, Warning, Coin, Spark, Step,
-        CleanCatch, LetGo
+        CleanCatch, LetGo, EnemyWarning
     }
 
     public readonly struct Happening
     {
         public readonly RunEvent What;
         public readonly Vector2 At;
-        /// <summary>HookHit and CleanCatch: the chain with it. Warning: the PotAttack. BrazierLit and Coin: the coins paid.</summary>
+        /// <summary>HookHit and CleanCatch: the chain with it. Warning: which attack of the boss, from 1. EnemyWarning: the EnemyKind. BrazierLit and Coin: the coins paid.</summary>
         public readonly int Count;
         /// <summary>Hurled: the body, which keeps falling.</summary>
         public readonly HurledBody Body;
@@ -75,7 +75,9 @@ namespace EmberHook
             if (run.Ended && !_ended) Add(RunEvent.LastFlameOut, hero.Position);
             if (now.BossesBeaten != _seen.BossesBeaten) Add(RunEvent.BossBeaten, run.Tower.Boss.Center);
             bool warned = run.Fight != null && run.Fight.Warning;
-            if (warned && !_warned) Add(RunEvent.Warning, run.Fight.Center, (int)run.Fight.Attack);
+            if (warned && !_warned) Add(RunEvent.Warning, run.Fight.Center, run.Fight.AttackNumber);
+            foreach (Enemy enemy in run.Tower.Enemies)
+                if (enemy.WarnsNow && !enemy.Gone) Add(RunEvent.EnemyWarning, enemy.Position, (int)enemy.Type);
 
             int paid = run.Pot.Banked - _banked;
             if (now.BraziersLit != _seen.BraziersLit) Add(RunEvent.BrazierLit, hero.LandedOn.Top, paid);
@@ -117,6 +119,6 @@ namespace EmberHook
 
         /// <summary>Hooks that hit something, and slow time.</summary>
         private static bool IsStrike(TargetKind kind) =>
-            kind is TargetKind.Enemy or TargetKind.Bolt or TargetKind.BossLid or TargetKind.BossSoup;
+            kind is TargetKind.Enemy or TargetKind.Bolt or TargetKind.BossPart or TargetKind.BossWeakPoint;
     }
 }

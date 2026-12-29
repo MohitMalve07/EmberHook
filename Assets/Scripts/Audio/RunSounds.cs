@@ -11,6 +11,7 @@ namespace EmberHook
         private const float GrowlEase = 6f;
         private const int GrowlRank = 140;
         private const float LetGoPitch = 0.7f;
+        private const float SqueakPitch = 1.6f;
 
         [SerializeField] private SoundSet set;
         [SerializeField] private SoundPlayer player;
@@ -104,7 +105,11 @@ namespace EmberHook
                     if (happening.Count > 0) player.Play(SoundId.CoinRun, 1f, EffectView.FirstCoinLands);
                     break;
                 case RunEvent.Warning:
-                    player.Play(SoundId.WarningSoup + happening.Count - (int)PotAttack.SoupLob);
+                    player.Play(SoundId.WarningSoup + happening.Count - 1);
+                    break;
+                case RunEvent.EnemyWarning:
+                    // shortcut: borrowed from the Stockpot, give each enemy its own squeak with the Library's sounds
+                    player.Play(happening.Count == (int)EnemyKind.PageMoth ? SoundId.WarningSoup : SoundId.WarningArm, SqueakPitch);
                     break;
                 case RunEvent.Coin:
                     _streak = _sinceCoin < StreakTime ? _streak + 1 : 0;

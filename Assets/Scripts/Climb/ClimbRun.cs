@@ -6,7 +6,7 @@ namespace EmberHook
     public enum NoteKind
     {
         Banked, Brazier, PotLost, HurlHit, Treasure, FallenLantern, RopeBounced,
-        ToppleHit, Singed, SecretDoor, WickLit, CandleSpent, Stolen, BossBeaten, LetGo
+        ToppleHit, Singed, SecretDoor, WickLit, CandleSpent, Stolen, BossBeaten, LetGo, NewFloor
     }
 
     /// <summary>A body the hero threw down.</summary>
@@ -26,6 +26,14 @@ namespace EmberHook
         }
     }
 
+    /// <summary>What a Bellows Imp shoots. It flies straight.</summary>
+    public sealed class Fireball
+    {
+        public const float Radius = 0.3f;
+        public Vector2 Position;
+        public Vector2 Velocity;
+    }
+
     public sealed class LooseCoin
     {
         public Vector2 Position;
@@ -43,6 +51,7 @@ namespace EmberHook
         private const float TreasureGravity = 10f;
         private const float TreasureRise = 5f;
         private const float SkippedAfter = 6f;
+        private const float FireballLost = 20f; // beyond any screen
         // Smaller than the drawn hero, so a touch that looks close is a miss.
         private static readonly Vector2 HeroHalf = new(0.3f, 0.55f);
 
@@ -51,6 +60,7 @@ namespace EmberHook
         private readonly List<Enemy> _sparked = new();
         private readonly List<HurledBody> _bodies = new();
         private readonly List<LooseCoin> _coins = new();
+        private readonly List<Fireball> _fireballs = new();
         private readonly List<Vector2> _burst = new();
         private readonly Dictionary<HookTarget, FallenLantern> _lanterns = new();
         private Enemy _struck;
@@ -64,6 +74,7 @@ namespace EmberHook
         private int _firesLit;
         private bool _candleSpent;
         private bool _stolen;
+        private int _floor;
 
         public uint Seed { get; }
         public Tower Tower { get; }
@@ -76,11 +87,12 @@ namespace EmberHook
         /// <summary>The row of three on its way down, or null.</summary>
         public WickRow Row { get; private set; }
         /// <summary>The boss being fought right now, or null. The camera is locked while it is set.</summary>
-        public Stockpot Fight { get; private set; }
+        public Boss Fight { get; private set; }
         /// <summary>This run started with the fixed opening.</summary>
         public bool Opening { get; }
         public IReadOnlyList<HurledBody> Bodies => _bodies;
         public IReadOnlyList<LooseCoin> Coins => _coins;
+        public IReadOnlyList<Fireball> Fireballs => _fireballs;
         /// <summary>Where enemies ended in this step without being thrown down.</summary>
         public IReadOnlyList<Vector2> Burst => _burst;
         /// <summary>Where the Blaze last ate a body.</summary>
@@ -97,6 +109,8 @@ namespace EmberHook
 
         /// <summary>Best height so far, in meters.</summary>
         public int Height { get; private set; }
+        /// <summary>The floor of the best height.</summary>
+        public Floor Floor => _tuning.FloorAt(Height);
 
         // The latest thing worth telling the player. NoteCount goes up with each one.
         public NoteKind Note { get; private set; }
@@ -135,12 +149,13 @@ namespace EmberHook
 
         private void Build(float height)
         {
-            Stockpot before = Tower.Boss;
+            Boss before = Tower.Boss;
             Tower.BuildTo(height);
             if (Tower.Boss == before) return;
+            float top = Tower.Boss.Bottom + _tuning.FloorAt(Tower.Boss.Bottom * _tuning.metersPerUnit).arena.height;
             // A run that ended in the arena would leave its lantern inside the boss. It waits below the arena instead.
             foreach (HookTarget lantern in _lanterns.Keys)
-                if (lantern.Position.y > Tower.Boss.Bottom && lantern.Position.y < Tower.Boss.Bottom + _tuning.rooms.arena.height)
+                if (lantern.Position.y > Tower.Boss.Bottom && lantern.Position.y < top)
                     lantern.Position = new Vector2(lantern.Position.x, Tower.Boss.Bottom - 1f);
         }
 
@@ -157,7 +172,8 @@ namespace EmberHook
             if (Ended) return;
 
             _burst.Clear();
-            for (int i = 0; i < Tower.Enemies.Count; i++) Tower.Enemies[i].Step(Hero.Position, Heat, StepTime);
+            foreach (Enemy enemy in Tower.Enemies)
+                enemy.Step(Hero.Position, Heat, StepTime, Fight == null && enemy.Position.y > Blaze.Y); // nothing attacks out of the fire, unseen, or during a boss fight
             if (Started) StepSparks();
             StepBodies();
             StepTopples();
@@ -175,12 +191,18 @@ namespace EmberHook
             if (Hero.LetGo) Tell(NoteKind.LetGo, 0);
             if (Hero.ArrivedAt != null) Arrive(Hero.ArrivedAt);
             if (Hero.LandedOn != null) Land(Hero.LandedOn);
+            BurnLedges();
             if (Heat > Stats.BestHeat) Stats.BestHeat = Heat;
 
             StepCoins();
             StepWicks();
             CountSkippedLedges();
             Height = Mathf.Max(Height, Mathf.FloorToInt((Hero.Position.y - _startY) * _tuning.metersPerUnit));
+            if (_tuning.FloorNumber(Height) > _floor)
+            {
+                _floor = _tuning.FloorNumber(Height);
+                Tell(NoteKind.NewFloor, 0);
+            }
 
             // The clock and the Blaze wait for the first hook.
             Started |= Hero.Hooks > 0;
@@ -192,7 +214,8 @@ namespace EmberHook
             else Blaze.Step(Hero.FeetY, _tuning.TierAt(Height), StepTime);
             StepTheft();
             TouchEnemies();
-            if (!Ended && Fight != null && Fight.Gap(Hero.Position, HeroHalf) <= 0f) Hurt("Stockpot");
+            StepFireballs();
+            if (!Ended && Fight != null && Fight.Gap(Hero.Position, HeroHalf) <= 0f) Hurt(Fight.Name);
             if (!Ended && Hero.FeetY <= Blaze.Y) TouchBlaze();
 
             StepNearMiss();
@@ -224,11 +247,11 @@ namespace EmberHook
                     Stats.DoorsOpened++;
                     Pay(NoteKind.SecretDoor, _tuning.treasureCoins);
                     break;
-                case TargetKind.BossLid:
-                    Tower.Boss.PullLid();
+                case TargetKind.BossPart:
+                    Tower.Boss.Pull(target);
                     _slow = _tuning.hitSlow;
                     break;
-                case TargetKind.BossSoup:
+                case TargetKind.BossWeakPoint:
                     Pot.HookEnemy(Hero.Chain);
                     _slow = _tuning.hitSlow;
                     if (Tower.Boss.Damage(_tuning.strikeDamage)) WinFight();
@@ -282,11 +305,23 @@ namespace EmberHook
             if (ignites && Wicks.Has(Wick.WarmHeart) && ++_firesLit % _tuning.warmHeartEvery == 0) Heal();
             if (!ledge.Landed) Stats.LedgesLanded++;
             ledge.Landed = ledge.Passed = true;
+            ledge.Burning |= ledge.Wooden;
             Hero.EndChain();
             if (Pot.Held == 0) return;
             if (ignites) Stats.PotsAtBraziers++;
             else Stats.PotsAtLedges++;
             Tell(ignites ? NoteKind.Brazier : NoteKind.Banked, Pot.Pay(ignites));
+        }
+
+        private void BurnLedges()
+        {
+            for (int i = Tower.Ledges.Count - 1; i >= 0; i--)
+            {
+                Ledge ledge = Tower.Ledges[i];
+                if (!ledge.Burning) continue;
+                ledge.BurnedFor += StepTime;
+                if (ledge.BurnedFor >= _tuning.ledgeBurnTime) Tower.RemoveLedge(ledge);
+            }
         }
 
         private void CountSkippedLedges()
@@ -315,7 +350,7 @@ namespace EmberHook
             _slow = _tuning.hitSlow;
             Flames--;
             if (cause == "Blaze") Stats.HurtByBlaze++;
-            else if (cause == "Stockpot") Stats.HurtByBoss++;
+            else if (cause == Fight?.Name) Stats.HurtByBoss++;
             else Stats.HurtByEnemies++;
             int lost = Pot.Lose();
             if (lost > 0)
