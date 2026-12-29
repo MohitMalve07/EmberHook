@@ -14,6 +14,9 @@ namespace EmberHook
         private const float NearGap = 2f;
         private const float FarGap = 8f;
         private const float FaceFollow = 0.35f;
+        private const int Sparks = 12;
+        private const float SparkTime = 2f;
+        private const float SparkRise = 4f;
         private static readonly Vector2 Eye = new(20f * Pixel, -10f * Pixel);
         private static readonly Vector2 PupilReach = new(3f * Pixel, 2f * Pixel);
 
@@ -26,9 +29,14 @@ namespace EmberHook
         [SerializeField] private SpriteClip hungry;
         [SerializeField] private Sprite flinch;
         [SerializeField] private Sprite burp;
+        [SerializeField] private SpriteRenderer sparkPrefab;
+        [SerializeField] private Sprite[] sparks;
 
         private int _meals;
         private float _sinceMeal;
+        private SpritePool _sparks;
+
+        private void Awake() => _sparks = new SpritePool(sparkPrefab);
 
         public void Begin(ClimbRun run)
         {
@@ -55,6 +63,23 @@ namespace EmberHook
             leftPupil.enabled = rightPupil.enabled = !flinching && !burping;
             Look(leftPupil.transform, -1f, hero);
             Look(rightPupil.transform, 1f, hero);
+            DrawSparks(run.Blaze.Y, run.Seconds);
+        }
+
+        /// <summary>They drift up out of the flames, each at its own time and place.</summary>
+        private void DrawSparks(float bottom, float seconds)
+        {
+            _sparks.Begin();
+            for (int i = 0; i < Sparks; i++)
+            {
+                float turns = seconds / SparkTime + i * 0.618f, age = Mathf.Repeat(turns, 1f);
+                float x = Mathf.Repeat(i * 0.382f + Mathf.Floor(turns) * 0.271f, 1f) * 2f - 1f;
+                var at = new Vector2(x * tuning.shaftHalfWidth + Mathf.Sin(turns * 9f) * 0.2f, bottom + age * SparkRise);
+                SpriteRenderer spark = _sparks.Place(PixelScreen.Snap(at));
+                spark.sprite = sparks[i % sparks.Length];
+                spark.transform.localScale = Vector3.one * (age > 0.5f ? 0.5f : 1f); // two pixels, then one
+            }
+            _sparks.End();
         }
 
         private void Look(Transform pupil, float side, Vector2 hero)

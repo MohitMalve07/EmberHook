@@ -51,6 +51,7 @@ namespace EmberHook
         private readonly List<Enemy> _sparked = new();
         private readonly List<HurledBody> _bodies = new();
         private readonly List<LooseCoin> _coins = new();
+        private readonly List<Vector2> _burst = new();
         private readonly Dictionary<HookTarget, FallenLantern> _lanterns = new();
         private Enemy _struck;
         private HookTarget _treasure;
@@ -80,6 +81,10 @@ namespace EmberHook
         public bool Opening { get; }
         public IReadOnlyList<HurledBody> Bodies => _bodies;
         public IReadOnlyList<LooseCoin> Coins => _coins;
+        /// <summary>Where enemies ended in this step without being thrown down.</summary>
+        public IReadOnlyList<Vector2> Burst => _burst;
+        /// <summary>Where the Blaze last ate a body.</summary>
+        public Vector2 MealAt { get; private set; }
 
         public Heat Heat => LanternHeat.At(Hero.Chain);
         public int Flames { get; private set; }
@@ -151,6 +156,7 @@ namespace EmberHook
         {
             if (Ended) return;
 
+            _burst.Clear();
             for (int i = 0; i < Tower.Enemies.Count; i++) Tower.Enemies[i].Step(Hero.Position, Heat, StepTime);
             if (Started) StepSparks();
             StepBodies();
@@ -271,6 +277,7 @@ namespace EmberHook
         {
             bool ignites = ledge.Brazier && !ledge.Lit && Hero.Chain >= _tuning.brazierMinChain;
             ledge.Lit |= ignites;
+            if (ignites) Stats.BraziersLit++;
             if (ignites && Wicks.Has(Wick.WarmHeart) && ++_firesLit % _tuning.warmHeartEvery == 0) Heal();
             if (!ledge.Landed) Stats.LedgesLanded++;
             ledge.Landed = ledge.Passed = true;

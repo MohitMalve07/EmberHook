@@ -10,6 +10,7 @@ namespace EmberHook
         public const int BrickHeight = 10;
         public const float BrazierOuter = 56f;
         public const float BrazierInner = 32f;
+        private const float RingHalfWidth = 9f;
 
         /// <summary>Art Bible, Lantern Heat: x = outer ring, y = inner ring.</summary>
         public static Vector2 Radii(Heat heat) => heat switch
@@ -38,6 +39,10 @@ namespace EmberHook
 
         private static int Level(float distance, float outer, float inner, bool staysDark) =>
             distance < inner ? 2 : distance < outer && !staysDark ? 1 : 0;
+
+        /// <summary>The ring of bricks that flares up when Heat rises.</summary>
+        public static bool OnRing(int column, int row, Vector2 lantern, float radius) =>
+            Mathf.Abs(Vector2.Distance(Center(column, row), lantern) - radius) < RingHalfWidth;
 
         /// <summary>One brick in eight ignores the outer ring, which hides the circle. Always the same bricks.</summary>
         public static bool StaysDark(int column, int row)

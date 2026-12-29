@@ -7,10 +7,12 @@ namespace EmberHook
     public sealed class ToyHud : MonoBehaviour
     {
         private const float NoteTime = 1.1f;
+        private const float CoinRate = 5f;
         private const float WickNoteTime = 2f;
         private const float NoteY = -61f;
         private const float FightNoteY = -22f; // between the bar and the ring on the lid
         private static readonly Color32 Gold = new(0xFF, 0xC1, 0x3D, 255);       // E3
+        private static readonly Color32 Plain = new(0xFF, 0xEA, 0xCD, 255);      // W6
         private static readonly Color32 Danger = new(0xFF, 0x3D, 0x66, 255);     // F3
 
         [SerializeField] private Image[] flames;
@@ -36,7 +38,9 @@ namespace EmberHook
 
         public void Begin(ClimbRun run)
         {
-            _coins = _height = _chain = _heat = _pot = -1;
+            _coins = 0;
+            coinText.text = "0";
+            _height = _chain = _heat = _pot = -1;
             _notes = run.NoteCount;
             _noteLeft = 0f;
             noteText.text = "";
@@ -45,7 +49,9 @@ namespace EmberHook
         public void Draw(ClimbRun run)
         {
             for (int i = 0; i < flames.Length; i++) flames[i].sprite = i < run.Flames ? flameLit : flameLost;
-            if (Changed(ref _coins, run.Pot.Banked)) coinText.text = _coins.ToString();
+            // One coin counts at once, a pot runs in.
+            int more = Mathf.CeilToInt((run.Pot.Banked - _coins) * Time.deltaTime * CoinRate);
+            if (Changed(ref _coins, Mathf.Min(run.Pot.Banked, _coins + Mathf.Max(1, more)))) coinText.text = _coins.ToString();
             if (Changed(ref _height, run.Height)) heightText.text = _height + " M";
             if (Changed(ref _chain, run.Hero.Chain)) chainText.text = _chain > 0 ? "X" + _chain : "";
             if (Changed(ref _heat, (int)run.Heat)) heatText.text = run.Heat == Heat.Cold ? "" : run.Heat.ToString().ToUpperInvariant();
@@ -60,7 +66,7 @@ namespace EmberHook
             if (Changed(ref _notes, run.NoteCount))
             {
                 noteText.text = Words(run);
-                noteText.color = run.Note is NoteKind.PotLost or NoteKind.RopeBounced or NoteKind.Stolen ? Danger : Gold;
+                noteText.color = run.Note is NoteKind.PotLost or NoteKind.RopeBounced or NoteKind.Stolen ? Danger : run.Note == NoteKind.Singed ? Plain : Gold;
                 _noteLeft = run.Note == NoteKind.WickLit ? WickNoteTime : NoteTime;
             }
             if (_noteLeft <= 0f) return;

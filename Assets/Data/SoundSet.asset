@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4577c2ae4440fc42bff925514421c7e, type: 3}
+  m_Name: SoundSet
+  m_EditorClassIdentifier: EmberHook.Runtime::EmberHook.SoundSet
+  sounds:
+  - id: 0
+    clip: {fileID: 8300000, guid: f67f49a6ba27356489e4b37f03589991, type: 3}
+    loudness: 1
+    rank: 220
+    randomPitch: 0
+    most: 1
+    duck: 0.5
+  - id: 1
+    clip: {fileID: 8300000, guid: 02a14a7dd17468f4fa6cb4ba01e81f90, type: 3}
+    loudness: 1
+    rank: 250
+    randomPitch: 0
+    most: 1
+    duck: 1.4
+  - id: 2
+    clip: {fileID: 8300000, guid: 88e3315295349aa4aa1fe164cec30fcf, type: 3}
+    loudness: 1
+    rank: 240
+    randomPitch: 0
+    most: 1
+    duck: 1.6
+  - id: 3
+    clip: {fileID: 8300000, guid: 8e4c1e319bce0d541a013a4aa773a64a, type: 3}
+    loudness: 0.8
+    rank: 180
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 4
+    clip: {fileID: 8300000, guid: 016f1bfdff0f6cd4c9f6d78c22eb3d84, type: 3}
+    loudness: 0.5
+    rank: 180
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 5
+    clip: {fileID: 8300000, guid: b4e52469a75833f43b3917b14a0543dc, type: 3}
+    loudness: 0.75
+    rank: 160
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 6
+    clip: {fileID: 8300000, guid: fbbc5a01514f59b4d87f32a800135554, type: 3}
+    loudness: 0.75
+    rank: 160
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 7
+    clip: {fileID: 8300000, guid: 5bc4a0d34e538cd42bd875f9effd7ff3, type: 3}
+    loudness: 0.75
+    rank: 160
+    randomPitch: 0
+    most: 1
+    duck: 0
+  - id: 8
+    clip: {fileID: 8300000, guid: 99b38baca16bf5c43a8d4c4d23e65157, type: 3}
+    loudness: 0.6
+    rank: 150
+    randomPitch: 0
+    most: 3
+    duck: 0
+  - id: 9
+    clip: {fileID: 8300000, guid: e82e7fadf8ad4e643b0f82707874ffcc, type: 3}
+    loudness: 0.4
+    rank: 110
+    randomPitch: 0
+    most: 3
+    duck: 0
+  - id: 10
+    clip: {fileID: 8300000, guid: 5de307f099318b648aa1c77c38460b9a, type: 3}
+    loudness: 0.1
+    rank: 60
+    randomPitch: 0.12
+    most: 2
+    duck: 0
+  - id: 11
+    clip: {fileID: 8300000, guid: 943dd71d34e0fed43b2c7ddecf975025, type: 3}
+    loudness: 0.3
+    rank: 80
+    randomPitch: 0.08
+    most: 2
+    duck: 0
+  menu: {fileID: 8300000, guid: 6489d01c391fa314490099415005ccca, type: 3}
+  boss: {fileID: 8300000, guid: e677c1e8b948ecd4694968dc9696bad0, type: 3}
+  kitchens:
+  - {fileID: 8300000, guid: b456766441e071e47b6f8ec1e6732f3a, type: 3}
+  - {fileID: 8300000, guid: f2e15166bfad328449bacce614ae72b9, type: 3}
+  - {fileID: 8300000, guid: 8462295bbebf1254e89d6bd8a812cdc5, type: 3}
+  - {fileID: 8300000, guid: 640300151f7b94d479bd3438f85bec39, type: 3}
+  blazeGrowl: {fileID: 8300000, guid: f8eddda5cd1a49844b8ab2807d671580, type: 3}

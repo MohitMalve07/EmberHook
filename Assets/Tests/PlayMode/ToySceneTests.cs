@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -50,7 +51,7 @@ namespace EmberHook.Tests
             PlayerPrefs.DeleteKey(ToyGame.RunsKey);
             _realSwitches = GameSettings.KeyPrefix;
             GameSettings.KeyPrefix = "test_switch_";
-            PlayerPrefs.DeleteKey(GameSettings.KeyPrefix + GameSwitch.Shake);
+            foreach (GameSwitch which in System.Enum.GetValues(typeof(GameSwitch))) PlayerPrefs.DeleteKey(GameSettings.KeyPrefix + which);
 
             yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
@@ -68,7 +69,7 @@ namespace EmberHook.Tests
             PlayerPrefs.DeleteKey(ToyGame.RunsKey);
             PlayerPrefs.DeleteKey(ToyGame.RunsKey + "_pending_row");
             ToyGame.RunsKey = _realRuns;
-            PlayerPrefs.DeleteKey(GameSettings.KeyPrefix + GameSwitch.Shake);
+            foreach (GameSwitch which in System.Enum.GetValues(typeof(GameSwitch))) PlayerPrefs.DeleteKey(GameSettings.KeyPrefix + which);
             GameSettings.KeyPrefix = _realSwitches;
             PlayerPrefs.SetInt(ControlKey, _savedControl);
             InputSystem.RemoveDevice(_screen);
@@ -130,6 +131,10 @@ namespace EmberHook.Tests
             Assert.IsFalse(_game.Playing, "a panic tap does not skip the result");
             yield return new WaitForSeconds(0.9f);
             Assert.AreEqual(GameScreen.Results, _game.Shown);
+            var effects = Object.FindAnyObjectByType<EffectView>();
+            Assert.AreEqual(0, effects.BitsFlying, "the last hit leaves nothing on the results");
+            Assert.IsFalse(effects.Flashing);
+            Assert.AreEqual(Vector2.zero, effects.CameraShift);
             yield return Tap(Middle("Climb Again"));
             Assert.IsTrue(_game.Playing);
             Assert.AreNotSame(first, _game.Run);
@@ -319,6 +324,106 @@ namespace EmberHook.Tests
             Assert.IsFalse(GameSettings.IsOn(GameSwitch.Shake));
             yield return Tap(Middle("Done"));
             Assert.AreEqual(GameScreen.Menu, _game.Shown);
+        }
+
+        [UnityTest]
+        public IEnumerator HeatTurnsTheLayersUpAndTheyStayTogether()
+        {
+            var music = Object.FindAnyObjectByType<MusicPlayer>();
+            Assert.AreEqual(Song.Menu, music.Playing);
+            music.Play(Song.Kitchens);
+            // The game sets the Heat every frame, so it has to rest while this test does.
+            _game.enabled = false;
+            yield return new WaitForSecondsRealtime(0.5f);
+            foreach (Heat heat in new[] { Heat.Cold, Heat.White, Heat.Warm, Heat.Bright, Heat.Cold, Heat.White })
+            {
+                music.Heat = heat;
+                yield return new WaitForSecondsRealtime(1f);
+                for (Heat layer = Heat.Cold; layer <= Heat.White; layer++)
+                    Assert.AreEqual(layer <= heat ? 1f : 0f, music.LayerLevel(layer), $"{layer} at {heat}");
+                int[] at = Enumerable.Range(0, 4).Select(i => music.LayerPosition((Heat)i)).ToArray();
+                Assert.Greater(at[0], 0);
+                Assert.LessOrEqual(at.Max() - at.Min(), 1024, "one audio buffer, because they are read one after the other: " + string.Join(", ", at));
+            }
+            music.Play(Song.Boss);
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.AreEqual(0f, music.LayerLevel(Heat.Cold));
+            music.BackToKitchens();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.AreEqual(1f, music.LayerLevel(Heat.White), "the Kitchens went on in silence");
+        }
+
+        [UnityTest]
+        public IEnumerator APauseHoldsTheSoundsAndQuietsTheSong()
+        {
+            var player = Object.FindAnyObjectByType<SoundPlayer>();
+            var music = Object.FindAnyObjectByType<MusicPlayer>();
+            yield return Tap(Middle("Climb"));
+            Assert.AreEqual(Song.Kitchens, music.Playing);
+            player.Play(SoundId.BossBeaten);
+            yield return null;
+            Assert.AreEqual(1, player.Playing);
+            yield return Tap(Middle("Pause"));
+            Assert.AreEqual(0, player.Playing);
+            Assert.IsTrue(music.Quiet);
+            yield return new WaitForSeconds(2.5f);
+            yield return Tap(Middle("Resume"));
+            Assert.GreaterOrEqual(player.Playing, 1, "it goes on where it stopped");
+            Assert.IsFalse(music.Quiet);
+        }
+
+        [UnityTest]
+        public IEnumerator TheSameSoundStartsAgainInsteadOfPilingUp()
+        {
+            var player = Object.FindAnyObjectByType<SoundPlayer>();
+            for (int i = 0; i < 6; i++)
+            {
+                player.Play(SoundId.HookHit);
+                player.Play(SoundId.HookHit);
+                yield return null;
+            }
+            Assert.LessOrEqual(player.Playing, 3, "never more than three hook hits at once");
+            Assert.GreaterOrEqual(player.Playing, 1);
+        }
+
+        [UnityTest]
+        public IEnumerator EffectsStayInsideTheLimitsAndTheSwitchesTurnThemOff()
+        {
+            var effects = Object.FindAnyObjectByType<EffectView>();
+            var beaten = new[] { new Happening(RunEvent.BossBeaten, Vector2.zero) };
+            effects.Take(beaten);
+            int most = 0;
+            float shift = 0f;
+            bool flashed = false;
+            for (float t = 0f; t < 1.5f; t += Time.deltaTime)
+            {
+                yield return null;
+                most = Mathf.Max(most, effects.BitsFlying);
+                shift = Mathf.Max(shift, Mathf.Abs(effects.CameraShift.y));
+                Assert.AreEqual(0f, effects.CameraShift.x, "good news never shakes sideways");
+                flashed |= effects.Flashing;
+            }
+            Assert.That(most, Is.InRange(40, 70));
+            Assert.AreEqual(5f / 16f, shift, 0.001f);
+            Assert.IsTrue(flashed);
+            Assert.AreEqual(0, effects.BitsFlying);
+
+            for (int i = 0; i < 12; i++) effects.Take(beaten);
+            for (float t = 0f; t < 0.5f; t += Time.deltaTime)
+            {
+                yield return null;
+                Assert.LessOrEqual(effects.BitsFlying, EffectView.MostBits);
+            }
+            effects.Clear();
+
+            foreach (GameSwitch which in System.Enum.GetValues(typeof(GameSwitch))) GameSettings.Set(which, false);
+            effects.Take(new[] { new Happening(RunEvent.Hurt, Vector2.zero) });
+            for (float t = 0f; t < 0.4f; t += Time.deltaTime)
+            {
+                yield return null;
+                Assert.AreEqual(Vector2.zero, effects.CameraShift);
+                Assert.IsFalse(effects.Flashing);
+            }
         }
     }
 }

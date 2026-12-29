@@ -65,6 +65,8 @@ namespace EmberHook
 
         public Vector3 FramePosition => frame.transform.position;
         public bool FrameVisible => frame.enabled;
+        /// <summary>Where the hero is drawn, between two steps.</summary>
+        public Vector2 HeroAt { get; private set; }
 
         private void Awake()
         {
@@ -78,7 +80,7 @@ namespace EmberHook
 
         public void Begin(ClimbRun run)
         {
-            _heroBefore = run.Hero.Position;
+            _heroBefore = HeroAt = run.Hero.Position;
             _framed = null;
             hero.Begin(run);
             blaze.Begin(run);
@@ -98,6 +100,7 @@ namespace EmberHook
         public void Draw(ClimbRun run, float blend)
         {
             Vector2 heroAt = Vector2.Lerp(_heroBefore, run.Hero.Position, blend);
+            HeroAt = heroAt;
             hero.Draw(run, heroAt);
 
             _cameraY = Mathf.Lerp(_cameraY, CameraGoal(run, heroAt.y), 1f - Mathf.Exp(-CameraSpeed * Time.deltaTime));
@@ -114,10 +117,13 @@ namespace EmberHook
             foreach (SpritePool pool in _pools) pool.End();
 
             wallLight.Draw(lanternAt, run.Heat, run.Tower.Ledges, _cameraY, viewCamera.orthographicSize, run.Tower.Boss, run.Fight != null);
-            props.Draw(run.Seed);
+            props.Draw(run.Seed, run.Seconds);
             DrawFrame(run.Hero);
             DrawRope(run.Hero, hero.Hand);
         }
+
+        /// <summary>Last of all, or the wall layers and the names on screen would move with it.</summary>
+        public void Shake(Vector2 by) => viewCamera.transform.position += (Vector3)by;
 
         private void DrawTower(ClimbRun run, Vector2 lanternAt)
         {
@@ -135,7 +141,7 @@ namespace EmberHook
                 SpriteRenderer drawn = _ledges.Place(ledge.Top);
                 drawn.sprite = ledges[Mathf.Abs(Mathf.RoundToInt(ledge.Top.y * 7f)) % ledges.Length];
                 drawn.size = PixelScreen.Snap(new Vector2(ledge.HalfWidth * 2f + LedgeOutline, drawn.size.y));
-                if (ledge.Brazier) _braziers.Place(ledge.Top).sprite = (ledge.Lit ? brazierLit : brazierDark).Loop(run.Seconds);
+                if (ledge.Brazier) _braziers.Place(ledge.Top).sprite = (ledge.Lit && !wallLight.Dimmed ? brazierLit : brazierDark).Loop(run.Seconds);
             }
             if (run.Heat < Heat.Bright) return;
             float inner = wallLight.Radii.y / PixelScreen.PixelsPerUnit;

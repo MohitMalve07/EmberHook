@@ -58,6 +58,7 @@ namespace EmberHook
                 Stats.HookKills++;
                 _bodies.Add(new HurledBody(enemy, _tuning.hurlSpeed));
             }
+            else _burst.Add(enemy.Position);
             if (Wicks.Has(Wick.Wildfire)) Lantern.Burst(enemy.Position, Heat);
         }
 
@@ -101,6 +102,7 @@ namespace EmberHook
 
                 if (body.Position.y > Blaze.Y) continue;
                 _bodies.RemoveAt(b);
+                MealAt = body.Position;
                 if (Blaze.Eat(Wicks.Has(Wick.BadTaste) ? _tuning.badTasteShove : 1f)) ThrowTreasure();
             }
         }

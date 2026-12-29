@@ -246,7 +246,7 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 | Font, panel, gold and stone buttons, hook button, flames, target frame, boss bar | In the game |
 | Tower menu | In the game, with all 40 windows dark. The lit window waits for the goals (Phase 5) |
 | Cyan and purple buttons | Drawn. Purple waits for the ads (Phase 4). Nothing uses cyan yet |
-| 8 effects, steam | Drawn, waits for 3D |
+| 8 effects, steam | Drawn, in the game since 3D |
 | Furious Blaze | Drawn, waits for the Second Night (Phase 5) |
 | App icon, title lettering | **Not made.** Waits for the name check (D2) |
 | Page Moth | Still a gray stand-in. It belongs to the Library (Phase 4) |
@@ -277,7 +277,7 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 - The results stand before bare bricks. Everything else in the shaft is hidden.
 - No "Windows relit" count, because nothing can light a window yet. No ad button before Phase 4.
 - The menu shows the name in the plain game font. Title art waits for D2.
-- **The switches for shake, flashes and vibration are saved but change nothing yet.** Those effects come in 3D and must ask `GameSettings.IsOn`.
+- The switches for shake, flashes and vibration work since 3D.
 
 **Checks:** 121 EditMode and 10 PlayMode tests. New ones: the pause freezes the run, its tap neither hooks nor steers, a finger lifted during a pause does not keep holding the hook, leaving the app saves the run once, and a closed run is logged at the next start. Every screen was looked at in 1080 x 1920 and 1080 x 2400. Three real-time runs with a whole boss fight had no errors. They averaged 18 to 20 ms a frame, against 17 in 3B. The usual frame is still 16.7 ms, and spikes of 65 ms also come with the interface and the game script switched off, so they belong to the Editor. Not checked on a phone or with a notch.
 
@@ -286,6 +286,26 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 - Information sounds with the Art Bible's priorities: warnings above hook hits, rising hook notes up to 40%.
 - The 8 effects with their shapes, particles, camera and vibration values. Burst limit 24, pool of 128.
 - Sources: Openverse for real-world sounds, code synthesis for music and retro effects as in Hell Fall. See D6 for Fish Audio. License and credit recorded for every file.
+
+**3D built (2026-12-29).** Three songs, 13 sounds, all effects, shake, flashes and vibration code.
+
+**How it works**
+- `Tools/audio_pipeline/build_audio.py` makes every audio file again in about 15 seconds. It stops if a note leaves the key, a file is too loud, a loop clicks or the four Kitchens layers differ in length.
+- `RunWatcher` tells what happened in each step. Sounds (`RunSounds`) and effects (`EffectView`) only listen to it, so the climb itself knows nothing about either.
+- The numbers for each sound are in `Assets/Data/SoundSet.asset`. Those for each effect are on the `EffectView` in the scene.
+
+**Choices (please confirm or change):**
+- **Nothing was downloaded, and Fish Audio was not used** (D6). Songs and retro sounds come from code. The real-world parts are six CC0 recordings that were already on this computer. Credits: `Assets/Audio/AUDIO_CREDITS.md`.
+- Hooking anything gives the diamond and the clink. The camera bounce and the light vibration come only with a strike, as the GDD says.
+- The three Stockpot attacks each have their own warning. Nothing else warns in the Kitchens, because Page Moths do not live there.
+- Only being hurt (red) and beating the boss (white) flash the screen. One pixel in ten lights up, below the 12% limit.
+- The boss's 70 bits come as 24, 23 and 23, because one burst may not pass 24.
+- The menu has its own song. The results keep the Kitchens playing quietly.
+- No sound for falling props, a blocked rope, wicks or buttons, and no volume or mute setting. The GDD and the Art Bible have none.
+
+**Fixed on the way:** the hero's hurt pose did not show when the Spare Candle saved him.
+
+**Checks:** 140 EditMode and 14 PlayMode tests. Every effect was looked at in 1080 x 1920, and six of them also in 1080 x 2400. That showed two faults, now fixed: the splash hung in the air when the Blaze dropped back, and the hook diamond hid the hero. Two real-time runs with a whole boss fight had no errors: 16.7 ms for the usual frame, 20 ms for the slowest one in a hundred, a highest peak of -2.3 dB in the mix, and the four layers never more than one audio buffer apart. **Not checked:** how it sounds to a person (only measured), vibration, and sound delay on a phone. Vibration needs the next APK, which must also show Android's VIBRATE permission.
 
 **Deliverables:** Android build of the full Kitchens floor, approved Kitchens art set, three music tracks, credits file, performance report.
 
@@ -381,7 +401,7 @@ None of these block Phase 0 or Phase 1.
 | D3 | What happens above the last finished floor? | Phase 3 | Repeat finished floors at the harder tier until the next one exists. **Built this way, not yet confirmed** |
 | D4 | Which 8 wicks go in the slice, and what is behind secret doors? | Phase 3 | **Decided:** Long Rope, Double Knot, Wildfire, Twin Flame, Bowling Ball, Bad Taste, Spare Candle, Warm Heart. A secret door pays 25 coins |
 | D5 | Boss attack patterns | Phase 3 for the Stockpot | **Decided for the Stockpot:** Soup Lob and Arm Slam, then Boil Over below 45% health |
-| D6 | Fish Audio's role and plan | Phase 3 | Its public API lists no music or sound effect endpoint, and Hell Fall's notes say the free plan is non-commercial. Use it only for creature voices on a paid plan, or not at all |
+| D6 | Fish Audio's role and plan | Phase 3 | Its public API lists no music or sound effect endpoint, and Hell Fall's notes say the free plan is non-commercial. Use it only for creature voices on a paid plan, or not at all. 3D did not need it |
 | D7 | How often do wick choices appear? | Phase 4 | The pacing chart shows one per floor. A typical skilled run (2,280 m) sees only two, so fusions would be rare. Favour the matching half in the second offer |
 | D8 | Middle upgrade levels, mastery and starting wick prices | Phase 4 | Set them from Phase 3 income data |
 | D9 | Ad, purchase and measurement services | Phase 4 | Choose together, since they share consent rules |

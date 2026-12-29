@@ -8,6 +8,8 @@ namespace EmberHook
         public int LedgesSkipped;
         public int PotsAtLedges;
         public int PotsAtBraziers;
+        /// <summary>With or without a pot to pay.</summary>
+        public int BraziersLit;
         public int PotsLost;
         public int HookKills;
         public int SparkKills;
@@ -28,5 +30,7 @@ namespace EmberHook
         /// <summary>All boss fights together.</summary>
         public float BossSeconds;
         public int HurtByBoss;
+        /// <summary>Counts every hit, also one that leaves the flames as they were, like the Spare Candle's.</summary>
+        public int Hurts => HurtByBlaze + HurtByEnemies + HurtByBoss;
     }
 }

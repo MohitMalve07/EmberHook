@@ -12,6 +12,8 @@ namespace EmberHook
         private const int FirstColumn = -12;
         private const float BrightenTime = 0.2f;
         private const float DimTime = 0.5f;
+        private const float RingTime = 0.4f;
+        private const float RingBeyond = 48f; // art pixels past the new light
         private static readonly Vector2 BossGlow = new(76f, 58f); // art pixels: outer and inner ring
         private static readonly int LevelsId = Shader.PropertyToID("_BrickLevels");
         private static readonly int OriginId = Shader.PropertyToID("_BrickLevelsOrigin");
@@ -24,11 +26,19 @@ namespace EmberHook
         private Heat _heat;
         private Vector2 _from;
         private float _eased = 1f;
+        private float _ringAge = RingTime;
+        private float _ring;
+        private float _dimmed;
         private int _firstRow;
         private float _shift;
 
         /// <summary>Current outer and inner rings, in art pixels.</summary>
         public Vector2 Radii { get; private set; }
+
+        /// <summary>The room holds its breath before a brazier ignites.</summary>
+        public bool Dimmed => _dimmed > 0f;
+
+        public void Dim(float seconds) => _dimmed = seconds;
 
         private void Awake()
         {
@@ -47,11 +57,16 @@ namespace EmberHook
             {
                 _from = Radii;
                 _eased = 0f;
+                if (heat > _heat) _ringAge = 0f;
                 _heat = heat;
             }
             Vector2 goal = BrickLight.Radii(heat);
             _eased = Mathf.Min(1f, _eased + Time.deltaTime / (goal.x > _from.x ? BrightenTime : DimTime));
             Radii = Vector2.Lerp(_from, goal, _eased);
+
+            _ringAge += Time.deltaTime;
+            _ring = _ringAge < RingTime ? _ringAge / RingTime * (goal.x + RingBeyond) : -100f;
+            _dimmed -= Time.deltaTime;
 
             _shift = PixelScreen.LayerShift(cameraY, PixelScreen.FarSpeed);
             int sideRow = Light(1, 0f, lantern, ledges, cameraY - halfHeight, boss, fighting);
@@ -69,7 +84,7 @@ namespace EmberHook
             Vector2 InLayer(Vector2 world) => new Vector2(world.x, world.y - shift) * PixelScreen.PixelsPerUnit;
             _braziers.Clear();
             for (int i = 0; i < ledges.Count; i++)
-                if (ledges[i].Lit) _braziers.Add(InLayer(ledges[i].Top));
+                if (ledges[i].Lit && !Dimmed) _braziers.Add(InLayer(ledges[i].Top));
 
             int firstRow = Mathf.FloorToInt((cameraBottom - shift) * PixelScreen.PixelsPerUnit / BrickLight.BrickHeight) - 1;
             Vector2 lanternPx = InLayer(lantern), bossPx = boss != null ? InLayer(boss.Center) : default;
@@ -77,7 +92,8 @@ namespace EmberHook
                 for (int column = 0; column < Columns; column++)
                 {
                     int level = BrickLight.Level(column + FirstColumn, row + firstRow, lanternPx, Radii, _braziers);
-                    if (fighting) level = Mathf.Max(0, level - 1);
+                    if (fighting || Dimmed) level = Mathf.Max(0, level - 1);
+                    if (BrickLight.OnRing(column + FirstColumn, row + firstRow, lanternPx, _ring)) level = 2;
                     if (boss != null && !boss.Beaten)
                         level = Mathf.Max(level, BrickLight.Level(column + FirstColumn, row + firstRow, bossPx, BossGlow, NoBraziers));
                     _levels[(map * Rows + row) * Columns + column] = (byte)level;

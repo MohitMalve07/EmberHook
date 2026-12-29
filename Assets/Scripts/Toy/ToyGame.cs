@@ -32,6 +32,8 @@ namespace EmberHook
         [SerializeField] private Sprite hookDown;
         [SerializeField] private ToyHud hud;
         [SerializeField] private ResultsView results;
+        [SerializeField] private EffectView effects;
+        [SerializeField] private RunSounds sounds;
 
         [Header("Screens")]
         [Tooltip("In the order of the GameScreen enum.")]
@@ -50,6 +52,7 @@ namespace EmberHook
         [SerializeField] private Button climbAgainButton;
         [SerializeField] private Button resultsMenuButton;
 
+        private readonly RunWatcher _watcher = new();
         private ThumbControls _thumbs;
         private bool _playing;
         private bool _keyPressed;
@@ -84,8 +87,9 @@ namespace EmberHook
             SetControl(Control);
             LogPendingRow(); // from a run the phone closed
             NewRun();
-            Show(GameScreen.Menu);
         }
+
+        private void Start() => Show(GameScreen.Menu); // the songs are ready by now
 
         private void OnEnable()
         {
@@ -133,6 +137,7 @@ namespace EmberHook
             _unspent = 0f;
             _slowLeft = 0f;
             _playing = true;
+            sounds.StartClimb();
             Resume();
         }
 
@@ -180,12 +185,15 @@ namespace EmberHook
             view.Begin(Run);
             stockpot.Begin(Run);
             hud.Begin(Run);
+            effects.Clear();
+            _watcher.Begin(Run);
         }
 
         private void End(string cause)
         {
             _playing = false;
             _endedAt = Time.unscaledTime;
+            sounds.EndClimb();
             results.Fill(Run, SaveProgress(cause));
             LogPendingRow();
             hookButton.sprite = hookUp;
@@ -219,6 +227,9 @@ namespace EmberHook
         {
             Shown = next;
             view.CoverPlay(next == GameScreen.Results);
+            if (next == GameScreen.Results) effects.Clear();
+            if (next == GameScreen.Menu) sounds.ShowMenu();
+            else if (_playing) sounds.Hold(next != GameScreen.Climb);
             menuBackdrop.SetActive(next == GameScreen.Menu || next == GameScreen.Settings && !_playing);
             foreach (GameScreen screen in Enum.GetValues(typeof(GameScreen)))
             {
@@ -241,10 +252,15 @@ namespace EmberHook
             else if (Shown == GameScreen.Climb && Time.unscaledTime - _endedAt >= ResultDelay) Show(GameScreen.Results);
             else if (Shown == GameScreen.Results && Time.unscaledTime - _endedAt >= PanelDelay) ScreenOf(GameScreen.Results).interactable = true;
 
+            effects.Take(_watcher.New); // first, because a brazier dims the room before it is drawn
             view.Draw(Run, _unspent / ClimbRun.StepTime);
             kitchen.Draw(Run);
             stockpot.Draw(Run);
             hud.Draw(Run);
+            sounds.Draw(Run, _watcher.New);
+            effects.Draw(view.HeroAt, Run.Blaze.Y);
+            view.Shake(effects.CameraShift);
+            _watcher.Clear();
         }
 
         private void Advance()
@@ -276,6 +292,7 @@ namespace EmberHook
                 bool pressed = _thumbs.TakePress() | _keyPressed;
                 _keyPressed = false;
                 Run.Step(new ClimbInput { Steer = steer, Aim = aim, HookPressed = pressed, HookHeld = held });
+                _watcher.AfterStep(Run);
                 _slowLeft = Mathf.Max(_slowLeft, Run.TakeSlow());
             }
             if (Run.Ended) End(Run.EndCause);

@@ -38,7 +38,7 @@ namespace EmberHook
         [SerializeField] private Sprite[] lanterns;
 
         private Vector2 _drift;
-        private int _flames;
+        private int _hurts;
         private bool _grounded;
         private float _sinceHurt;
         private float _sinceLanding;
@@ -50,7 +50,7 @@ namespace EmberHook
         public void Begin(ClimbRun run)
         {
             _drift = run.Hero.Velocity;
-            _flames = run.Flames;
+            _hurts = run.Stats.Hurts;
             _grounded = true;
             _sinceHurt = _sinceLanding = 100f;
             _sinceEnd = 0f;
@@ -60,10 +60,10 @@ namespace EmberHook
         {
             Climber climber = run.Hero;
             // From changes in state, because a slow frame can hold several steps.
-            _sinceHurt = run.Flames < _flames ? 0f : _sinceHurt + Time.deltaTime;
+            _sinceHurt = run.Stats.Hurts > _hurts ? 0f : _sinceHurt + Time.deltaTime;
             _sinceLanding = climber.Grounded && !_grounded ? 0f : _sinceLanding + Time.deltaTime;
             _sinceEnd = run.Ended ? _sinceEnd + Time.deltaTime : 0f;
-            _flames = run.Flames;
+            _hurts = run.Stats.Hurts;
             _grounded = climber.Grounded;
             _drift = Vector2.Lerp(_drift, climber.Velocity, 1f - Mathf.Exp(-DriftRate * Time.deltaTime));
 
