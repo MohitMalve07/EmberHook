@@ -9,7 +9,10 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace EmberHook
 {
-    /// <summary>The toy: menu, run, result, and straight back in.</summary>
+    /// <summary>In the order of the groups in ToyGame.</summary>
+    public enum GameScreen { Menu, Climb, Pause, Settings, Results }
+
+    /// <summary>Runs the climb and decides which screen shows.</summary>
     public sealed class ToyGame : MonoBehaviour
     {
         private const string ControlKey = "toy_hook_control";
@@ -28,11 +31,24 @@ namespace EmberHook
         [SerializeField] private Sprite hookUp;
         [SerializeField] private Sprite hookDown;
         [SerializeField] private ToyHud hud;
-        [SerializeField] private CanvasGroup panel;
-        [SerializeField] private Text resultText;
+        [SerializeField] private ResultsView results;
+
+        [Header("Screens")]
+        [Tooltip("In the order of the GameScreen enum.")]
+        [SerializeField] private CanvasGroup[] screens;
+        [Tooltip("The night and the tower. Outside the safe area, so it fills the display.")]
+        [SerializeField] private GameObject menuBackdrop;
         [SerializeField] private Button climbButton;
+        [SerializeField] private Button menuSettingsButton;
+        [SerializeField] private Button pauseButton;
+        [SerializeField] private Button resumeButton;
+        [SerializeField] private Button pauseSettingsButton;
+        [SerializeField] private Button endRunButton;
         [SerializeField] private Button controlButton;
         [SerializeField] private Text controlText;
+        [SerializeField] private Button settingsDoneButton;
+        [SerializeField] private Button climbAgainButton;
+        [SerializeField] private Button resultsMenuButton;
 
         private ThumbControls _thumbs;
         private bool _playing;
@@ -41,20 +57,34 @@ namespace EmberHook
         private float _slowLeft;
         private float _endedAt = -1f;
         private float _waitBefore;
+        private int _runsBefore;
         private List<FallenLantern> _lanterns;
 
         public ClimbRun Run { get; private set; }
         public HookControl Control { get; private set; }
+        public GameScreen Shown { get; private set; }
+        /// <summary>A run is on, paused or not.</summary>
         public bool Playing => _playing;
+
+        private static string PendingKey => RunsKey + "_pending_row";
 
         private void Awake()
         {
             Control = (HookControl)PlayerPrefs.GetInt(ControlKey, 0);
             climbButton.onClick.AddListener(Play);
+            climbAgainButton.onClick.AddListener(Play);
+            pauseButton.onClick.AddListener(Pause);
+            resumeButton.onClick.AddListener(Resume);
+            endRunButton.onClick.AddListener(GiveUp);
+            resultsMenuButton.onClick.AddListener(() => Show(GameScreen.Menu));
+            menuSettingsButton.onClick.AddListener(() => Show(GameScreen.Settings));
+            pauseSettingsButton.onClick.AddListener(() => Show(GameScreen.Settings));
+            settingsDoneButton.onClick.AddListener(CloseSettings);
             controlButton.onClick.AddListener(() => SetControl(Control == HookControl.Button ? HookControl.TapAnywhere : HookControl.Button));
             SetControl(Control);
+            LogPendingRow(); // from a run the phone closed
             NewRun();
-            resultText.text = "HOOK THE RINGS\nOUTRUN THE BLAZE";
+            Show(GameScreen.Menu);
         }
 
         private void OnEnable()
@@ -73,15 +103,18 @@ namespace EmberHook
             EnhancedTouchSupport.Disable();
         }
 
-        // Android often closes a paused game without a quit event, so a pause ends the run.
         private void OnApplicationPause(bool paused)
         {
-            if (paused && _playing) End("paused");
+            if (!paused) return;
+            PlayerPrefs.Save(); // the settings
+            if (!_playing) return;
+            if (Run.Started) SaveProgress("closed"); // Android often closes a paused game without a quit event
+            Pause();
         }
 
         private void OnApplicationQuit()
         {
-            if (_playing) End("quit");
+            if (_playing && Run.Started) End("quit");
         }
 
         public void SetControl(HookControl control)
@@ -97,18 +130,53 @@ namespace EmberHook
             if (_playing) return;
             _waitBefore = _endedAt < 0f ? -1f : Time.unscaledTime - _endedAt;
             if (Run.Ended || Run.Started) NewRun();
-            _thumbs = new ThumbControls(Control, Screen.width, tuning.aimMemory);
-            _keyPressed = false;
             _unspent = 0f;
             _slowLeft = 0f;
             _playing = true;
-            ShowPanel(false);
+            Resume();
+        }
+
+        public void Pause()
+        {
+            if (_playing && Shown == GameScreen.Climb) Show(GameScreen.Pause);
+        }
+
+        private void Resume()
+        {
+            // Fresh, because a finger that lifted during the pause was never seen to lift.
+            _thumbs = new ThumbControls(Control, Screen.width, tuning.aimMemory);
+            _keyPressed = false;
+            Show(GameScreen.Climb);
+        }
+
+        private void GiveUp()
+        {
+            if (Run.Started)
+            {
+                End("gave up");
+                Show(GameScreen.Results);
+                return;
+            }
+            _playing = false;
+            Show(GameScreen.Menu);
+        }
+
+        private void CloseSettings() => Show(_playing ? GameScreen.Pause : GameScreen.Menu);
+
+        /// <summary>Escape, which is also Android's back button.</summary>
+        private void Back()
+        {
+            if (Shown == GameScreen.Climb) Pause();
+            else if (Shown == GameScreen.Pause) Resume();
+            else if (Shown == GameScreen.Settings) CloseSettings();
+            else if (Shown == GameScreen.Results && ScreenOf(GameScreen.Results).interactable) Show(GameScreen.Menu);
         }
 
         private void NewRun()
         {
             _lanterns = FallenLanterns.Load();
-            Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), tuning, _lanterns, PlayerPrefs.GetInt(RunsKey, 0) < tuning.openingRuns);
+            _runsBefore = PlayerPrefs.GetInt(RunsKey, 0);
+            Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), tuning, _lanterns, _runsBefore < tuning.openingRuns);
             view.Begin(Run);
             stockpot.Begin(Run);
             hud.Begin(Run);
@@ -118,33 +186,60 @@ namespace EmberHook
         {
             _playing = false;
             _endedAt = Time.unscaledTime;
-            resultText.text = $"{Run.Height} M\n{Run.Pot.Banked} COINS, CHAIN {Run.Hero.LongestChain}";
-            if (Run.Started)
-            {
-                int number = PlayerPrefs.GetInt(RunsKey, 0) + 1;
-                PlayerPrefs.SetInt(RunsKey, number);
-                PlaytestLog.Append(PlaytestLog.Row(Run, number, Control, cause, _waitBefore));
-                FallenLanterns.Save(FallenLanterns.AfterRun(_lanterns, Run.Height, Run.Pot.Banked, tuning));
-            }
+            results.Fill(Run, SaveProgress(cause));
+            LogPendingRow();
             hookButton.sprite = hookUp;
         }
 
-        private void ShowPanel(bool shown)
+        /// <summary>
+        /// Saves the run as if it ended now, and returns the lanterns that wait for the next one.
+        /// Always counted from what was saved before the run, so saving again replaces the first save.
+        /// </summary>
+        private List<FallenLantern> SaveProgress(string cause)
         {
-            panel.alpha = shown ? 1f : 0f;
-            panel.blocksRaycasts = shown;
-            panel.interactable = shown && _endedAt < 0f;
+            List<FallenLantern> waiting = FallenLanterns.AfterRun(_lanterns, Run.Height, Run.Pot.Banked, tuning);
+            PlayerPrefs.SetInt(RunsKey, _runsBefore + 1);
+            PlayerPrefs.SetString(PendingKey, PlaytestLog.Row(Run, _runsBefore + 1, Control, cause, _waitBefore));
+            FallenLanterns.Save(waiting); // writes all of it to the disk
+            return waiting;
+        }
+
+        private static void LogPendingRow()
+        {
+            string row = PlayerPrefs.GetString(PendingKey, "");
+            if (row == "") return;
+            PlaytestLog.Append(row);
+            PlayerPrefs.DeleteKey(PendingKey);
+            PlayerPrefs.Save();
+        }
+
+        private CanvasGroup ScreenOf(GameScreen screen) => screens[(int)screen];
+
+        private void Show(GameScreen next)
+        {
+            Shown = next;
+            view.CoverPlay(next == GameScreen.Results);
+            menuBackdrop.SetActive(next == GameScreen.Menu || next == GameScreen.Settings && !_playing);
+            foreach (GameScreen screen in Enum.GetValues(typeof(GameScreen)))
+            {
+                CanvasGroup group = ScreenOf(screen);
+                bool front = screen == next;
+                group.alpha = front || screen == GameScreen.Climb && _playing ? 1f : 0f; // the readouts stay up behind a pause
+                group.blocksRaycasts = front;
+                group.interactable = front && next != GameScreen.Results;
+            }
         }
 
         private void Update()
         {
-            if (_playing) Advance();
-            else if (_endedAt >= 0f)
+            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Back();
+            if (_playing)
             {
-                float since = Time.unscaledTime - _endedAt;
-                if (panel.alpha == 0f && since >= ResultDelay) ShowPanel(true);
-                if (!panel.interactable && since >= PanelDelay) panel.interactable = true;
+                if (Shown != GameScreen.Climb) return; // paused: the picture stands still too
+                Advance();
             }
+            else if (Shown == GameScreen.Climb && Time.unscaledTime - _endedAt >= ResultDelay) Show(GameScreen.Results);
+            else if (Shown == GameScreen.Results && Time.unscaledTime - _endedAt >= PanelDelay) ScreenOf(GameScreen.Results).interactable = true;
 
             view.Draw(Run, _unspent / ClimbRun.StepTime);
             kitchen.Draw(Run);
@@ -195,6 +290,8 @@ namespace EmberHook
                 float now = Time.unscaledTime;
                 switch (touch.phase)
                 {
+                    case TouchPhase.Began when RectTransformUtility.RectangleContainsScreenPoint((RectTransform)pauseButton.transform, at):
+                        break; // for the button alone: it must neither steer nor hook
                     case TouchPhase.Began:
                         _thumbs.Down(id, at, now, RectTransformUtility.RectangleContainsScreenPoint(hookButton.rectTransform, at));
                         break;

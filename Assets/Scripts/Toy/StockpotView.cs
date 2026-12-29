@@ -12,15 +12,12 @@ namespace EmberHook
         private const float ThiefHeight = 3f;
         private const float BoilWarningHeight = 2f;
         private const float BoilWidth = 36f * Pixel;
-        private const float BarWidth = 80f * Pixel;
-        private const float BarHeight = 6f * Pixel;
 
         // From the pot's center.
         private static readonly Vector2 LidShut = new(0f, 21f * Pixel);
         private static readonly Vector2 LidOff = new(38f * Pixel, 34f * Pixel);
         private static readonly Vector2 SoupAt = new(0f, 20f * Pixel);
         private static readonly Vector2 ShoulderAt = new(38f * Pixel, 4f * Pixel);
-        private static readonly Vector2 BarAt = new(0f, -53f * Pixel);
 
         [SerializeField] private ClimbTuning tuning;
         [SerializeField] private Camera viewCamera;
@@ -33,8 +30,6 @@ namespace EmberHook
         [Tooltip("Left ladle, right cleaver.")]
         [SerializeField] private SpriteRenderer[] arms;
         [SerializeField] private SpriteRenderer slam;
-        [SerializeField] private SpriteRenderer barBack;
-        [SerializeField] private SpriteRenderer barFill;
 
         [Header("Copied as needed")]
         [SerializeField] private SpriteRenderer blobPrefab;
@@ -86,7 +81,6 @@ namespace EmberHook
             arms[1].enabled = ring.enabled = here;
             soup.enabled = here && boss.Open;
             slam.enabled = false;
-            barBack.enabled = barFill.enabled = fighting;
 
             _blobs.Begin();
             _boils.Begin();
@@ -137,12 +131,6 @@ namespace EmberHook
 
         private void DrawFight(Stockpot boss, float seconds)
         {
-            Vector2 bar = boss.Center + BarAt;
-            barBack.transform.position = bar;
-            float filled = Mathf.Max(Pixel, Mathf.Round(BarWidth * boss.HealthShare / Pixel) * Pixel);
-            barFill.size = new Vector2(filled, BarHeight);
-            barFill.transform.position = bar + Vector2.left * ((BarWidth - filled) / 2f);
-
             foreach (Stockpot.Blob blob in boss.Blobs)
                 _blobs.Place(blob.Position).sprite = blob.Falling ? blobFalling.Loop(seconds) : blobRising; // it only hurts on the way down
 

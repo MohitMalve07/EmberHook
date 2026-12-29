@@ -238,13 +238,14 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 - The full Kitchens art list: hero with 8 actions plus scarf and lantern layers, 3 enemies, Stockpot, Blaze with 4 moods, walls in 3 light versions, props, ring, brazier, chandelier, pan rack, coin, treasure, secret door, 8 effects, 8 wick icons, font, panel, 3 button types, health flames, tower menu with 40 windows dark and lit, app icon.
 - File names: `type_name_action_frame.png`.
 
-**3B built (2026-12-29).** 111 art items in 283 files, made by code. The Kitchens art is in the game. `node build-all.mjs` in the generator folder redraws everything, checks it, and writes `Assets/Art/art_manifest.json`, from which Unity takes pivots, borders and speeds.
+**3B built (2026-12-29).** 115 art items in 287 files, made by code. The Kitchens art is in the game. `node build-all.mjs` in the generator folder redraws everything, checks it, and writes `Assets/Art/art_manifest.json`, from which Unity takes pivots, borders and speeds.
 
 | Art | State |
 |---|---|
 | Hero, 3 enemies, Stockpot, Blaze, walls, ledges, props, pickups, topples, wicks | In the game |
-| Font, panel, gold and stone buttons, hook button, flames, target frame, boss bar | In the game, in the old layout. 3C makes the real screens |
-| Tower menu with 40 windows, cyan and purple buttons | Drawn, waits for 3C |
+| Font, panel, gold and stone buttons, hook button, flames, target frame, boss bar | In the game |
+| Tower menu | In the game, with all 40 windows dark. The lit window waits for the goals (Phase 5) |
+| Cyan and purple buttons | Drawn. Purple waits for the ads (Phase 4). Nothing uses cyan yet |
 | 8 effects, steam | Drawn, waits for 3D |
 | Furious Blaze | Drawn, waits for the Second Night (Phase 5) |
 | App icon, title lettering | **Not made.** Waits for the name check (D2) |
@@ -263,6 +264,22 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 - Tower menu, results screen with one next goal and the Fallen Lantern height, pause.
 - Settings with separate off switches for shake, flashes and vibration.
 - The windows are art only here. Their goals arrive in Phase 5.
+
+**3C built (2026-12-29).** Menu, climb, pause, settings and results, laid out after the Art Bible's four target screens.
+
+**Choices (please confirm or change):**
+- **Next goal:** the first thing above the height this run reached, wicks or the Stockpot, with a bar. If he fell in the fight it is "Beat the Stockpot", and the bar shows the damage done. The shop gives better goals in Phase 4.
+- The title says "SO CLOSE!" from 75% of the next goal on, otherwise "GOOD CLIMB!". The bar counts from 0 m, so high runs nearly always read "SO CLOSE!".
+- **Leaving the app pauses the run.** Before, it ended it. The run is saved at that moment, so if the phone closes the app, its lantern stays and it reaches the playtest log as "closed".
+- "End run" on the pause screen counts as a finished run and leaves a lantern.
+- The pause button sits under the height. Escape pauses, resumes, closes the settings and leaves the results. Android's back button should do the same, but that was not tried on a phone.
+- Pot and Heat both show under the chain. During the boss fight only the pot shows, small, under the coins, because on a short screen the text covered the ring to hook. For the same reason the boss bar sits at the very top, higher than in the Art Bible's picture.
+- The results stand before bare bricks. Everything else in the shaft is hidden.
+- No "Windows relit" count, because nothing can light a window yet. No ad button before Phase 4.
+- The menu shows the name in the plain game font. Title art waits for D2.
+- **The switches for shake, flashes and vibration are saved but change nothing yet.** Those effects come in 3D and must ask `GameSettings.IsOn`.
+
+**Checks:** 121 EditMode and 10 PlayMode tests. New ones: the pause freezes the run, its tap neither hooks nor steers, a finger lifted during a pause does not keep holding the hook, leaving the app saves the run once, and a closed run is logged at the next start. Every screen was looked at in 1080 x 1920 and 1080 x 2400. Three real-time runs with a whole boss fight had no errors. They averaged 18 to 20 ms a frame, against 17 in 3B. The usual frame is still 16.7 ms, and spikes of 65 ms also come with the interface and the game script switched off, so they belong to the Editor. Not checked on a phone or with a notch.
 
 ### 3D. Audio and VFX
 - Music: menu, Kitchens, and a boss track using the Kitchens lead sound. The Kitchens track has four synced layers driven by Heat.

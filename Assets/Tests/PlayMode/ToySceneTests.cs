@@ -22,6 +22,7 @@ namespace EmberHook.Tests
         private string _realLog;
         private string _realLanterns;
         private string _realRuns;
+        private string _realSwitches;
         private int _savedControl;
         private int _nextTouch = 1;
         private ToyGame _game;
@@ -47,6 +48,9 @@ namespace EmberHook.Tests
             _realRuns = ToyGame.RunsKey;
             ToyGame.RunsKey = "test_runs_finished";
             PlayerPrefs.DeleteKey(ToyGame.RunsKey);
+            _realSwitches = GameSettings.KeyPrefix;
+            GameSettings.KeyPrefix = "test_switch_";
+            PlayerPrefs.DeleteKey(GameSettings.KeyPrefix + GameSwitch.Shake);
 
             yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
@@ -62,7 +66,10 @@ namespace EmberHook.Tests
             PlayerPrefs.DeleteKey(FallenLanterns.Key);
             FallenLanterns.Key = _realLanterns;
             PlayerPrefs.DeleteKey(ToyGame.RunsKey);
+            PlayerPrefs.DeleteKey(ToyGame.RunsKey + "_pending_row");
             ToyGame.RunsKey = _realRuns;
+            PlayerPrefs.DeleteKey(GameSettings.KeyPrefix + GameSwitch.Shake);
+            GameSettings.KeyPrefix = _realSwitches;
             PlayerPrefs.SetInt(ControlKey, _savedControl);
             InputSystem.RemoveDevice(_screen);
             InputSystem.RemoveDevice(_keys);
@@ -119,10 +126,11 @@ namespace EmberHook.Tests
             yield return null;
             Assert.IsFalse(_game.Playing);
 
-            yield return Tap(Middle("Climb"));
+            yield return Tap(Middle("Climb Again"));
             Assert.IsFalse(_game.Playing, "a panic tap does not skip the result");
             yield return new WaitForSeconds(0.9f);
-            yield return Tap(Middle("Climb"));
+            Assert.AreEqual(GameScreen.Results, _game.Shown);
+            yield return Tap(Middle("Climb Again"));
             Assert.IsTrue(_game.Playing);
             Assert.AreNotSame(first, _game.Run);
 
@@ -206,6 +214,111 @@ namespace EmberHook.Tests
             }
             Assert.IsFalse(_game.Playing, "keys still held from the climb must not skip the result");
             Assert.AreEqual(HookControl.Button, _game.Control);
+        }
+
+        [UnityTest]
+        public IEnumerator APauseFreezesTheRunAndTheTapNeitherHooksNorSteers()
+        {
+            _game.SetControl(HookControl.TapAnywhere);
+            yield return null;
+            yield return Tap(Middle("Climb"));
+            yield return new WaitForSeconds(0.2f);
+            yield return Tap(new Vector2(Screen.width * 0.3f, Screen.height * 0.4f));
+            ClimbRun run = _game.Run;
+            Assert.AreEqual(1, run.Hero.Hooks);
+            yield return Tap(Middle("Pause"));
+            Assert.AreEqual(GameScreen.Pause, _game.Shown);
+            float seconds = run.Seconds;
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(seconds, run.Seconds, "time stands still");
+
+            yield return Tap(Middle("Resume"));
+            Assert.AreEqual(GameScreen.Climb, _game.Shown);
+            yield return new WaitForSeconds(0.1f);
+            Assert.Greater(run.Seconds, seconds);
+            Assert.AreEqual(1, run.Hero.Hooks, "neither the pause tap nor the resume tap hooks");
+        }
+
+        [UnityTest]
+        public IEnumerator AFingerThatLiftsDuringAPauseDoesNotKeepHoldingTheHook()
+        {
+            _game.SetControl(HookControl.Button);
+            yield return null;
+            yield return Tap(Middle("Climb"));
+            yield return new WaitForSeconds(0.2f);
+            Climber hero = _game.Run.Hero;
+            int id = _nextTouch++;
+            Touch(id, TouchPhase.Began, Middle("Hook Button"));
+            for (float t = 0f; t < 2f && hero.State != HookState.Swinging; t += Time.deltaTime) yield return null;
+            Assert.AreEqual(HookState.Swinging, hero.State);
+
+            Hold(Key.Escape);
+            yield return null;
+            yield return null;
+            Hold();
+            Assert.AreEqual(GameScreen.Pause, _game.Shown, "Android's back button pauses");
+            Touch(id, TouchPhase.Ended, Middle("Hook Button"));
+            yield return null;
+            yield return Tap(Middle("Resume"));
+            for (int i = 0; i < 10 && hero.State == HookState.Swinging; i++) yield return null;
+            Assert.AreNotEqual(HookState.Swinging, hero.State);
+        }
+
+        [UnityTest]
+        public IEnumerator LeavingTheAppPausesAndSavesTheRunOnlyOnce()
+        {
+            _game.SetControl(HookControl.Button);
+            yield return null;
+            yield return Tap(Middle("Climb"));
+            yield return new WaitForSeconds(0.2f);
+            yield return Tap(Middle("Hook Button"));
+            Assert.IsTrue(_game.Run.Started);
+
+            _game.SendMessage("OnApplicationPause", true);
+            Assert.AreEqual(GameScreen.Pause, _game.Shown);
+            Assert.AreEqual(1, PlayerPrefs.GetInt(ToyGame.RunsKey), "saved, in case the phone closes the app now");
+            Assert.IsFalse(File.Exists(PlaytestLog.FilePath));
+
+            yield return null;
+            yield return Tap(Middle("End Run"));
+            Assert.AreEqual(GameScreen.Results, _game.Shown);
+            Assert.AreEqual(1, PlayerPrefs.GetInt(ToyGame.RunsKey), "the same run, not a second one");
+            Assert.AreEqual(2, File.ReadAllLines(PlaytestLog.FilePath).Length, "a header and one run");
+
+            yield return new WaitForSeconds(0.9f);
+            yield return Tap(Middle("Back To Tower"));
+            Assert.AreEqual(GameScreen.Menu, _game.Shown);
+        }
+
+        [UnityTest]
+        public IEnumerator ARunThePhoneClosedIsLoggedAtTheNextStart()
+        {
+            _game.SetControl(HookControl.Button);
+            yield return null;
+            yield return Tap(Middle("Climb"));
+            yield return new WaitForSeconds(0.2f);
+            yield return Tap(Middle("Hook Button"));
+            _game.SendMessage("OnApplicationPause", true);
+
+            Object.DestroyImmediate(_game.gameObject); // closed without a word
+            yield return SceneManager.LoadSceneAsync("Game");
+            yield return null;
+            _game = Object.FindAnyObjectByType<ToyGame>();
+            string[] log = File.ReadAllLines(PlaytestLog.FilePath);
+            Assert.AreEqual(2, log.Length, "a header and one run");
+            StringAssert.Contains(",closed,", log[1]);
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsOpenFromTheMenuAndKeepASwitch()
+        {
+            yield return Tap(Middle("Menu Settings"));
+            Assert.AreEqual(GameScreen.Settings, _game.Shown);
+            Assert.IsTrue(GameSettings.IsOn(GameSwitch.Shake), "on at first");
+            yield return Tap(Middle("Shake"));
+            Assert.IsFalse(GameSettings.IsOn(GameSwitch.Shake));
+            yield return Tap(Middle("Done"));
+            Assert.AreEqual(GameScreen.Menu, _game.Shown);
         }
     }
 }

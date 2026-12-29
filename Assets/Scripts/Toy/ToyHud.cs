@@ -3,11 +3,13 @@ using UnityEngine.UI;
 
 namespace EmberHook
 {
-    /// <summary>Flames, coins, height, chain, pot and short notes. Text only changes when its number does.</summary>
+    /// <summary>Flames, coins, height, chain, Heat, pot, boss bar and short notes. Text only changes when its number does.</summary>
     public sealed class ToyHud : MonoBehaviour
     {
         private const float NoteTime = 1.1f;
         private const float WickNoteTime = 2f;
+        private const float NoteY = -61f;
+        private const float FightNoteY = -22f; // between the bar and the ring on the lid
         private static readonly Color32 Gold = new(0xFF, 0xC1, 0x3D, 255);       // E3
         private static readonly Color32 Danger = new(0xFF, 0x3D, 0x66, 255);     // F3
 
@@ -17,15 +19,24 @@ namespace EmberHook
         [SerializeField] private Text coinText;
         [SerializeField] private Text heightText;
         [SerializeField] private Text chainText;
+        [SerializeField] private Text heatText;
         [SerializeField] private Text potText;
         [SerializeField] private Text noteText;
 
-        private int _coins, _height, _chain, _pot, _notes;
+        [Header("Boss")]
+        [SerializeField] private GameObject bossBar;
+        [SerializeField] private RectTransform bossFill;
+        [SerializeField] private float bossWidth;
+        [SerializeField] private Text bossPotText;
+        [Tooltip("Chain, Heat and pot. On a small screen they would cover the ring on the Stockpot, so a fight hides them.")]
+        [SerializeField] private GameObject middle;
+
+        private int _coins, _height, _chain, _heat, _pot, _notes;
         private float _noteLeft;
 
         public void Begin(ClimbRun run)
         {
-            _coins = _height = _chain = _pot = -1;
+            _coins = _height = _chain = _heat = _pot = -1;
             _notes = run.NoteCount;
             _noteLeft = 0f;
             noteText.text = "";
@@ -37,7 +48,14 @@ namespace EmberHook
             if (Changed(ref _coins, run.Pot.Banked)) coinText.text = _coins.ToString();
             if (Changed(ref _height, run.Height)) heightText.text = _height + " M";
             if (Changed(ref _chain, run.Hero.Chain)) chainText.text = _chain > 0 ? "X" + _chain : "";
-            if (Changed(ref _pot, run.Pot.Held)) potText.text = _pot > 0 ? "POT " + _pot : "";
+            if (Changed(ref _heat, (int)run.Heat)) heatText.text = run.Heat == Heat.Cold ? "" : run.Heat.ToString().ToUpperInvariant();
+            if (Changed(ref _pot, run.Pot.Held)) potText.text = bossPotText.text = _pot > 0 ? "POT " + _pot : "";
+
+            bool fighting = run.Fight != null;
+            bossBar.SetActive(fighting);
+            middle.SetActive(!fighting);
+            noteText.rectTransform.anchoredPosition = new Vector2(0f, fighting ? FightNoteY : NoteY);
+            if (fighting) bossFill.sizeDelta = new Vector2(Mathf.Max(1f, Mathf.Round(bossWidth * run.Fight.HealthShare)), bossFill.sizeDelta.y);
 
             if (Changed(ref _notes, run.NoteCount))
             {

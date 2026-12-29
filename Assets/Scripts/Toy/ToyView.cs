@@ -20,11 +20,13 @@ namespace EmberHook
         private const float BelowArena = 1.5f;
         private const float FrameMoveTime = 0.05f;
         private const float TurnRate = 10f;
+        private const int InFrontOfPlay = 34; // above the hero, below the front layer and the Blaze
         private const float LedgeOutline = 2f / PixelScreen.PixelsPerUnit;
 
         [SerializeField] private Camera viewCamera;
         [SerializeField] private WallLight wallLight;
         [SerializeField] private Transform walls;
+        [SerializeField] private SpriteRenderer backWall;
         [SerializeField] private WallProps props;
         [SerializeField] private HeroView hero;
         [SerializeField] private BlazeView blaze;
@@ -81,6 +83,13 @@ namespace EmberHook
             hero.Begin(run);
             blaze.Begin(run);
             _cameraY = CameraGoal(run, run.Hero.Position.y);
+        }
+
+        /// <summary>Bare bricks behind the results: everything in the shaft but the Blaze disappears.</summary>
+        public void CoverPlay(bool covered)
+        {
+            backWall.sortingOrder = covered ? InFrontOfPlay : 0;
+            frame.gameObject.SetActive(!covered);
         }
 
         public void BeforeStep(ClimbRun run) => _heroBefore = run.Hero.Position;

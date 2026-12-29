@@ -3641,6 +3641,45 @@
    "repeat": false
   },
   {
+   "file": "Interface/ui_goalbar_fill.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_icon_pause.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_icon_gear.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
    "file": "Interface/ui_pixel_k0.png",
    "fps": 0,
    "pivotX": 0.5,
@@ -3678,6 +3717,19 @@
     0
    ],
    "repeat": false
+  },
+  {
+   "file": "Menu/menu_sky.png",
+   "fps": 0,
+   "pivotX": 0,
+   "pivotY": 0,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": true
   }
  ]
 }
