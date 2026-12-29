@@ -242,6 +242,8 @@ namespace EmberHook
         [Tooltip("Height where each harder tier begins.")]
         public int[] tierStartMeters = { 0, 800, 2000 };
         [Range(0f, 1f)] public float currentTierShare = 0.7f;
+        [Tooltip("How often only the floor's own rooms may come. The rest of the time they are mixed with the shared ones.")]
+        [Range(0f, 1f)] public float ownRoomChance = 0.45f;
         public float brazierEveryMeters = 200f;
         [Tooltip("Landing on a brazier with a shorter chain does not light it.")]
         public int brazierMinChain = 3;

@@ -191,9 +191,12 @@ namespace EmberHook
         private Room Choose(int tier)
         {
             int wanted = tier == 0 || _rng.NextFloat() < _tuning.currentTierShare ? tier : _rng.NextInt(0, tier);
+            Room[] own = FloorHere.rooms;
+            // With a single own room of this tier, the same one would keep coming back.
+            bool onlyOwn = System.Array.FindAll(own, r => r.tier == wanted).Length > 1 && _rng.NextFloat() < _tuning.ownRoomChance;
             _choices.Clear();
-            AddChoices(_tuning.rooms.rooms, wanted);
-            AddChoices(FloorHere.rooms, wanted);
+            if (!onlyOwn) AddChoices(_tuning.rooms.rooms, wanted);
+            AddChoices(own, wanted);
             return _choices[_rng.NextInt(0, _choices.Count)];
         }
 

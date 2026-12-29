@@ -286,6 +286,42 @@ namespace EmberHook.Tests
         }
 
         [Test]
+        public void AFloorFavoursItsOwnRoomsButNotInTheEasyStart()
+        {
+            ClimbTuning clockwork = TestTuning.WithFirst("The Clockwork", 0, 0, 0), kitchens = Object.Instantiate(_tuning);
+            try
+            {
+                int[] falseRings = new int[2];
+                for (int chance = 0; chance < 2; chance++)
+                    for (uint seed = 0; seed < 100; seed++)
+                    {
+                        clockwork.ownRoomChance = chance;
+                        var tower = new Tower(seed, clockwork);
+                        tower.BuildTo(190f);
+                        falseRings[chance] += tower.Enemies.Count(e => e.Type == EnemyKind.FalseRing); // only in its own rooms
+                    }
+                Assert.Greater(falseRings[1], falseRings[0] * 1.5f);
+
+                for (uint seed = 0; seed < 100; seed++)
+                {
+                    Vector2[][] rings = new[] { 0f, 1f }.Select(chance =>
+                    {
+                        kitchens.ownRoomChance = chance;
+                        var tower = new Tower(seed, kitchens);
+                        tower.BuildTo(190f);
+                        return tower.Rings.Select(r => r.Position).ToArray();
+                    }).ToArray();
+                    CollectionAssert.AreEqual(rings[0], rings[1]);
+                }
+            }
+            finally
+            {
+                TestTuning.Drop(clockwork);
+                Object.DestroyImmediate(kitchens);
+            }
+        }
+
+        [Test]
         public void ACrackedLedgeIsNeverABrazier()
         {
             int found = 0;

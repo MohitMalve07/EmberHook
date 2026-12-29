@@ -529,11 +529,19 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 
 - **The medium and hard shared rooms are as hard as the old ones of their tier.** Of the easy ones, Sprite Column is the hardest room below 800 m: it costs a plain bot 0.24 flames a visit, and the worst old easy room cost 0.13.
 - **Slow players:** a bot that taps every 0.8 s does as well as before (median 1,176 m, 1% end before 800 m). At 0.9 s, 95% instead of 98% see a wick.
-- **Each floor's own rooms are rarer now**, because there are 14 shared rooms and 4 per floor, as the GDD asks: Kitchens 20% of its rooms instead of 30%, Library 24% instead of 37%, Clockwork 31% instead of 46%. So Page Moths, Bellows Imps and False Rings are rarer too. Hell Fall forced one of a floor's own rooms up to 45% of the time.
+- **Each floor favours its own rooms** (approved by the user, like Hell Fall). With 14 shared rooms and 4 per floor, a floor's own rooms, and so Page Moths, Bellows Imps and False Rings, had become rare. Now 45% of the picks come only from the floor's own rooms (`ownRoomChance`), and the rest are mixed as before. This is skipped when the floor has fewer than two own rooms of the wanted tier, or the same room would keep coming back, so the Kitchens below 800 m did not change.
+
+| Own rooms, share of a floor's rooms | Before the 8 new rooms | With them | Favoured |
+|---|---|---|---|
+| Kitchens | 30% | 20% | 29% |
+| Library | 37% | 24% | 47% |
+| Clockwork | 46% | 31% | 48% |
+
+- **What favouring costs** (800 runs for each bot): plain bots beat the first boss in 18% of runs instead of 23%, skilled ones in 29% instead of 28%. Median heights from the ground stay within 4 m. Started straight on the upper floors, plain bots get about 8% less far (Library 511 to 470 m, Clockwork 396 to 365 m), skilled ones do not (1,066 to 1,077 m, 870 to 899 m). No room is more than 15% of its floor. At a chance of 0.25 the shares are 25, 37 and 39%, and plain bots win 20%.
 - **Normal play** (400 runs for each bot): median height is the same. 78% of plain and 96 to 99% of skilled runs reach a special room, and 41 to 46% take a chest. Coins went up for skilled bots, from a median of 35 to 54 and from 22 to 45, which the prices in 4B must count in. First boss wins fell a little: 22% instead of 25% for plain bots, 28 to 30% instead of 32% for skilled ones.
 - **To confirm:** the 40 coins, the 800 to 1,000 m window, and that the Danger Room is this harsh for a player who does not fight.
 - **Not there yet:** a finished shut and open look, and a sound when the chest opens. A shut chest is only darker for now. On short screens the chain counter covers it when it first comes into view.
-- **Checks:** 207 EditMode and 14 PlayMode tests. The room checker covers all 28 rooms in every order and mirroring, still and on turning gears. With the old rooms the new code builds the same 200 towers and 60 bot runs as before. One real-time run opened the chest of the Danger Room but flew past it, took the Treasure Room's chest and beat an early boss with no errors. **Not checked:** a phone, and people.
+- **Checks:** 208 EditMode and 14 PlayMode tests. The room checker covers all 28 rooms in every order and mirroring, still and on turning gears. With the old rooms the code, before floors favoured their own, built the same 200 towers and 60 bot runs as before. One real-time run opened the chest of the Danger Room but flew past it, took the Treasure Room's chest and beat an early boss with no errors. **Not checked:** a phone, and people.
 
 ### 4B. Progression and economy
 - 5 lanterns: Tallow, Fan, Firework, Prism, Lighthouse (gets a new name, see D11). Borrowed lanterns in rooms: no room is set aside for them, so where they are lent is still to be decided.
