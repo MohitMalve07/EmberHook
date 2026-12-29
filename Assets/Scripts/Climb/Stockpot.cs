@@ -30,6 +30,7 @@ namespace EmberHook
 
         private readonly List<Blob> _blobs = new();
         private float _lidTimer;
+        private float _sheltered;
 
         public override string Name => "Stockpot";
         public override Vector2 Center => new(0f, Bottom + PotY);
@@ -66,7 +67,7 @@ namespace EmberHook
         {
             float gap = float.MaxValue;
             foreach (Blob blob in _blobs)
-                if (blob.Falling) gap = Mathf.Min(gap, Mathf.Max(0f, Shapes.BoxGap(hero, half, blob.Position, Vector2.zero) - BlobRadius));
+                if (blob.Falling && _sheltered <= 0f) gap = Mathf.Min(gap, Mathf.Max(0f, Shapes.BoxGap(hero, half, blob.Position, Vector2.zero) - BlobRadius));
             if (Warning) return gap;
             if (Attack == PotAttack.ArmSlam) gap = Mathf.Min(gap, Shapes.BoxGap(hero, half, Arm, ArmHalfSize));
             if (Attack == PotAttack.BoilOver) gap = Mathf.Min(gap, LaneGap(hero, half, ColumnTop));
@@ -80,6 +81,8 @@ namespace EmberHook
 
         protected override void StepBody(HookTarget hooked, float dt)
         {
+            // On the way to the lid or the soup he cannot dodge, and the launch throws him up into the drops.
+            _sheltered = hooked == Lid || hooked == Soup ? Tuning.bossSoupShelter : _sheltered - dt;
             _lidTimer -= dt;
             if (!Open && hooked == Soup)
             {

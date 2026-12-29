@@ -11,6 +11,8 @@ namespace EmberHook
         /// <summary>With or without a pot to pay.</summary>
         public int BraziersLit;
         public int PotsLost;
+        /// <summary>Hooks that did damage, to enemies and bosses. One that only takes a shield off is none.</summary>
+        public int Strikes;
         public int HookKills;
         public int SparkKills;
         public int HurlHits;

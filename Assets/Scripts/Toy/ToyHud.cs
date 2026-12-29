@@ -10,12 +10,16 @@ namespace EmberHook
         private const float CoinRate = 5f;
         private const float WickNoteTime = 2f;
         private const float NoteY = -61f;
+        private const float FlameRow = 13f;
         private const float FightNoteY = -22f; // between the bar and the ring on the lid
         private static readonly Color32 Gold = new(0xFF, 0xC1, 0x3D, 255);       // E3
         private static readonly Color32 Plain = new(0xFF, 0xEA, 0xCD, 255);      // W6
         private static readonly Color32 Danger = new(0xFF, 0x3D, 0x66, 255);     // F3
 
+        [Tooltip("The second half stands in a row of its own.")]
         [SerializeField] private Image[] flames;
+        [Tooltip("Moves down when a run starts with a second row of flames.")]
+        [SerializeField] private RectTransform[] belowFlames;
         [SerializeField] private Sprite flameLit;
         [SerializeField] private Sprite flameLost;
         [SerializeField] private Text coinText;
@@ -37,9 +41,15 @@ namespace EmberHook
         private int _coins, _height, _chain, _heat, _pot, _notes;
         private float _noteLeft;
         private bool _hint;
+        private bool _lowered;
 
         public void Begin(ClimbRun run)
         {
+            bool twoRows = run.MostFlames > flames.Length / 2;
+            if (twoRows != _lowered)
+                foreach (RectTransform part in belowFlames) part.anchoredPosition += (twoRows ? Vector2.down : Vector2.up) * FlameRow;
+            _lowered = twoRows;
+
             _coins = 0;
             coinText.text = "0";
             _height = _chain = _heat = _pot = -1;

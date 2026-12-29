@@ -10,6 +10,7 @@ namespace EmberHook
             _struck = enemy;
             _slow = _tuning.hitSlow;
             enemy.Claimed = false;
+            if (!enemy.Shielded) Stats.Strikes++;
             Hit(enemy);
             if (Wicks.Has(Fusion.ChainLightning))
             {

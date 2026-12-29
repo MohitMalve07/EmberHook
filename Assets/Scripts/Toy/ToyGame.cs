@@ -10,7 +10,7 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 namespace EmberHook
 {
     /// <summary>In the order of the groups in ToyGame.</summary>
-    public enum GameScreen { Menu, Climb, Pause, Settings, Results, Lanterns }
+    public enum GameScreen { Menu, Climb, Pause, Settings, Results, Lanterns, Upgrades }
 
     /// <summary>Runs the climb and decides which screen shows.</summary>
     public sealed class ToyGame : MonoBehaviour
@@ -35,7 +35,8 @@ namespace EmberHook
         [SerializeField] private EffectView effects;
         [SerializeField] private RunSounds sounds;
         [SerializeField] private TiltInput tilt;
-        [SerializeField] private LanternShop shop;
+        [SerializeField] private LanternShop lanternShop;
+        [SerializeField] private UpgradeShop upgradeShop;
 
         [Header("Screens")]
         [Tooltip("In the order of the GameScreen enum.")]
@@ -46,6 +47,8 @@ namespace EmberHook
         [SerializeField] private Button menuSettingsButton;
         [SerializeField] private Button lanternsButton;
         [SerializeField] private Button lanternsDoneButton;
+        [SerializeField] private Button upgradesButton;
+        [SerializeField] private Button upgradesDoneButton;
         [SerializeField] private Button pauseButton;
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button pauseSettingsButton;
@@ -65,6 +68,8 @@ namespace EmberHook
         private PlayerSave _before; // this run
         private PlayerSave _latest; // with it. Kept here too, so a disk that refuses loses nothing until the game closes
 
+        private ClimbTuning _raised; // the numbers of this run, with his upgrades in them
+
         public ClimbRun Run { get; private set; }
         public GameScreen Shown { get; private set; }
         /// <summary>A run is on, paused or not.</summary>
@@ -83,9 +88,12 @@ namespace EmberHook
             menuSettingsButton.onClick.AddListener(() => Show(GameScreen.Settings));
             pauseSettingsButton.onClick.AddListener(() => Show(GameScreen.Settings));
             settingsDoneButton.onClick.AddListener(CloseSettings);
-            lanternsButton.onClick.AddListener(OpenShop);
+            lanternsButton.onClick.AddListener(() => OpenShop(GameScreen.Lanterns));
+            upgradesButton.onClick.AddListener(() => OpenShop(GameScreen.Upgrades));
             lanternsDoneButton.onClick.AddListener(() => Show(GameScreen.Menu));
-            shop.Chosen += Choose;
+            upgradesDoneButton.onClick.AddListener(() => Show(GameScreen.Menu));
+            lanternShop.Chosen += kind => Keep(_latest.With(kind, tuning));
+            upgradeShop.Chosen += kind => Keep(_latest.With(kind, tuning));
             _latest = SaveFile.Load();
             LogPendingRow(); // from a run the phone closed
             NewRun();
@@ -107,6 +115,11 @@ namespace EmberHook
             TouchSimulation.Disable();
 #endif
             EnhancedTouchSupport.Disable();
+        }
+
+        private void OnDestroy()
+        {
+            if (_raised != null) Destroy(_raised);
         }
 
         private void OnApplicationPause(bool paused)
@@ -162,20 +175,26 @@ namespace EmberHook
 
         private void CloseSettings() => Show(_playing ? GameScreen.Pause : GameScreen.Menu);
 
-        private void OpenShop()
+        private void OpenShop(GameScreen which)
         {
-            shop.Fill(_latest);
-            Show(GameScreen.Lanterns);
+            FillShops();
+            Show(which);
         }
 
-        private void Choose(LanternKind kind)
+        private void FillShops()
         {
-            PlayerSave next = _playing ? null : _latest.With(kind, tuning);
-            if (next == null) return;
+            lanternShop.Fill(_latest);
+            upgradeShop.Fill(_latest);
+        }
+
+        /// <param name="next">The save after a purchase or a pick. Null when he could not.</param>
+        private void Keep(PlayerSave next)
+        {
+            if (_playing || next == null) return;
             _latest = next;
             SaveFile.Write(_latest);
-            NewRun(); // the run that waits still had the old lantern, and would save the old coins
-            shop.Fill(_latest);
+            NewRun(); // the run that waits still had the old things, and would save the old coins
+            FillShops();
         }
 
         /// <summary>Escape, which is also Android's back button.</summary>
@@ -184,14 +203,16 @@ namespace EmberHook
             if (Shown == GameScreen.Climb) Pause();
             else if (Shown == GameScreen.Pause) Resume();
             else if (Shown == GameScreen.Settings) CloseSettings();
-            else if (Shown == GameScreen.Lanterns) Show(GameScreen.Menu);
+            else if (Shown is GameScreen.Lanterns or GameScreen.Upgrades) Show(GameScreen.Menu);
             else if (Shown == GameScreen.Results && ScreenOf(GameScreen.Results).interactable) Show(GameScreen.Menu);
         }
 
         private void NewRun()
         {
             _before = _latest;
-            Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), tuning, _before.lanterns, _before.runs < tuning.openingRuns, _before.Carried, _before.NotOwned());
+            if (_raised != null) Destroy(_raised);
+            _raised = Upgrades.Raise(tuning, _before);
+            Run = new ClimbRun((uint)Guid.NewGuid().GetHashCode(), _raised, _before.lanterns, _before.runs < tuning.openingRuns, _before.Carried, _before.NotOwned());
             view.Begin(Run);
             stockpot.Begin(Run);
             hud.Begin(Run);
@@ -217,7 +238,7 @@ namespace EmberHook
         {
             _latest = _before.After(Run, tuning);
             SaveFile.Write(_latest);
-            PlayerPrefs.SetString(PendingKey, PlaytestLog.Row(Run, _latest.runs, _latest.Carried, $"Tilt {tilt.Level + 1}", cause, _waitBefore));
+            PlayerPrefs.SetString(PendingKey, PlaytestLog.Row(Run, _latest, $"Tilt {tilt.Level + 1}", cause, _waitBefore));
             PlayerPrefs.Save();
             return _latest.lanterns;
         }
@@ -240,7 +261,7 @@ namespace EmberHook
             if (next == GameScreen.Results) effects.Clear();
             if (next == GameScreen.Menu) sounds.ShowMenu();
             else if (_playing) sounds.Hold(next != GameScreen.Climb);
-            menuBackdrop.SetActive(next is GameScreen.Menu or GameScreen.Lanterns || next == GameScreen.Settings && !_playing);
+            menuBackdrop.SetActive(next is GameScreen.Menu or GameScreen.Lanterns or GameScreen.Upgrades || next == GameScreen.Settings && !_playing);
             foreach (GameScreen screen in Enum.GetValues(typeof(GameScreen)))
             {
                 CanvasGroup group = ScreenOf(screen);

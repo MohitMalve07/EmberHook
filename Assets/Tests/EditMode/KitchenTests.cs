@@ -329,6 +329,30 @@ namespace EmberHook.Tests
         }
 
         [Test]
+        public void SoupDropsMissHimOnTheRopeToThePotAndAMomentAfter()
+        {
+            var half = new Vector2(0.3f, 0.55f);
+            var boss = new Stockpot(0f, _tuning);
+            Vector2 hero = boss.Soup.Position + Vector2.down * 2f;
+            while (boss.Blobs.Count == 0) boss.Step(hero, null, Dt);
+            foreach (HookTarget part in new[] { boss.Lid, boss.Soup })
+            {
+                Assert.IsTrue(Hit(new HookTarget(hero, TargetKind.Ring)), "a rope to a ring does not help");
+                Assert.IsFalse(Hit(part));
+                float after = 0f;
+                while (!Hit(null)) after += Dt;
+                Assert.AreEqual(_tuning.bossSoupShelter, after, 2f * Dt);
+            }
+
+            bool Hit(HookTarget hooked)
+            {
+                foreach (Stockpot.Blob blob in boss.Blobs) (blob.Position, blob.Velocity) = (hero, Vector2.down);
+                boss.Step(hero, hooked, Dt);
+                return boss.Gap(hero, half) <= 0f;
+            }
+        }
+
+        [Test]
         public void BoilOverReachesTheUpperRingsButNotTheSoup()
         {
             var half = new Vector2(0.3f, 0.55f);

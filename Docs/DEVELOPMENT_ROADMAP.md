@@ -200,7 +200,7 @@ For comparison, the GDD expects 550 m and 88 coins for a new player, 1,050 m and
 - Topple pays 3 coins for the first enemy, 6 for the second, 9 for the third. The coins go into the pot, like Singed coins.
 - A secret door pays 25 coins straight to the bank. It shows only at White heat and inside the inner light ring, and only then can it be hooked.
 - Arena rings add nothing to the pot, or waiting in the arena would earn coins forever.
-- Soup hurts only while it falls. It leaves the pot right where the hero strikes, so hurting on the way up could not be dodged.
+- Soup hurts only while it falls. It leaves the pot right where the hero strikes, so hurting on the way up could not be dodged. Since phase 4B it does not hurt on the rope to the lid or the soup either.
 - Warnings: 0.6 s for Soup Lob, 0.7 s for Arm Slam, 0.9 s for Boil Over, divided by 1.25 below 45% health.
 - A fallen lantern left inside the arena waits just below it.
 - Bowling Ball: the thrown enemy defeats everything it touches, shields too, and never bounces aside.
@@ -220,7 +220,7 @@ For comparison, the GDD expects 550 m and 88 coins for a new player, 1,050 m and
 
 The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, and a regular one 1,050 m and 46%.
 
-- **The boss fight takes 24 to 30 s**, a little over the GDD's 20 to 25 s, and costs a bot 2 to 4 flames. Most hits are Soup Lob. People should do better, but only a playtest can show it.
+- (Milder since phase 4B, see "Soup drops at the Stockpot".) **The boss fight takes 24 to 30 s**, a little over the GDD's 20 to 25 s, and costs a bot 2 to 4 flames. Most hits are Soup Lob. People should do better, but only a playtest can show it.
 - **Careful play does not beat the boss much more often than mashing.** The masher wins 10%, the regular and quick bots 8%, the steady one 28%. Watch this in playtests.
 - **Coins are still generous:** 427 for the regular bot against the GDD's 243.
 - **Very slow players die early.** A bot that taps once a second, instead of every 0.8 s, loses all flames to the Blaze after 10 to 14 s and never sees a wick. Between hooks the hero stays above the last ring for only 0.9 s. Watch this at Gate 3 before changing the Blaze.
@@ -230,7 +230,7 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 - The theft can say "STOLEN: 0" when the pot is empty.
 - **Live check:** two real-time keyboard runs with a wick, a topple, the theft and two whole boss fights, no errors, 17 ms a frame. They used 12 flames and an early boss. The fight at 1,100 m with 3 flames was played only by the bots above.
 
-**Playtest log:** `playtest_log_3.csv`, since the lanterns `playtest_log_4.csv`, which also names the lantern picked and those borrowed. `run_number`, `wick_rows_seen` and `opening` answer Gate 3.
+**Playtest log:** `playtest_log_3.csv`, since the lanterns `playtest_log_4.csv`, which also names the lantern picked and those borrowed, and since the upgrades `playtest_log_5.csv` with the levels bought. `run_number`, `wick_rows_seen` and `opening` answer Gate 3.
 
 ### 3B. Art and animation
 - New Pixel-Core generator at `D:\Unity Projects\Pixel-core\emberhook-generator`, based on the Dungeoneers one. That already enforces a locked 32-color palette and no soft transparency.
@@ -608,7 +608,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 
 ### 4B. Progression and economy
 - 5 lanterns: Tallow, Fan, Firework, Prism, Bullseye, and borrowed lanterns in rooms. **Done, see "The lanterns".**
-- 8 upgrades, each unlocked by using what it improves: Coin Magnet, Spark Power, Extra Flame, Long Arm, Hard Hitter, Heavy Throw, Deep Pot, Warm Start.
+- 8 upgrades, each unlocked by using what it improves: Coin Magnet, Spark Power, Extra Flame, Long Arm, Hard Hitter, Heavy Throw, Deep Pot, Warm Start. **Done, see "The upgrades".**
 - Lantern mastery and starting wicks, priced after measuring real income from Phase 3.
 - Full save with versioning, backup and damage recovery. **Done, see "The save file".**
 - Economy simulation: the shop costs about 45,000 coins, or about 185 regular runs.
@@ -620,7 +620,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **When it saves:** at the end of a run and when the player leaves the app. A run counts once, however often it is saved.
 - **A full disk** loses nothing while the game stays open: the next write has everything.
 - **Versions:** the file has a version number, and a field that an older save lacks starts at its default. The run count and lanterns of older test builds are taken over.
-- **Not there yet:** what unlocks the upgrades (a chain of 5, three braziers in one run and so on) is not recorded until the upgrades exist. If the app is killed in the middle of a run without being left first, that run is lost.
+- **Not there yet:** if the app is killed in the middle of a run without being left first, that run is lost.
 - **Checks:** 246 EditMode and 18 PlayMode tests, with cut, empty and altered files, both copies damaged, a disk that refuses, and an app closed in the middle of a run. A real-time run was left and continued: 39 coins saved when leaving, 104 at the end, one run counted. **Not checked:** a phone.
 
 **The lanterns** (29 December 2026)
@@ -649,6 +649,62 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - The results screen does not say when a run unlocked a lantern.
 
 **Checks:** 259 EditMode and 19 PlayMode tests. One of them buys a lantern before the first climb, climbs, closes the game and finds it still owned and paid. A bench of 400 towers for each floor found a place to hang one in 398, 400 and 393 of them. In a real-time run a bought Fan was swapped for a lent Prism and came back on the next floor, two bosses were beaten, and there were no errors. The shop was looked at on a short and a tall screen. **Not checked:** a phone, people, and whether the prices fit real income.
+
+**The upgrades** (29 December 2026)
+
+| Upgrade | One level | Levels | Prices | For sale after |
+|---|---|---|---|---|
+| Coin Magnet | coins fly to him from 0.45 units farther | 4 | 60, 110, 210, 400 | start |
+| Spark Power | +8% spark damage | 5 | 90, 180, 360, 720, 1,450 | start |
+| Extra Flame | +1 flame | 3 | 150, 420, 1,200 | start |
+| Long Arm | +0.3 hook reach | 4 | 100, 200, 400, 800 | a chain of 5 |
+| Hard Hitter | +1 strike damage | 4 | 100, 200, 400, 800 | 10 strikes in one run |
+| Heavy Throw | the Blaze drops 0.5 units more | 4 | 120, 240, 480, 950 | 3 hurled in one run |
+| Deep Pot | +8% on every pot | 5 | 130, 270, 550, 1,120, 2,300 | 3 braziers lit in one run |
+| Warm Start | a run begins with a chain of 3, Warm Heat | 1 | 3,000 | White heat |
+
+- **Prices:** the first and last are the GDD's, the steps between grow evenly. With the lanterns they cost 21,960 coins. The GDD says about 22,000.
+- **The shop:** an Upgrades button next to Lanterns in the menu. One tap buys a level. A locked one says what to do for it.
+- **How it works:** each run gets its own copy of the numbers with his levels in it. The upgrades alone change nothing for a player without them: 250 bot runs came out the same. The change to the soup drops below does.
+- **What counts:** a strike is a hook that does damage, to an enemy or a boss. Taking off a shield is none, and neither is a False Ring. The part of a coin that a small Deep Pot cannot pay goes on top of the next pot.
+- **Six flames** stand in two rows of three.
+
+**Measured with bots** (440 runs each, at full level):
+
+| Upgrade | Height, plain / skilled | Coins on average, plain / skilled |
+|---|---|---|
+| None | 1,062 / 1,091 m | 206 / 187 |
+| Coin Magnet | same | 223 / 206 |
+| Spark Power | 1,068 / 1,105 m | 214 / 195 |
+| Extra Flame | 1,513 / 1,667 m | 325 / 311 |
+| Long Arm | 1,093 / 1,180 m | 162 / 182 |
+| Hard Hitter | 1,068 / 1,105 m | 214 / 202 |
+| Heavy Throw | 1,062 / 1,092 m | 206 / 193 |
+| Deep Pot | same | 267 / 245 |
+| Warm Start | 1,080 / 1,093 m | 224 / 197 |
+| All | 1,557 / 1,844 m | 377 / 477 |
+
+Boss fights, skilled bot, median of 60 runs for each boss (Stockpot, Overdue, Regulator): 30, 23, 25 s without, 25, 22, 22 s with full Spark Power, 18, 15, 17 s with full Hard Hitter.
+
+**Soup drops at the Stockpot** (changed after the upgrades)
+
+- **The problem:** with a longer reach he stays up at the pot's mouth, right where the drops fall back. They hit him there twice as often, and on the rope to the soup, where he cannot dodge, nine times as often. Bots that tap slowly (every 0.5 to 0.8 s) won 32% of the fights with the full Long Arm and 40% without, and 29% instead of 52% when they tapped at an even beat. The Long Rope wick did the same.
+- **The change:** falling soup cannot hurt him while his rope is on the lid or the soup, nor for 0.1 s after. The arm and the hot lanes still can.
+- **Now** (uneven taps): slow tappers win 74% with the full Long Arm and 73% without. Bots that time their catches win 64% either way. The other two bosses are not harder with a longer reach either.
+- **The Stockpot is easier for everyone:** plain bots win 71% instead of 40%, and lose 1.5 flames instead of 2.2. The fight takes as long as before.
+
+**To confirm:**
+- **The Stockpot is easier now**, see above. If it is too easy for people, the shelter can end with the rope: `bossSoupShelter` 0.01 instead of 0.1 (not 0, which turns it off). Then plain bots win 56% without and 58% with the full Long Arm, slow tappers 57% and 52%.
+- **Drops pass through him on the rope** with no sign of it on the screen. One that was very close as he hooks may even count as Singed.
+- **Long Arm still brings fewer coins** to bots, because longer ropes mean fewer hooks and so smaller pots.
+- **Spark Power's first levels do almost nothing outside boss fights.** With the Tallow a Soot Sprite takes 2 or 3 sparks at every level, and a bare guard needs one spark less only from level 3 or 4 on.
+- **Hard Hitter** matters for guards and bosses only. Everything else falls to one hook already. The last level is for bosses.
+- **Extra Flame is by far the strongest**, and all three levels cost only 1,770 coins.
+- **Heavy Throw** works (each meal drops the Blaze 3.5 units instead of 1.5), but changes no result for bots. The Blaze hurts them only once in 10 to 20 km.
+- **A quick double tap buys two levels** when he has the coins. There is no second question and no way back.
+- Nothing tells the player after a run that a new upgrade is for sale.
+
+**Checks:** 280 EditMode and 20 PlayMode tests. In a real-time run with everything bought, before the change to the soup drops, two bosses were beaten, the coins added up and there were no errors. The shop, the menu and four and six flames were looked at on a short and a tall screen. **Not checked:** a phone, people, and whether the prices fit real income.
 
 ### 4C. Ads, purchase and measurement
 - 5 opt-in rewarded ads with GDD caps: Second Wind, Double Coins, Head Start, Lantern Loan, Night Crate.
@@ -716,7 +772,7 @@ None of these block Phase 0 or Phase 1.
 | D5 | Boss attack patterns | Phase 3 for the Stockpot, Phase 4 for the rest | **Decided for The Regulator:** falling weights and a pendulum, then three feathers below 45% health. **Decided for the Stockpot:** Soup Lob and Arm Slam, then Boil Over below 45% health. **Decided for The Overdue:** loose pages and a dive, then a page storm below 45% |
 | D6 | Fish Audio's role and plan | Phase 3 | Its public API lists no music or sound effect endpoint, and Hell Fall's notes say the free plan is non-commercial. Use it only for creature voices on a paid plan, or not at all. 3D did not need it |
 | D7 | How often do wick choices appear? | Phase 4 | **Decided:** one row per floor (300, 1,900 and 3,500 m). With half of a pair burning, the next row always offers the other half |
-| D8 | Middle upgrade levels, mastery and starting wick prices | Phase 4 | Set them from Phase 3 income data |
+| D8 | Middle upgrade levels, mastery and starting wick prices | Phase 4 | Upgrade levels: for now each step grows by the same factor between the GDD's two prices. Mastery and starting wicks: set them from income data |
 | D9 | Ad, purchase and measurement services | Phase 4 | Choose together, since they share consent rules |
 | D10 | Store accounts and permanent app ID | Phase 4 | The ID cannot change after the first upload |
 | D11 | "Lighthouse" is both a lantern and a fusion | Phase 4 | **Decided:** the fusion keeps the name. The lantern is the Bullseye |

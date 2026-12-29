@@ -107,6 +107,7 @@ namespace EmberHook.Tests
             Assert.IsEmpty(save.lanterns);
             Assert.AreEqual(LanternKind.Tallow, save.Carried);
             Assert.AreEqual(4, save.NotOwned().Count, "a save from before the lanterns");
+            Assert.AreEqual((0, false), (save.Level(UpgradeKind.WarmStart, TestTuning.Load()), save.IsOpen(UpgradeKind.WarmStart, TestTuning.Load())));
         }
 
         [Test]

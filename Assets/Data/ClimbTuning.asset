@@ -97,6 +97,34 @@ MonoBehaviour:
   sparkRange: 12
   warmFireRate: 1.15
   brightFireRate: 1.3
+  upgrades:
+  - perLevel: 0.45
+    needs: 0
+    prices: 3c0000006e000000d200000090010000i
+  - perLevel: 0.08
+    needs: 0
+    prices: 5a000000b400000068010000d0020000aa050000i
+  - perLevel: 1
+    needs: 0
+    prices: 96000000a4010000b0040000i
+  - perLevel: 0.3
+    needs: 5
+    prices: 64000000c80000009001000020030000i
+  - perLevel: 1
+    needs: 10
+    prices: 64000000c80000009001000020030000i
+  - perLevel: 0.5
+    needs: 3
+    prices: 78000000f0000000e0010000b6030000i
+  - perLevel: 0.08
+    needs: 3
+    prices: 820000000e0100002602000060040000fc080000i
+  - perLevel: 3
+    needs: 1
+    prices: b80b0000i
+  potBonus: 0
+  coinMagnet: 0
+  startChain: 0
   strikeDamage: 4
   hookKillTime: 1
   hurlSpeed: 12
@@ -152,6 +180,7 @@ MonoBehaviour:
   bossAngrySpeed: 1.25
   bossAttackEvery: 2.4
   bossLobWarning: 0.6
+  bossSoupShelter: 0.1
   bossSlamWarning: 0.7
   bossSlamTime: 0.45
   bossBoilWarning: 0.9

@@ -50,7 +50,7 @@ namespace EmberHook
 
     public sealed class LooseCoin
     {
-        /// <summary>The Magnet Tip has it. It flies to the hero and cannot be lost.</summary>
+        /// <summary>A magnet has it. It flies to the hero and cannot be lost.</summary>
         public bool Pulled;
         public Vector2 Position;
         public Vector2 Velocity;
@@ -102,7 +102,7 @@ namespace EmberHook
         public Tower Tower { get; }
         public Climber Hero { get; }
         public Blaze Blaze { get; }
-        public CoinPot Pot { get; } = new();
+        public CoinPot Pot { get; }
         public SparkGun Lantern { get; }
         public RunStats Stats { get; } = new();
         public WickSet Wicks { get; }
@@ -159,6 +159,7 @@ namespace EmberHook
             _tuning = tuning;
             _startY = tuning.heroHalfHeight;
             Flames = MostFlames = tuning.flames;
+            Pot = new CoinPot(tuning.potBonus);
             Opening = opening;
             Tower = new Tower(seed, tuning, opening);
             Wicks = new WickSet(seed);
@@ -323,6 +324,7 @@ namespace EmberHook
                     _slow = _tuning.hitSlow;
                     break;
                 case TargetKind.BossWeakPoint:
+                    Stats.Strikes++;
                     Pot.HookEnemy(Hero.Chain);
                     _slow = _tuning.hitSlow;
                     if (Tower.Boss.Damage(_tuning.strikeDamage)) WinFight();
@@ -375,17 +377,22 @@ namespace EmberHook
                 coin.Velocity.y -= _tuning.gravity * StepTime;
                 coin.Position += coin.Velocity * StepTime;
                 bool rising = coin.Velocity.y > Hero.LaunchSpeed - 2f; // let them burst out before they can be caught
-                bool caught = !rising && Vector2.Distance(coin.Position, Hero.Position) <= _tuning.coinPickupRadius;
+                float gap = Vector2.Distance(coin.Position, Hero.Position);
+                bool caught = !rising && gap <= _tuning.coinPickupRadius;
                 if (caught) Pot.Bank(1);
-                if (caught || coin.Position.y < Blaze.Y) _coins.RemoveAt(i);
+                else coin.Pulled = !rising && gap <= _tuning.coinPickupRadius + _tuning.coinMagnet;
+                if (caught || !coin.Pulled && coin.Position.y < Blaze.Y) _coins.RemoveAt(i);
             }
 
             if (Heat < Heat.Bright) return;
             for (int i = Tower.HiddenCoins.Count - 1; i >= 0; i--)
             {
-                if (Vector2.Distance(Tower.HiddenCoins[i], Hero.Position) > _tuning.coinPickupRadius) continue;
+                Vector2 at = Tower.HiddenCoins[i];
+                float gap = Vector2.Distance(at, Hero.Position);
+                if (gap > _tuning.coinPickupRadius + _tuning.coinMagnet) continue;
                 Tower.TakeHiddenCoin(i);
-                Pot.Bank(1);
+                if (gap <= _tuning.coinPickupRadius) Pot.Bank(1);
+                else _coins.Add(new LooseCoin { Position = at, Pulled = true });
             }
         }
 

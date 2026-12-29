@@ -116,6 +116,20 @@ namespace EmberHook
         public float warmFireRate = 1.15f;
         public float brightFireRate = 1.3f;
 
+        [Header("Upgrades")]
+        [Tooltip("In the order of the UpgradeKind enum. The first and last prices are the GDD's, each step between them grows by the same factor.")]
+        public UpgradeNumbers[] upgrades =
+        {
+            new(0.45f, 0, 60, 110, 210, 400), new(0.08f, 0, 90, 180, 360, 720, 1450), new(1f, 0, 150, 420, 1200), new(0.3f, 5, 100, 200, 400, 800),
+            new(1f, 10, 100, 200, 400, 800), new(0.5f, 3, 120, 240, 480, 950), new(0.08f, 3, 130, 270, 550, 1120, 2300), new(3f, 1, 3000)
+        };
+        [Tooltip("Share added to every pot. Only the Deep Pot raises it.")]
+        public float potBonus;
+        [Tooltip("Units past the pickup radius from which coins fly to him. Only the Coin Magnet raises it.")]
+        public float coinMagnet;
+        [Tooltip("The chain a run begins with. Only the Warm Start raises it.")]
+        public int startChain;
+
         [Header("Hooking enemies")]
         public int strikeDamage = 4;
         [Tooltip("A kill this soon after hooking the enemy still counts as a hook kill.")]
@@ -203,6 +217,8 @@ namespace EmberHook
         public float bossAngrySpeed = 1.25f;
         public float bossAttackEvery = 2.4f;
         public float bossLobWarning = 0.6f;
+        [Tooltip("Falling soup cannot hurt him while his rope is on the lid or the soup, nor for this long after.")]
+        public float bossSoupShelter = 0.1f;
         public float bossSlamWarning = 0.7f;
         public float bossSlamTime = 0.45f;
         public float bossBoilWarning = 0.9f;

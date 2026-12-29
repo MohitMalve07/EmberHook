@@ -462,11 +462,32 @@ namespace EmberHook.Tests
             yield return Tap(Middle("Pause"));
             yield return Tap(Middle("End Run"));
             int earned = _game.Run.Pot.Banked;
-            StringAssert.EndsWith(",Fan,", File.ReadAllLines(PlaytestLog.FilePath).Last());
+            StringAssert.EndsWith(",Fan,,", File.ReadAllLines(PlaytestLog.FilePath).Last());
 
             yield return Restart();
             Assert.AreEqual((50 + earned, LanternKind.Fan), (SaveFile.Load().coins, SaveFile.Load().Carried));
             Assert.AreEqual(LanternKind.Fan, _game.Run.Lantern.Kind);
+        }
+
+        [UnityTest]
+        public IEnumerator AFlameBoughtInTheShopIsThereInTheNextRunAndStaysPaid()
+        {
+            SaveFile.Write(new PlayerSave { coins = 200, runs = 5 });
+            yield return Restart();
+            yield return Tap(Middle("Upgrades"));
+            Assert.AreEqual(GameScreen.Upgrades, _game.Shown);
+            yield return Tap(Middle("LongArm Button"));
+            Assert.AreEqual(200, SaveFile.Load().coins, "not earned yet");
+            yield return Tap(Middle("ExtraFlame Button"));
+            yield return Tap(Middle("ExtraFlame Button"));
+            Assert.AreEqual(50, SaveFile.Load().coins, "the second level costs more than he has");
+            yield return Tap(Middle("Upgrades Done"));
+            yield return Tap(Middle("Climb"));
+            Assert.AreEqual((4, 4), (_game.Run.Flames, _game.Run.MostFlames));
+            Assert.AreEqual(4, Enumerable.Range(1, 6).Count(i => GameObject.Find("Flame " + i).GetComponent<UnityEngine.UI.Image>().enabled));
+
+            yield return Restart();
+            Assert.AreEqual((50, 4), (SaveFile.Load().coins, _game.Run.Flames));
         }
 
         private IEnumerator Restart()

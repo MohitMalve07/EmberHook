@@ -21,6 +21,11 @@ namespace EmberHook
         /// <summary>The lantern he picked. Ask Carried instead.</summary>
         public LanternKind picked;
 
+        /// <summary>Levels in the order of the UpgradeKind enum. It may be shorter than the enum. Ask Level instead.</summary>
+        public List<int> upgrades = new();
+        /// <summary>The upgrades he earned the right to buy.</summary>
+        public List<UpgradeKind> earned = new();
+
         public LanternKind Carried => Owns(picked) ? picked : LanternKind.Tallow;
 
         public bool Owns(LanternKind kind) => kind == LanternKind.Tallow || bought.Contains(kind);
@@ -36,6 +41,19 @@ namespace EmberHook
             return kinds;
         }
 
+        public int Level(UpgradeKind kind, ClimbTuning tuning) =>
+            (int)kind < upgrades.Count ? Mathf.Clamp(upgrades[(int)kind], 0, tuning.upgrades[(int)kind].prices.Length) : 0;
+
+        public bool IsOpen(UpgradeKind kind, ClimbTuning tuning) => tuning.upgrades[(int)kind].needs == 0 || earned.Contains(kind);
+
+        public bool IsFull(UpgradeKind kind, ClimbTuning tuning) => Level(kind, tuning) == tuning.upgrades[(int)kind].prices.Length;
+
+        /// <summary>Of the next level. There must be one.</summary>
+        public int Price(UpgradeKind kind, ClimbTuning tuning) => tuning.upgrades[(int)kind].prices[Level(kind, tuning)];
+
+        public bool CanBuy(UpgradeKind kind, ClimbTuning tuning) =>
+            IsOpen(kind, tuning) && !IsFull(kind, tuning) && coins >= Price(kind, tuning);
+
         // Each change makes a new save, so the one from before a run stays as it was.
 
         /// <summary>With one more run on top. Counted from the save before that run, so it may be asked again as the run goes on.</summary>
@@ -46,6 +64,9 @@ namespace EmberHook
             next.bestHeight = Mathf.Max(bestHeight, run.Height);
             next.runs++;
             next.lanterns = FallenLanterns.AfterRun(lanterns, run.Height, run.Pot.Banked, tuning);
+            next.earned = new List<UpgradeKind>(earned);
+            foreach (UpgradeKind kind in Upgrades.All)
+                if (!IsOpen(kind, tuning) && Upgrades.Earned(kind, run, tuning)) next.earned.Add(kind);
             return next;
         }
 
@@ -60,6 +81,19 @@ namespace EmberHook
             if (!buys) return next;
             next.coins -= tuning.lanterns[(int)kind].price;
             next.bought = new List<LanternKind>(bought) { kind };
+            return next;
+        }
+
+        /// <summary>With one more level of an upgrade.</summary>
+        /// <returns>Null when he cannot buy it.</returns>
+        public PlayerSave With(UpgradeKind kind, ClimbTuning tuning)
+        {
+            if (!CanBuy(kind, tuning)) return null;
+            var next = (PlayerSave)MemberwiseClone();
+            next.coins -= Price(kind, tuning);
+            next.upgrades = new List<int>(upgrades);
+            while (next.upgrades.Count <= (int)kind) next.upgrades.Add(0);
+            next.upgrades[(int)kind] = Level(kind, tuning) + 1;
             return next;
         }
     }

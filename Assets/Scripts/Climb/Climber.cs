@@ -93,6 +93,7 @@ namespace EmberHook
             _tuning = tuning;
             Position = position;
             Reach = tuning.hookReach;
+            Chain = tuning.startChain;
             LaunchSpeed = tuning.launchSpeed;
             Grounded = true;
         }
