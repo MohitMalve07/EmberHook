@@ -49,7 +49,7 @@ All 13 findings below are fixed. No new kinds of art and no change to the rules 
 
 ## Not made yet, and not part of this
 
-- Title art and app icon: wait for the name check (D2).
-- Lit windows on the tower and the furious Blaze: Phase 5.
+- App icon: waits for the name check (D2). Title art was drawn on 30 December 2026 as one sprite, so another name only needs other letters.
+- The furious Blaze: Phase 5. The windows light up since 30 December 2026, see `DEVELOPMENT_ROADMAP.md`.
 - Purple ad buttons: in the code, switched off.
 - The Storm Spire: Phase 5.

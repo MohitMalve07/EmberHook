@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace EmberHook
@@ -8,10 +9,13 @@ namespace EmberHook
         public readonly string Words;
         /// <summary>0 to 1.</summary>
         public readonly float Share;
+        /// <summary>In meters. 0 for a boss whose arena he reached.</summary>
+        public readonly int At;
 
-        private NextGoal(string words, float share)
+        private NextGoal(string words, float share, int at = 0)
         {
             Words = words;
+            At = at;
             Share = Mathf.Clamp01(share);
         }
 
@@ -19,7 +23,8 @@ namespace EmberHook
         /// <param name="boss">The last one the tower built. Null before the first.</param>
         public static NextGoal For(int height, Boss boss, bool fighting, ClimbTuning tuning)
         {
-            if (fighting) return new NextGoal("BEAT THE " + boss.Name.ToUpperInvariant(), 1f - boss.HealthShare);
+            bool atTheDoor = boss != null && !boss.Beaten && height >= Mathf.RoundToInt(boss.Bottom * tuning.metersPerUnit);
+            if (fighting || atTheDoor) return new NextGoal("BEAT THE " + boss.Name.ToUpperInvariant(), 1f - boss.HealthShare);
 
             int wicks = Above(height, tuning.firstWickMeters, tuning.floorMeters);
             // Its arena starts at the first room edge past the planned height, so ask the one already built.
@@ -28,8 +33,8 @@ namespace EmberHook
                 : Above(height, tuning.bossMeters, tuning.floorMeters);
             string name = tuning.FloorAt(fight).boss.ToString().ToUpperInvariant();
             return wicks < fight
-                ? new NextGoal($"WICKS AT {wicks} M", (float)height / wicks)
-                : new NextGoal($"THE {name} AT {fight} M", (float)height / fight);
+                ? new NextGoal(FormattableString.Invariant($"WICKS AT {wicks:N0} M"), (float)height / wicks, wicks)
+                : new NextGoal(FormattableString.Invariant($"THE {name} AT {fight:N0} M"), (float)height / fight, fight);
         }
 
         private static int Above(int height, float first, float every) =>

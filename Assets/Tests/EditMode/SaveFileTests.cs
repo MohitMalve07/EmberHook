@@ -118,7 +118,7 @@ namespace EmberHook.Tests
             Assert.IsNull(poor.With(LanternKind.Fan, tuning));
             Assert.IsNull(new PlayerSave { coins = 9999, bestHeight = 199 }.With(LanternKind.Fan, tuning));
 
-            var before = new PlayerSave { coins = 300, bestHeight = 200 };
+            var before = new PlayerSave { coins = 300, bestHeight = 200, windows = { 0 } }; // its window is paid already
             PlayerSave bought = before.With(LanternKind.Fan, tuning);
             Assert.AreEqual((50, LanternKind.Fan), (bought.coins, bought.Carried));
             Assert.AreEqual((300, false), (before.coins, before.Owns(LanternKind.Fan)), "the save from before stays as it was");

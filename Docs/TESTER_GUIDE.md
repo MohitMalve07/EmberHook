@@ -1,6 +1,6 @@
 # Hook & Ember: guide for testers
 
-Climb a tower with a hook. A living fire, the Blaze, climbs after you. This is a test version: 3 floors, 3 bosses, 5 lanterns, 8 upgrades. There are no ads and nothing to buy with money.
+Climb a tower with a hook. A living fire, the Blaze, climbs after you. This is a test version: 3 floors, 3 bosses, 5 lanterns, 8 upgrades, 8 climbers to unlock, 40 windows to light and 3 tasks a day. There are no ads and nothing to buy with money.
 
 ## Install (Android)
 
@@ -18,7 +18,8 @@ Climb a tower with a hook. A living fire, the Blaze, climbs after you. This is a
 ## Please play
 
 1. At least 5 runs, without reading more than this page.
-2. Then spend your coins under LANTERNS and UPGRADES, and play 5 more.
+2. Then spend your coins under LANTERNS and UPGRADES, look at GOALS, and play 5 more.
+3. If you can, open the game again on another day. GOALS has new tasks then.
 
 ## Then tell us
 
@@ -29,7 +30,8 @@ Climb a tower with a hook. A living fire, the Blaze, climbs after you. This is a
 5. What ended most of your runs? Did it feel fair?
 6. Did you reach the Stockpot (1,100 m)? Was it clear what hurts you and when to hit it?
 7. Tilting: too slow, too fast, tiring?
-8. Your best height, your phone model, and anything that stuttered, looked wrong or got hot.
+8. After a run, did you know what to try next? Did you look at GOALS on your own?
+9. Your best height, your phone model, and anything that stuttered, looked wrong or got hot.
 
 A screen recording of one run helps more than anything else.
 

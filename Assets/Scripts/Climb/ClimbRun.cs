@@ -90,6 +90,7 @@ namespace EmberHook
         private bool _nearMiss;
         private float _singedWait;
         private int _firesLit;
+        private int _hurtsBeforeFight;
         private bool _candleSpent;
         private bool _stolen;
         private int _floor;
@@ -269,6 +270,7 @@ namespace EmberHook
             StepWicks();
             CountSkippedLedges();
             Height = Mathf.Max(Height, Mathf.FloorToInt((Hero.Position.y - _startY) * _tuning.metersPerUnit));
+            if (Stats.Hurts == 0) Stats.UnhurtMeters = Height;
             if (_tuning.FloorNumber(Height) > _floor)
             {
                 _floor = _tuning.FloorNumber(Height);
@@ -411,7 +413,9 @@ namespace EmberHook
             if (Pot.Held == 0 || shortFuse && !ignites) return;
             if (ignites) Stats.PotsAtBraziers++;
             else Stats.PotsAtLedges++;
-            Tell(ignites ? NoteKind.Brazier : NoteKind.Banked, Pot.Pay(!ignites ? 1 : shortFuse ? 4 : 2));
+            int paid = Pot.Pay(!ignites ? 1 : shortFuse ? 4 : 2);
+            Stats.BestPot = Mathf.Max(Stats.BestPot, paid);
+            Tell(ignites ? NoteKind.Brazier : NoteKind.Banked, paid);
         }
 
         private void BurnLedges()

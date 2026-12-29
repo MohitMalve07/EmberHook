@@ -127,6 +127,7 @@ namespace EmberHook
             if (byHook)
             {
                 Stats.HookKills++;
+                Stats.BestThrow = Mathf.Max(Stats.BestThrow, 1);
                 _bodies.Add(new HurledBody(enemy, _tuning.hurlSpeed));
                 if (Wicks.Has(Wick.LooseChange)) Scatter(enemy.Position, _tuning.looseChangeCoins);
             }
@@ -162,6 +163,7 @@ namespace EmberHook
                     Enemy enemy = Tower.Enemies[i];
                     if (enemy.Gone || enemy.Claimed || !enemy.Hookable || !enemy.Touches(body.Position, body.Radius) || !body.Hit.Add(enemy)) continue;
                     Stats.HurlHits++;
+                    Stats.BestThrow = Mathf.Max(Stats.BestThrow, body.Hit.Count);
                     if (grows) body.Radius = Mathf.Min(body.Radius + _tuning.wreckingBallGrowth, _tuning.wreckingBallMost);
                     Pay(NoteKind.HurlHit, _tuning.hurlHitCoins);
                     if (Wicks.Has(Wick.BowlingBall))
@@ -359,6 +361,7 @@ namespace EmberHook
             {
                 if (boss == null || boss.Beaten || Hero.FeetY < boss.Bottom + 1f) return;
                 Fight = boss;
+                _hurtsBeforeFight = Stats.Hurts;
                 Stats.BossesReached++;
             }
             Stats.BossSeconds += StepTime;
@@ -371,6 +374,7 @@ namespace EmberHook
             int coins = _tuning.FloorAt(Fight.Bottom * _tuning.metersPerUnit).bossCoins;
             Fight = null;
             Stats.BossesBeaten++;
+            if (Stats.Hurts == _hurtsBeforeFight) Stats.BossesUnhurt++;
             Heal();
             Pay(NoteKind.BossBeaten, coins);
         }

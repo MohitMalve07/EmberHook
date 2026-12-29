@@ -53,6 +53,18 @@ namespace EmberHook
         // shortcut: nothing sells it yet, and a hand can write it in the file. Ask the store for the purchase when there is one
         public bool pass;
 
+        /// <summary>In the order of the Feat enum, and it may be shorter. Ask Done instead.</summary>
+        public List<int> feats = new();
+        /// <summary>The windows he lit, oldest first. Each is a place in Windows.All.</summary>
+        public List<int> windows = new();
+        /// <summary>How many of them he saw light up.</summary>
+        public int windowsShown;
+        /// <summary>The day of the tasks below, in days since 1970.</summary>
+        public int taskDay;
+        public List<DailyTask> tasks = new();
+        /// <summary>Of all days.</summary>
+        public int tasksDone;
+
         public LanternKind Carried => Owns(picked) ? picked : LanternKind.Tallow;
 
         public AvatarKind Worn => Has(avatar) ? avatar : AvatarKind.Lamplighter;
@@ -61,6 +73,18 @@ namespace EmberHook
 
         /// <summary>The next one to show him, or null.</summary>
         public AvatarKind? NewAvatar => avatarsShown < avatars.Count ? avatars[avatarsShown] : null;
+
+        /// <summary>How much of it he ever did. The best run, or all of them together.</summary>
+        public int Done(Feat feat) => feat switch
+        {
+            // Counted since before there were windows.
+            Feat.Height => bestHeight,
+            Feat.Climbed => climbed,
+            Feat.Banked => banked,
+            Feat.BossesInAll => bosses,
+            Feat.Tasks => tasksDone,
+            _ => (int)feat < feats.Count ? feats[(int)feat] : 0
+        };
 
         public bool Owns(LanternKind kind) => kind == LanternKind.Tallow || bought.Contains(kind);
 
@@ -118,7 +142,58 @@ namespace EmberHook
             next.banked += run.Pot.Banked;
             next.bosses += run.Stats.BossesBeaten;
             if (run.Height >= tuning.floorMeters) next.goodRuns++;
+            next.Count(run);
             next.EarnAvatars(tuning);
+            next.LightWindows(tuning);
+            return next;
+        }
+
+        private void Count(ClimbRun run)
+        {
+            var before = feats;
+            feats = new List<int>();
+            foreach (Feat feat in Feats.All) feats.Add(Feats.Add(feat, (int)feat < before.Count ? before[(int)feat] : 0, run));
+
+            tasks = new List<DailyTask>(tasks);
+            for (int i = 0; i < tasks.Count; i++)
+            {
+                DailyTask task = tasks[i];
+                bool had = task.Finished;
+                task.done = Feats.Add(task.feat, task.done, run);
+                tasks[i] = task;
+                if (had || !task.Finished) continue;
+                tasksDone++;
+                coins += task.coins;
+            }
+        }
+
+        private void LightWindows(ClimbTuning tuning)
+        {
+            windows = new List<int>(windows);
+            for (int i = 0; i < Windows.All.Count; i++)
+            {
+                if (windows.Contains(i) || Done(Windows.All[i].feat) < Windows.All[i].needs) continue;
+                windows.Add(i);
+                coins += Windows.Coins(i, tuning);
+            }
+        }
+
+        /// <summary>With the tasks of this day. The same save when it has them.</summary>
+        public PlayerSave ForDay(int today, ClimbTuning tuning)
+        {
+            // Turned back by one day the old tasks stay, or a flight west would pay twice. Farther back, the clock was wrong before.
+            if (today == taskDay || today == taskDay - 1) return this;
+            var next = (PlayerSave)MemberwiseClone();
+            next.taskDay = today;
+            next.tasks = DailyTasks.Of(today, bestHeight, tuning);
+            return next;
+        }
+
+        /// <summary>After he saw all lit windows on the menu.</summary>
+        public PlayerSave WithWindowsShown()
+        {
+            var next = (PlayerSave)MemberwiseClone();
+            next.windowsShown = windows.Count;
             return next;
         }
 
@@ -144,6 +219,7 @@ namespace EmberHook
                 next.goodRuns = Mathf.Min(1, next.bosses);
             }
             next.EarnAvatars(tuning);
+            next.LightWindows(tuning);
             return next;
         }
 

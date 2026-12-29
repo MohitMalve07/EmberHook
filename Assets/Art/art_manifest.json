@@ -13170,6 +13170,526 @@
    "repeat": false
   },
   {
+   "file": "Interface/ui_goal_window_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_goal_window_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_height.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_chain.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_coin.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_hurl.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_crush.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_fire.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_singed.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_wick.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_fusion.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_catch.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_unhurt.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_boss.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_spark.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_door.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_lantern.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_sign_task.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_dot.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_pip_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_pip_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_icon_left.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_icon_right.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_menu_goals.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_menu_lanterns.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_menu_upgrades.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_menu_avatars.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_news_window.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_news_task.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_news_lantern.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_news_upgrade.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_upgrade_coin-magnet.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_upgrade_spark-power.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_upgrade_extra-flame.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_upgrade_long-arm.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_upgrade_hard-hitter.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_upgrade_heavy-throw.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_upgrade_deep-pot.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Interface/ui_upgrade_warm-start.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Pickups/pickup_best.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
    "file": "Menu/menu_tower_dark.png",
    "fps": 0,
    "pivotX": 0.5,
@@ -13183,7 +13703,72 @@
    "repeat": false
   },
   {
-   "file": "Menu/menu_window_lit.png",
+   "file": "Menu/menu_window_lit_01.png",
+   "fps": 3,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Menu/menu_window_lit_02.png",
+   "fps": 3,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Menu/menu_window_lit_03.png",
+   "fps": 3,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Menu/menu_window_catch.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Menu/menu_beam.png",
+   "fps": 0,
+   "pivotX": 0.12121212121212122,
+   "pivotY": 0.46153846153846156,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Menu/menu_logo.png",
    "fps": 0,
    "pivotX": 0.5,
    "pivotY": 0.5,

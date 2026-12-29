@@ -31,6 +31,31 @@ namespace EmberHook.Tests
         }
 
         [Test]
+        public void AButtonTellsWhetherItWorkedButNotWhenOnlyItsScreenIsClosed()
+        {
+            var screen = new GameObject("Screen", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<CanvasGroup>();
+            var button = new GameObject("Button", typeof(RectTransform), typeof(Image), typeof(PixelButton)).GetComponent<PixelButton>();
+            button.transform.SetParent(screen.transform, false);
+            var heard = new System.Collections.Generic.List<bool>();
+            PixelButton.Tapped += heard.Add;
+            try
+            {
+                var finger = new PointerEventData(null) { button = PointerEventData.InputButton.Left };
+                button.OnPointerClick(finger);
+                CollectionAssert.AreEqual(new[] { true }, heard);
+                screen.interactable = false;
+                button.SendMessage("OnCanvasGroupChanged");
+                button.OnPointerClick(finger);
+                CollectionAssert.AreEqual(new[] { true }, heard, "a screen that waits a moment refuses nothing");
+            }
+            finally
+            {
+                PixelButton.Tapped -= heard.Add;
+                Object.DestroyImmediate(screen.gameObject);
+            }
+        }
+
+        [Test]
         public void TheBlazeShowsItsEyesAsFarAsTheFireOnTheScreenAllows()
         {
             const float pixel = 1f / 16f, eyes = 15f * pixel;

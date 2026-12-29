@@ -11,6 +11,8 @@ namespace EmberHook
         private const float GrowlEase = 6f;
         private const int GrowlRank = 140;
         private const float LetGoPitch = 0.7f;
+        private const float TapPitch = 1.5f;
+        private const float NoPitch = 0.55f;
         private const int BigPay = 10;
 
         [SerializeField] private SoundSet set;
@@ -32,9 +34,10 @@ namespace EmberHook
 
         public void ShowMenu()
         {
-            Silence();
             music.Quiet = false;
-            if (music.Playing != Song.Menu) music.PlayMenu();
+            if (music.Playing == Song.Menu) return;
+            Silence();
+            music.PlayMenu();
         }
 
         public void StartClimb(ClimbRun run)
@@ -52,6 +55,20 @@ namespace EmberHook
             music.Quiet = paused;
             if (paused) _growl.Pause();
             else _growl.UnPause();
+        }
+
+        /// <summary>A button. A price he cannot pay clinks low.</summary>
+        public void Tap(bool works)
+        {
+            if (works) player.Play(SoundId.Step, TapPitch);
+            else player.Play(SoundId.HookHit, NoPitch);
+        }
+
+        /// <summary>He bought something.</summary>
+        public void Sold()
+        {
+            player.Play(SoundId.CoinRun);
+            player.Play(SoundId.Brazier);
         }
 
         /// <summary>The climb is over. Its last sounds ring out over a quiet song.</summary>

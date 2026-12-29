@@ -49,6 +49,19 @@ namespace EmberHook
             _floors = Array.ConvertAll(set.floors, f => Array.ConvertAll(f.layers, NewTrack));
         }
 
+        private void OnEnable() => AudioSettings.OnAudioConfigurationChanged += PlayAgain;
+
+        private void OnDisable() => AudioSettings.OnAudioConfigurationChanged -= PlayAgain;
+
+        /// <summary>A headset that comes or goes can stop every source, and Unity starts none of them again.</summary>
+        private void PlayAgain(bool deviceChanged)
+        {
+            Song? before = Playing;
+            if (before == Song.Menu) PlayMenu();
+            else if (before != null) PlayFloor(Floor);
+            if (before == Song.Boss) PlayBoss();
+        }
+
         private Track NewTrack(AudioClip clip)
         {
             AudioSource source = SoundPlayer.NewSource(gameObject);

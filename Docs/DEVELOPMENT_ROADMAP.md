@@ -1,9 +1,9 @@
 # Hook & Ember: development roadmap
 
-**Date:** 2026-12-29
+**Date:** 2026-12-30
 **Project:** EmberHook, Unity 6000.6.5f1, URP 2D
 **Sources of truth:** *Hook & Ember: game design document* and *Hook & Ember: art bible* (both Dec 28, 2026)
-**Status:** Phases 0 to 3 built and tested in the Editor, except the app icon and title lettering, which wait for the name check (D2). Phase 4 has begun: the Library and the Clockwork are playable with their final art, but not yet with their own music and sounds. M0 and M1b need a real phone. Gates 1, 2 and 3 need people to play and were passed over without that, by the user's choice
+**Status:** Phases 0 to 3 built and tested in the Editor, except the app icon, which waits for the name check (D2). Phase 4: three floors, shop, upgrades, save and avatars are built, and from Phase 5 the 40 windows and the daily tasks. Ads are built but off, mastery and starting wicks wait for income data, and of 4D only the part that needs no phone is done. M0 and M1b need a real phone. Gates 1, 2 and 3 need people to play and were passed over without that, by the user's choice
 
 Items marked **(proposed)** are not in the GDD or Art Bible and need approval.
 
@@ -244,7 +244,7 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 |---|---|
 | Hero, 3 enemies, Stockpot, Blaze, walls, ledges, props, pickups, topples, wicks | In the game |
 | Font, panel, gold and stone buttons, hook button, flames, target frame, boss bar | In the game |
-| Tower menu | In the game, with all 40 windows dark. The lit window waits for the goals (Phase 5) |
+| Tower menu | In the game. Its 40 windows light up with the goals since 30 December 2026 |
 | Cyan and purple buttons | Drawn. Purple waits for the ads (Phase 4). Nothing uses cyan yet |
 | 8 effects, steam | Drawn, in the game since 3D |
 | Furious Blaze | Drawn, waits for the Second Night (Phase 5) |
@@ -263,20 +263,19 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 - HUD: flames and coins top left, height top right, hook control as chosen at Gate 1, chain counter, boss bar.
 - Tower menu, results screen with one next goal and the Fallen Lantern height, pause.
 - Settings with separate off switches for shake, flashes and vibration.
-- The windows are art only here. Their goals arrive in Phase 5.
+- The windows were art only here. Their goals came on 30 December 2026.
 
 **3C built (2026-12-29).** Menu, climb, pause, settings and results, laid out after the Art Bible's four target screens.
 
 **Choices (please confirm or change):**
 - **Next goal:** the first thing above the height this run reached, wicks or the Stockpot, with a bar. If he fell in the fight it is "Beat the Stockpot", and the bar shows the damage done. The shop gives better goals in Phase 4.
-- The title says "SO CLOSE!" from 75% of the next goal on, otherwise "GOOD CLIMB!". The bar counts from 0 m, so high runs nearly always read "SO CLOSE!".
+- The title said "SO CLOSE!" from 75% of the next goal on. Since 30 December 2026 only for a real near miss, see "The menu, goals and rewards update".
 - **Leaving the app pauses the run.** Before, it ended it. The run is saved at that moment, so if the phone closes the app, its lantern stays and it reaches the playtest log as "closed".
 - "End run" on the pause screen counts as a finished run and leaves a lantern.
 - The pause button sits under the height. Escape pauses, resumes, closes the settings and leaves the results. Android's back button should do the same, but that was not tried on a phone.
 - Heat shows under the chain. The pot always shows under the coins (since the UI and art audit; before, only in a boss fight). During the boss fight chain and Heat are hidden, because on a short screen the text covered the ring to hook. For the same reason the boss bar sits at the very top, higher than in the Art Bible's picture.
 - The results stand before bare bricks. Everything else in the shaft is hidden.
-- No "Windows relit" count, because nothing can light a window yet. No ad button before Phase 4.
-- The menu shows the name in the plain game font. Title art waits for D2.
+- No ad button before Phase 4.
 - The switches for shake, flashes and vibration work since 3D.
 
 **Checks:** 121 EditMode and 10 PlayMode tests. New ones: the pause freezes the run, its tap neither hooks nor steers, a finger lifted during a pause does not keep holding the hook, leaving the app saves the run once, and a closed run is logged at the next start. Every screen was looked at in 1080 x 1920 and 1080 x 2400. Three real-time runs with a whole boss fight had no errors. They averaged 18 to 20 ms a frame, against 17 in 3B. The usual frame is still 16.7 ms, and spikes of 65 ms also come with the interface and the game script switched off, so they belong to the Editor. Not checked on a phone or with a notch.
@@ -738,12 +737,59 @@ Boss fights, skilled bot, median of 60 runs for each boss (Stockpot, Overdue, Re
 | Ember King | climbed 4,000 m in one run | not in 300 | not in 400 | once or more in 400 |
 
 - The bots are stronger than the GDD's players (new: 911 m and 138 coins a run against 550 m and 88; regular: 1,620 m and 375 coins against 1,050 m and 243), so real players will unlock later than the table says. They also never learn: the new bot gets the Moonkeeper before the Knight and never the Clockmaker. The numbers are `avatarNeeds` in `ClimbTuning`.
-- The tester build is older than this work.
 - The save (version 2) counts meters, coins, bosses and good runs over all runs. An older save gets credit for what it can prove: its best height, its coins, and what it spent.
 - A new avatar is shown after the run, also when he gives up, or at the next start if the phone closed the game.
 - All looks keep the pointed hood, a cyan scarf and a lantern (Art Bible). The pictures come from `lib/outfits.mjs` in the generator.
 - **To confirm:** the milestones above. Rows of windows (Phase 5) will need another prize, or more looks.
 - The tester build is older than this work.
+
+**The menu, goals and rewards update** (30 December 2026). The user asked for it, after a comparison with Hell Fall and its systems report. It brings two parts of Phase 5 forward: the 40 windows and the three daily tasks. The rules of the climb did not change.
+
+What was weak, and what was done:
+
+| Gap | Before | Now |
+|---|---|---|
+| Nothing to come back for | Shop and avatars only | **Three tasks a day**, one easy, one medium, one hard, 60 + 90 + 150 coins, paid by themselves. The day alone picks them, by how high he has climbed. A clock turned back by one day gives no new ones. Turned back farther, or forward, it does: the game asks no server |
+| The tower on the menu stayed dark | 40 painted windows, the lowest floor behind the buttons | **40 goals light the 40 windows for good.** New ones light up one by one on the menu. The tower was drawn again, so all floors can be seen |
+| No list of goals | - | **GOALS**, a new screen: today's tasks, and one floor of windows at a time. A tap on a window tells what lights it and how far he is |
+| Dead results | Five numbers and the next height | The numbers run up, NEW BEST! pops, and lit windows, finished tasks and new things in the shop get up to three lines, with "AND 4 MORE" for the rest |
+| The next goal was always the next height | - | In this order: what he just missed, what this run can pay (with a button to the shop), then the nearest of all goals. "SO CLOSE!" only for a real near miss: 100 m, or half a boss fight |
+| A plain menu | Name in the game font, no numbers | Drawn title, best height, coins, windows relit, and the climber he wears swinging on his rope. Icons on the four buttons. A gold dot when something new waits behind one |
+| Silent buttons | No sound, no answer to a price he cannot pay | A tap sounds. A price too high clinks low and shakes. Buying rings, and the new level blinks |
+| Upgrades were only words | "2/4" | An icon each, and a pip for each level |
+| No mark of the best climb | - | Two flags and a dashed line hang where his best climb ended, and NEW BEST! shows when he passes it |
+
+**The windows, a draft to confirm (D12)**
+
+| Floor (coins each) | Goals |
+|---|---|
+| Kitchens (20) | climb 150 m; chain X8; hurl 10 in all; light a brazier; light a wick; climb 500 m; crush 20 in all; get singed; fetch a fallen lantern; bank 100 coins in a run |
+| Library (40) | climb 1,000 m; chain X15; burn 100 with sparks; take 2 with one hook; find a secret door; beat the Stockpot; land with a pot of 80; climb 600 m unhurt; 3 daily tasks; climb 10,000 m in all |
+| Clockwork (60) | take 3 with one hook; chain X30; 5 braziers in a run; beat a boss unhurt; 500 coins in a run; climb 2,000 m; fuse two wicks; hurl 100 in all; 10 clean catches in a run; beat 10 bosses in all |
+| Spire (100) | beat the Overdue; chain X60; 1,000 coins in a run; 1,000 m unhurt; 10 secret doors; climb 3,200 m; crush 500 in all; 30 daily tasks; climb 100,000 m in all; beat the Regulator |
+
+**How fast it goes** (bots that buy upgrades as they can, eight runs a day, three careers each; the bots are stronger than real new players)
+
+| | New bot | Regular bot | Skilled bot |
+|---|---|---|---|
+| Windows lit in the first run | 5 to 13 | 7 to 13 | 10 to 13 |
+| Runs with a new window, upgrade, avatar or finished task, of the first 10 | 5 to 9 | 7 to 10 | 9 |
+| The same, of the first 20 | 11 to 15 | 14 to 18 | 15 to 16 |
+| Windows lit in all | 26 to 27 after 64 runs | 37 to 38 after 96 | 39 after 120 |
+
+- No bot beat the Regulator, so nothing has shown yet that the last window can be reached. New and regular bots never try a clean catch.
+- Sweep, Cook and Librarian unlock at about the same runs as before. The four later avatars were not measured again.
+
+- All 40 together pay 2,200 coins, a tenth of what the shop costs. Coins from windows and tasks do not count for the avatars, which ask for banked coins.
+- "Take 2 with one hook" counts the thrown enemy and those it hits.
+- A full row gives no hood or scarf, as the GDD wants: the eight avatars have milestones already.
+- The title is one sprite. If the name check (D2) finds another name, only its letters change.
+- **Taken from Hell Fall:** numbers that run up, the new best moment, one next goal chosen by rules, dots on the menu, the shake of a refused tap, a line at the best height, tasks picked by the day. **Not taken:** its dailies can be rolled again by turning the clock back one day, its game over screen hides unlocks, and one class runs all screens.
+- **Left out:** the Daily Tower (needs D13 and D14), lantern mastery and starting wicks (prices wait for real income), a picture to share.
+- The scene is built by `Tools/scene_builder/ArtBuilder.cs`. It lies in the repository now, outside `Assets`, so no build contains it.
+- **To confirm:** the 40 goals, the coins (20, 40, 60, 100 and 60, 90, 150), the tasks, and the drawn title.
+- **Checked:** all 335 tests pass (308 of the rules, 27 in the real scene). The climb gives the same result bit for bit as before. The scripts compile for Android. Two real runs in real time, one given up and one lost to the Blaze, from the climb over the results to the menu: 0 errors, 16.7 ms a frame in the Editor. Screenshots of the menu, goals, results and upgrades at 1080x1920, 720x1280, 1080x2400 and 1812x2176.
+- **Not checked:** on a phone, and nobody has listened to the new button sounds. The last window (the Regulator) has not been reached by any bot.
 
 ### 4D. Mobile, testing and store
 - Performance on a low, middle and high Android phone. Proposed targets: steady 60 fps on the middle phone, 30 fps minimum on the low one, no memory growth over 30 minutes.
@@ -751,6 +797,24 @@ Boss fights, skilled bot, median of 60 runs for each boss (Stockpot, Overdue, Re
 - iOS build and device test.
 - Balance against the GDD's three player types. If real tests agree that only 5% of new players' runs reach the first boss, slow the Blaze for the first ten runs.
 - Store page, age rating, data safety form, internal test, then closed test.
+
+**Part 1: what needs no phone** (30 December 2026)
+
+| Checked in the Editor | Result |
+|---|---|
+| The sound device changes, as when a headset comes or goes (played with an audio reset, not a real headset) | **Was broken:** all music stopped and never came back. Fixed, with a test. The song starts again, its layers together |
+| Notifications pulled down over the game | On Android the game may run on under them. It now pauses and saves as when he leaves the app. **This part only works on a phone, so it is not tested yet** |
+| 60, 30 and 20 fps | The run keeps its speed, the bot climbs 24, 23 and 21 m/s (one 13 s sample each), the music layers stay together. Three taps in a row, each shorter than a frame, all count at 20 fps (with a test) |
+| Garbage | About 0.5 KB a frame from the game's own code. Nothing to fix |
+| Memory | 32 minutes of play at 4x speed, 21 runs with the shops and avatars between them: no growth after the first 16 minutes (2,165 MB with the Editor, 547 MB graphics, 16,427 objects). Those runs ended below 2,500 m, so one more run of 10 minutes went through all three floors to 10,800 m: flat after the first time through. How much the game takes on a phone is not known |
+| The APK (`EmberHook-avatars.apk`, built before the two fixes above) against Google Play's technical rules | Targets API 36, 64-bit, and every library fits 16 KB pages |
+
+**Still open before the store**
+- **Needs a phone:** frame rate, heat, battery, touch and tilt feel, tilt after coming back to the app, a real call, a real headset, low battery mode.
+- **Needs you:** the final app ID (D10; a new ID is a new app, without the old saves), store account and upload key, the name check, icon and title art (D2), the company name (still `DefaultCompany`; it also moves the Editor's own save), and whether Unity's engine diagnostics stay on, which the data safety form must say.
+- **Needs a build change:** Play takes an app bundle (AAB), not an APK, and a higher version code for every upload.
+- **Extra weight in the APK:** AI Assistant, Tutorials, Visual Scripting and the Welcome page are in the build, and the game uses none of them. Decide with the next build.
+- **Play's own limits:** icon 512 x 512, feature graphic 1024 x 500, 2 to 8 phone screenshots whose long side is at most 2.3 times the short one, name 30, short text 80, full text 4,000 characters.
 
 **Deliverables:** store-ready build, 3 floors, working shop and ads, measurement dashboard, balance report.
 
@@ -772,8 +836,7 @@ Boss fights, skilled bot, median of 60 runs for each boss (Stockpot, Overdue, Re
 - **Storm Spire:** wind with flags 1 s ahead; Cinder Hound; The Blaze King; green Soot Sprite.
 - **Beacon** at 6,400 m: the tower glows for 3 seconds, then the **Second Night** begins with two rules at once, boss twists and a faster Blaze. Later nights stack more.
 - **Daily Tower:** one shared layout, twist and set of wick offers a day, three attempts.
-- **Three daily tasks,** up to 300 coins in total.
-- **40 windows** with goals; full rows unlock hoods, scarves and lantern shapes that never change power. Eight looks are in the game already, with milestones of their own.
+- **Three daily tasks** and **40 windows** with goals: built on 30 December 2026, see 4C. Full rows still have no prize of their own, because the eight looks have milestones.
 - Last 4 rooms, making 32. Storm Spire art, music and boss track.
 
 **Release preparation**
@@ -810,7 +873,7 @@ None of these block Phase 0 or Phase 1.
 | D9 | Ad, purchase and measurement services | Phase 4 | Choose together, since they share consent rules |
 | D10 | Store accounts and permanent app ID | Phase 4 | The ID cannot change after the first upload |
 | D11 | "Lighthouse" is both a lantern and a fusion | Phase 4 | **Decided:** the fusion keeps the name. The lantern is the Bullseye |
-| D12 | The remaining window goals | Phase 5 | The GDD gives one example of 40. I draft, you approve |
+| D12 | The window goals | Now | Drafted and in the game, see "The menu, goals and rewards update". Please approve or change |
 | D13 | Does the Daily Tower need online scores? | Phase 5 | The GDD wants fair comparison but names no leaderboard. An online one adds a server and privacy work |
 | D14 | Daily twists and Second Night boss twists | Phase 5 | I draft, you approve |
 

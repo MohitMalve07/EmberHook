@@ -72,6 +72,17 @@ namespace EmberHook
             return false;
         }
 
+        public int Fusions
+        {
+            get
+            {
+                int made = 0;
+                foreach ((_, _, Fusion fusion) in Pairs)
+                    if (Has(fusion)) made++;
+                return made;
+            }
+        }
+
         /// <summary>The fusion this wick would make with one that burns already.</summary>
         public Fusion Completes(Wick wick)
         {

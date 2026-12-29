@@ -73,7 +73,7 @@ namespace EmberHook
             for (int i = 0; i < Voices; i++)
             {
                 Voice voice = _voices[i];
-                if (!voice.Source.isPlaying)
+                if (!voice.Source.isPlaying && !(_held && voice.Source.time > 0f)) // a held one goes on after the pause
                 {
                     if (free < 0) free = i;
                     continue;

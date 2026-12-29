@@ -28,14 +28,14 @@ namespace EmberHook
 
         public void Fill(PlayerSave save)
         {
-            coins.text = "COINS " + save.coins;
+            coins.text = AvatarWords.Number(save.coins);
             for (int i = 0; i < buttons.Length; i++)
             {
                 var kind = (LanternKind)i;
                 LanternNumbers numbers = tuning.lanterns[i];
                 bool owned = save.Owns(kind), carried = save.Carried == kind, lent = save.loan != LanternKind.Tallow;
                 bool lentThis = lent && kind == save.loan, hidden = save.bestHeight < numbers.unlockMeters;
-                states[i].text = lentThis ? "NEXT RUN" : carried ? lent ? "AFTER IT" : "IN USE" : owned ? "USE" : hidden ? $"AT {numbers.unlockMeters} M" : numbers.price.ToString();
+                states[i].text = lentThis ? "NEXT RUN" : carried ? lent ? "AFTER IT" : "IN USE" : owned ? "USE" : hidden ? $"AT {AvatarWords.Number(numbers.unlockMeters)} M" : AvatarWords.Number(numbers.price);
                 looks.Paint(buttons[i], states[i], !carried && (owned || save.CanBuy(kind, tuning)), !(lentThis || carried || owned || hidden));
             }
         }

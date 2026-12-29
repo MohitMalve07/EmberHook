@@ -42,14 +42,17 @@ namespace EmberHook
         [SerializeField] private GameObject middle;
 
         private int _coins, _height, _chain, _heat, _pot, _notes;
+        private int _toBeat;
         private float _noteLeft;
         private int _flames;
         private float _sinceLost;
         private bool _hint;
         private bool _lowered;
 
-        public void Begin(ClimbRun run)
+        /// <param name="best">His best height before this run, or 0.</param>
+        public void Begin(ClimbRun run, int best)
         {
+            _toBeat = best > 0 ? best : int.MaxValue;
             bool twoRows = run.MostFlames > flames.Length / 2;
             if (twoRows != _lowered)
                 foreach (RectTransform part in belowFlames) part.anchoredPosition += (twoRows ? Vector2.down : Vector2.up) * FlameRow;
@@ -104,6 +107,14 @@ namespace EmberHook
                 noteText.color = run.Note is NoteKind.PotLost or NoteKind.RopeBounced or NoteKind.Stolen ? Danger : run.Note is NoteKind.Singed or NoteKind.LetGo or NoteKind.NewFloor ? Plain : Gold;
                 noteText.fontSize = run.Note == NoteKind.NewFloor ? Title : Small;
                 _noteLeft = run.Note is NoteKind.WickLit or NoteKind.Fused or NoteKind.Borrowed ? WickNoteTime : run.Note == NoteKind.NewFloor ? FloorNoteTime : NoteTime;
+            }
+            else if (run.Height > _toBeat && _noteLeft <= 0f && !fighting)
+            {
+                _toBeat = int.MaxValue; // once a run
+                noteText.text = "NEW BEST!";
+                noteText.color = Gold;
+                noteText.fontSize = Title;
+                _noteLeft = FloorNoteTime;
             }
             bossName.enabled = _noteLeft <= 0f;
             if (_noteLeft <= 0f) return;

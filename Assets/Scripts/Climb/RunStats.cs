@@ -33,6 +33,13 @@ namespace EmberHook
         public float BossSeconds;
         public int HurtByBoss;
         public int SecondWinds;
+        /// <summary>The most enemies that one hook took: the one he threw and those it hit.</summary>
+        public int BestThrow;
+        /// <summary>The most coins he landed with at once.</summary>
+        public int BestPot;
+        /// <summary>His height until something hurt him.</summary>
+        public int UnhurtMeters;
+        public int BossesUnhurt;
         /// <summary>Counts every hit, also one that leaves the flames as they were, like the Spare Candle's.</summary>
         public int Hurts => HurtByBlaze + HurtByEnemies + HurtByBoss;
     }

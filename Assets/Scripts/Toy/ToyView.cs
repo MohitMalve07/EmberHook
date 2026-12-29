@@ -21,6 +21,7 @@ namespace EmberHook
         private const float FrameMoveTime = 0.05f;
         private const float TurnRate = 10f;
         private const int InFrontOfPlay = 34; // above the hero, below the front layer and the Blaze
+        private const int FirstMark = 100; // lower, it would stand in the first rooms
         private const float LedgeOutline = 2f / PixelScreen.PixelsPerUnit;
 
         [SerializeField] private ClimbTuning tuning;
@@ -33,6 +34,8 @@ namespace EmberHook
         [SerializeField] private HeroView hero;
         [SerializeField] private BlazeView blaze;
         [SerializeField] private LineRenderer rope;
+        [Tooltip("Across the shaft where his best climb ended.")]
+        [SerializeField] private SpriteRenderer bestMark;
 
         [Header("Target frame")]
         [SerializeField] private SpriteRenderer frame;
@@ -101,8 +104,15 @@ namespace EmberHook
             };
         }
 
-        public void Begin(ClimbRun run)
+        /// <param name="best">His best height before this run in meters, or 0.</param>
+        public void Begin(ClimbRun run, int best)
         {
+            float at = run.Hero.Position.y + best / tuning.metersPerUnit;
+            bestMark.transform.position = PixelScreen.Snap(new Vector2(0f, at));
+            // His fallen lantern often hangs right there, and says the same.
+            bestMark.enabled = best >= FirstMark;
+            foreach (HookTarget target in run.Tower.Targets)
+                if (target.Kind == TargetKind.FallenLantern && Mathf.Abs(target.Position.y - at) < 2f) bestMark.enabled = false;
             _heroBefore = HeroAt = run.Hero.Position;
             _framed = null;
             hero.Begin(run);

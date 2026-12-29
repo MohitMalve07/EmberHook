@@ -143,6 +143,12 @@ namespace EmberHook
         [Tooltip("What unlocks each, in the order of the AvatarKind enum: nothing, meters in all, bosses, coins in all, runs past the first floor, bosses, coins in all, meters in one run.")]
         public int[] avatarNeeds = { 0, 5000, 1, 4000, 10, 25, 30000, 4000 };
 
+        [Header("Windows and daily tasks")]
+        [Tooltip("Coins for lighting a window, one number for each floor of the tower on the menu. To be set again when real income is known.")]
+        public int[] windowCoins = { 20, 40, 60, 100 };
+        [Tooltip("Easy, medium and hard. The GDD allows 300 in all, a little more than one regular run.")]
+        public int[] dailyCoins = { 60, 90, 150 };
+
         [Header("Hooking enemies")]
         public int strikeDamage = 4;
         [Tooltip("A kill this soon after hooking the enemy still counts as a hook kill.")]

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: f747d87ce059f1c4f89202e3054cf5eb
+guid: 1084bbe670a995041aa2bf399b17e8f3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2255843165482241498
-    second: menu_window_lit_0
+      213: 738255891839425179
+    second: ui_upgrade_hard-hitter_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -128,13 +128,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: menu_window_lit_0
+      name: ui_upgrade_hard-hitter_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 9
-        height: 15
+        width: 16
+        height: 16
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -143,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: addcf83386d5e4f10800000000000000
-      internalID: 2255843165482241498
+      spriteID: b9a9d6a72dfce3a00800000000000000
+      internalID: 738255891839425179
       vertices: []
       indices: 
       edges: []

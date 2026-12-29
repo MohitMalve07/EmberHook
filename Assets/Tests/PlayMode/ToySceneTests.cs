@@ -232,6 +232,36 @@ namespace EmberHook.Tests
         }
 
         [UnityTest]
+        public IEnumerator ATapShorterThanAFrameStillHooksOnASlowPhone()
+        {
+            yield return Tap(Middle("Climb"));
+            yield return new WaitForSeconds(0.2f);
+            Climber hero = _game.Run.Hero;
+            int vSync = QualitySettings.vSyncCount;
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 20;
+            try
+            {
+                for (int tap = 1; tap <= 3; tap++)
+                {
+                    for (float t = 0f; t < 2f && !hero.TapHooks; t += Time.deltaTime) yield return null;
+                    Assert.IsTrue(hero.TapHooks, "a ring is in reach");
+                    int id = _nextTouch++;
+                    Touch(id, TouchPhase.Began, Middle("Hook Button"));
+                    Touch(id, TouchPhase.Ended, Middle("Hook Button"));
+                    for (int i = 0; i < 5 && hero.Hooks + hero.CleanCatches < tap; i++) yield return null; // right after a launch a tap is a clean catch
+                    Assert.AreEqual(tap, hero.Hooks + hero.CleanCatches, "down and up between two frames is a tap");
+                }
+                Assert.Greater(Time.unscaledDeltaTime, 0.04f, "the frames really were slow");
+            }
+            finally
+            {
+                QualitySettings.vSyncCount = vSync;
+                Application.targetFrameRate = 60;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator TheButtonShowsWhenATapHooksNothing()
         {
             yield return Tap(Middle("Climb"));
@@ -452,13 +482,20 @@ namespace EmberHook.Tests
                 yield return new WaitForSeconds(0.9f);
             }
             Assert.GreaterOrEqual(earned, 30);
-            Assert.AreEqual(earned, SaveFile.Load().coins);
+            Assert.AreEqual(earned, FromRuns(SaveFile.Load()));
+        }
+
+        /// <summary>His coins without what the windows paid.</summary>
+        private static int FromRuns(PlayerSave save)
+        {
+            var tuning = Resources.FindObjectsOfTypeAll<ClimbTuning>()[0];
+            return save.coins - save.windows.Sum(window => Windows.Coins(window, tuning));
         }
 
         [UnityTest]
         public IEnumerator ALanternBoughtBeforeTheFirstClimbIsCarriedAndStaysPaid()
         {
-            SaveFile.Write(new PlayerSave { coins = 300, bestHeight = 250, runs = 5 });
+            SaveFile.Write(new PlayerSave { coins = 300, bestHeight = 250, runs = 5, windows = { 0 }, windowsShown = 1 });
             yield return Restart();
             yield return Tap(Middle("Lanterns"));
             Assert.AreEqual(GameScreen.Lanterns, _game.Shown);
@@ -481,7 +518,7 @@ namespace EmberHook.Tests
             StringAssert.Contains(",Fan,,,", File.ReadAllLines(PlaytestLog.FilePath).Last());
 
             yield return Restart();
-            Assert.AreEqual((50 + earned, LanternKind.Fan), (SaveFile.Load().coins, SaveFile.Load().Carried));
+            Assert.AreEqual((30 + earned, LanternKind.Fan), (FromRuns(SaveFile.Load()), SaveFile.Load().Carried)); // the 20 of his first window are in the 300
             Assert.AreEqual(LanternKind.Fan, _game.Run.Lantern.Kind);
         }
 
@@ -568,7 +605,7 @@ namespace EmberHook.Tests
             yield return Restart();
             Assert.AreEqual(GameScreen.Menu, _game.Shown);
             PlayerSave save = SaveFile.Load();
-            Assert.AreEqual((AvatarKind.Librarian, 2, 5000, 1700), (save.Worn, save.avatars.Count, save.coins, save.bestHeight));
+            Assert.AreEqual((AvatarKind.Librarian, 2, 5000, 1700), (save.Worn, save.avatars.Count, FromRuns(save), save.bestHeight));
         }
 
         [UnityTest]
@@ -705,13 +742,13 @@ namespace EmberHook.Tests
             yield return Tap(Middle("End Run"));
             yield return new WaitForSeconds(0.9f);
             coins = _game.Run.Pot.Banked;
-            Assert.AreEqual(coins, SaveFile.Load().coins);
+            Assert.AreEqual(coins, FromRuns(SaveFile.Load()));
             yield return Tap(Middle("Double Coins"));
-            Assert.AreEqual(2 * coins, SaveFile.Load().coins);
+            Assert.AreEqual(2 * coins, FromRuns(SaveFile.Load()));
             Assert.IsNull(GameObject.Find("Double Coins"));
             yield return Tap(Middle("Climb Again"));
             Assert.IsTrue(_game.Playing);
-            Assert.AreEqual(2 * coins, SaveFile.Load().coins);
+            Assert.AreEqual(2 * coins, FromRuns(SaveFile.Load()));
         }
 
         [UnityTest]
@@ -736,6 +773,65 @@ namespace EmberHook.Tests
             yield return Tap(Middle("Hook Button"));
             _game.SendMessage("OnApplicationPause", true);
             Assert.AreEqual((2, 40 + _game.Run.Pot.Banked), (SaveFile.Load().runs, SaveFile.Load().coins), "it goes on from the closed run");
+        }
+
+        [UnityTest]
+        public IEnumerator NewWindowsLightUpOnTheMenuOnceAndTheGoalsTellWhatLightsTheOthers()
+        {
+            SaveFile.Write(new PlayerSave { runs = 5, bestHeight = 600 });
+            yield return Restart();
+            var tower = Object.FindAnyObjectByType<MenuTower>();
+            Assert.AreEqual(0, tower.Lit, "they wait until he looks");
+            yield return new WaitForSecondsRealtime(1.3f);
+            Assert.AreEqual(2, tower.Lit, "150 m and 500 m");
+            Assert.AreEqual((2, 40), (SaveFile.Load().windowsShown, SaveFile.Load().coins));
+
+            Assert.IsTrue(GameObject.Find("Goals/Dot").GetComponent<Image>().enabled, "today's tasks are new");
+            yield return Tap(Middle("Goals"));
+            Assert.AreEqual(GameScreen.Goals, _game.Shown);
+            Assert.AreEqual(SaveFile.Load().tasks[0].Words, GameObject.Find("Task 1").GetComponent<Text>().text);
+            Assert.AreEqual("LIBRARY 0/10", GameObject.Find("Floor").GetComponent<Text>().text, "1,000 m is the closest");
+            yield return Tap(Middle("Lower Floor"));
+            Assert.AreEqual("KITCHENS 2/10", GameObject.Find("Floor").GetComponent<Text>().text);
+            yield return Tap(Middle("Goal 2"));
+            Assert.AreEqual("REACH A CHAIN OF X8", GameObject.Find("Goal Words").GetComponent<Text>().text);
+            yield return Tap(Middle("Goal 1"));
+            Assert.AreEqual("LIT", GameObject.Find("Goal Count").GetComponent<Text>().text);
+            yield return Tap(Middle("Higher Floor"));
+            Assert.AreEqual("CLIMB 1,000 M IN ONE RUN", GameObject.Find("Goal Words").GetComponent<Text>().text);
+            yield return Tap(Middle("Goals Done"));
+            Assert.AreEqual(GameScreen.Menu, _game.Shown);
+            Assert.IsFalse(GameObject.Find("Goals/Dot").GetComponent<Image>().enabled, "he looked");
+            Assert.AreEqual(2, tower.Lit, "shown once");
+        }
+
+        [UnityTest]
+        public IEnumerator TheResultsCountUpAndLeadToTheShop()
+        {
+            yield return Tap(Middle("Climb"));
+            yield return new WaitForSeconds(0.2f);
+            yield return Tap(Middle("Hook Button"));
+            _game.Run.Pot.Bank(60);
+            yield return Tap(Middle("Pause"));
+            yield return Tap(Middle("End Run"));
+            Text coins = GameObject.Find("Results Screen/Stats").GetComponentsInChildren<Text>(true).Where(t => t.name == "Value").ElementAt(3);
+            Assert.AreNotEqual(AvatarWords.Number(_game.Run.Pot.Banked), coins.text, "it runs up");
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.AreEqual(AvatarWords.Number(_game.Run.Pot.Banked), coins.text);
+            Assert.AreEqual("YOU CAN BUY", GameObject.Find("Next Goal/Head").GetComponent<Text>().text);
+            yield return Tap(Middle("Goal Shop"));
+            Assert.AreEqual(GameScreen.Upgrades, _game.Shown);
+
+            // A price he cannot pay: the button shakes and stays where it was.
+            var button = (RectTransform)GameObject.Find("ExtraFlame Button").transform;
+            float home = button.anchoredPosition.x;
+            int had = SaveFile.Load().coins;
+            yield return Tap(Middle("ExtraFlame Button"));
+            Assert.AreNotEqual(home, button.anchoredPosition.x);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.AreEqual((home, had), (button.anchoredPosition.x, SaveFile.Load().coins));
+            yield return Tap(Middle("Upgrades Done"));
+            Assert.AreEqual(GameScreen.Menu, _game.Shown);
         }
 
         [UnityTest]
@@ -802,6 +898,28 @@ namespace EmberHook.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheSongComesBackAfterAHeadsetComesOrGoes()
+        {
+            var music = Object.FindAnyObjectByType<MusicPlayer>();
+            _game.enabled = false;
+            foreach (Song song in new[] { Song.Menu, Song.Floor, Song.Boss })
+            {
+                if (song == Song.Menu) music.PlayMenu();
+                else if (song == Song.Floor) music.PlayFloor(1);
+                else music.PlayBoss();
+                yield return new WaitForSecondsRealtime(1.2f);
+                Assert.IsTrue(AudioSettings.Reset(AudioSettings.GetConfiguration())); // what a new audio device does
+                yield return new WaitForSecondsRealtime(0.5f);
+                Assert.AreEqual(song, music.Playing);
+                Assert.AreEqual(song == Song.Menu ? 1 : song == Song.Floor ? 4 : 5, music.GetComponents<AudioSource>().Count(s => s.isPlaying), song.ToString());
+                if (song == Song.Menu) continue;
+                int[] at = Enumerable.Range(0, 4).Select(i => music.LayerPosition((Heat)i)).ToArray();
+                Assert.Greater(at.Min(), 0);
+                Assert.LessOrEqual(at.Max() - at.Min(), 1024);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator APauseHoldsTheSoundsAndQuietsTheSong()
         {
             var player = Object.FindAnyObjectByType<SoundPlayer>();
@@ -810,13 +928,18 @@ namespace EmberHook.Tests
             Assert.AreEqual(Song.Floor, music.Playing);
             player.Play(SoundId.BossBeaten);
             yield return null;
-            Assert.AreEqual(1, player.Playing);
+            bool Roars() => player.GetComponents<AudioSource>().Any(s => s.isPlaying && s.clip.name == "sound_boss-beaten");
+            Assert.IsTrue(Roars());
             yield return Tap(Middle("Pause"));
             Assert.AreEqual(0, player.Playing);
             Assert.IsTrue(music.Quiet);
+            yield return Tap(Middle("Pause Settings"));
+            Assert.AreEqual(1, player.Playing, "a button still sounds");
+            yield return Tap(Middle("Done"));
             yield return new WaitForSeconds(2.5f);
+            Assert.IsFalse(Roars());
             yield return Tap(Middle("Resume"));
-            Assert.GreaterOrEqual(player.Playing, 1, "it goes on where it stopped");
+            Assert.IsTrue(Roars(), "it goes on where it stopped");
             Assert.IsFalse(music.Quiet);
         }
 
