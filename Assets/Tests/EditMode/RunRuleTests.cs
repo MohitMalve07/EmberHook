@@ -209,7 +209,7 @@ namespace EmberHook.Tests
             for (uint seed = 1; seed < 60; seed++)
             {
                 bool happened = false;
-                ClimbRun run = new ClimbBot(_tuning) { Rhythm = 0.6f, LikesEnemies = enemiesFirst, Banks = banks }
+                ClimbRun run = new ClimbBot(_tuning) { Rhythm = 0.6f, LikesEnemies = enemiesFirst, Wary = enemiesFirst, Banks = banks }
                     .Play(seed, 90f, r => happened = done(r), lanterns);
                 if (happened) return run;
             }

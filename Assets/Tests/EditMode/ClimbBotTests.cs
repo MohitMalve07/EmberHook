@@ -35,11 +35,28 @@ namespace EmberHook.Tests
             Assert.Less(runs.Sum(r => r.Stats.HurtByBlaze), Runs / 10);
         }
 
-        [Test]
-        public void MashingWithoutLookingEndsTheRun()
+        [TestCase(3f, false)]
+        [TestCase(4f, true)]
+        [TestCase(5f, false)]
+        [TestCase(5f, true)]
+        [TestCase(7f, true)]
+        [TestCase(9f, false)]
+        [TestCase(9f, true)]
+        public void MashingRarelyReachesTheBoss(float taps, bool steers)
         {
-            List<ClimbRun> runs = PlayMany("masher, 5 taps a second, no steering", 0f, false, 0.2f, 150f); // boss fights take a while
-            Assert.Greater(runs.Count(r => r.Ended), Runs * 9 / 10);
+            int reached = Enumerable.Range(1, Runs)
+                .Count(seed => new ClimbBot(_tuning) { Rhythm = 0f, Blind = true, TapGap = 1f / taps, Steers = steers }.Play((uint)seed).Stats.BossesReached > 0);
+            Assert.LessOrEqual(reached, Runs / 20);
+        }
+
+        [Test]
+        public void CleanCatchesClimbFasterAndRarelySlip()
+        {
+            List<ClimbRun> plain = PlayMany("quick, plain", 0.3f, true);
+            List<ClimbRun> clean = Enumerable.Range(1, Runs)
+                .Select(seed => new ClimbBot(_tuning) { Rhythm = 0.3f, CatchError = 0.06f }.Play((uint)seed, Limit)).ToList();
+            Assert.Greater(Speed(clean), Speed(plain) * 1.1f);
+            Assert.Less(clean.Sum(r => r.Hero.LetGos), clean.Sum(r => r.Hero.Hooks) / 20);
         }
 
         [Test]

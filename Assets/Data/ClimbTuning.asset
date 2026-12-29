@@ -28,7 +28,14 @@ MonoBehaviour:
   launchSpeed: 10
   missRecharge: 0.5
   missHover: 0.15
+  launchSideSpeed: 8
+  ropeCarry: 0.35
+  catchEarly: 0.08
+  catchLate: 0.04
+  momentumStep: 0.08
+  momentumMost: 3
   maxAimAngle: 60
+  maxAimError: 32
   steerAimThreshold: 0.15
   switchMargin: 0.15
   aimMemory: 0.25

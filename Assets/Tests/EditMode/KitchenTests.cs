@@ -196,7 +196,7 @@ namespace EmberHook.Tests
                 Enemy second = r.Tower.Enemies.FirstOrDefault(e => e != struck && e.SinceHooked == 0f);
                 if (second != null) Assert.LessOrEqual(Vector2.Distance(second.Position, struck.Position), _tuning.doubleKnotReach + 0.1f);
                 return now == 2 || second != null;
-            }, b => b.LikesEnemies = true, false, Wick.DoubleKnot);
+            }, b => b.LikesEnemies = b.Wary = true, false, Wick.DoubleKnot);
         }
 
         [Test]
@@ -209,7 +209,7 @@ namespace EmberHook.Tests
         [Test]
         public void BowlingBallGoesStraightThrough()
         {
-            ClimbRun run = PlayUntil(r => r.Stats.HurlHits == 1, b => b.LikesEnemies = true, false, Wick.BowlingBall);
+            ClimbRun run = PlayUntil(r => r.Stats.HurlHits == 1, b => b.LikesEnemies = b.Wary = true, false, Wick.BowlingBall);
             Assert.IsTrue(run.Bodies.All(b => b.Velocity.x == 0f));
         }
 

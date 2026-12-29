@@ -6,14 +6,15 @@ namespace EmberHook
     /// <summary>What can be heard, seen or felt during a climb.</summary>
     public enum RunEvent
     {
-        HookHit, Strike, Hurled, Burst, BlazeMeal, BrazierLit, HeatUp, Singed, Hurt, LastFlameOut, BossBeaten, Warning, Coin, Spark, Step
+        HookHit, Strike, Hurled, Burst, BlazeMeal, BrazierLit, HeatUp, Singed, Hurt, LastFlameOut, BossBeaten, Warning, Coin, Spark, Step,
+        CleanCatch, LetGo
     }
 
     public readonly struct Happening
     {
         public readonly RunEvent What;
         public readonly Vector2 At;
-        /// <summary>HookHit: the chain with this hook. Warning: the PotAttack. BrazierLit and Coin: the coins paid.</summary>
+        /// <summary>HookHit and CleanCatch: the chain with it. Warning: the PotAttack. BrazierLit and Coin: the coins paid.</summary>
         public readonly int Count;
         /// <summary>Hurled: the body, which keeps falling.</summary>
         public readonly HurledBody Body;
@@ -60,6 +61,8 @@ namespace EmberHook
             Climber hero = run.Hero;
             RunStats now = run.Stats;
             if (_state == HookState.Flying && hero.State == HookState.Zipping) Add(RunEvent.HookHit, hero.Hooked.Position, hero.Chain + 1);
+            if (hero.CaughtClean) Add(RunEvent.CleanCatch, hero.Position, hero.Chain);
+            if (hero.LetGo) Add(RunEvent.LetGo, hero.Position);
             if (hero.ArrivedAt != null && IsStrike(hero.ArrivedAt.Kind)) Add(RunEvent.Strike, hero.ArrivedAt.Position);
             for (int i = run.Bodies.Count - (now.HookKills - _seen.HookKills); i < run.Bodies.Count; i++)
                 _new.Add(new Happening(RunEvent.Hurled, run.Bodies[i].Position, 0, run.Bodies[i]));

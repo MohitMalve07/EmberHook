@@ -7,7 +7,7 @@ namespace EmberHook
     {
         /// <summary>
         /// Picks what the next tap will hook: the target closest to the steering direction, or the nearest one above
-        /// with no steering. Only looks up and to the sides. Returns null when nothing is in reach.
+        /// with no steering. Never far from the aim, so he hooks only where the player points. Null when nothing is there.
         /// </summary>
         /// <param name="aim">Steering from -1 to 1. It tilts the aim from straight up toward that side.</param>
         /// <param name="framed">The target shown now. It wins near ties so the frame does not flicker.</param>
@@ -30,7 +30,9 @@ namespace EmberHook
                 float distance = offset.magnitude;
                 if (offset.y < 0f || distance > reach) continue;
 
-                float score = steering ? Vector2.Angle(aimDirection, offset) : distance;
+                float off = Vector2.Angle(aimDirection, offset);
+                if (off > tuning.maxAimError) continue;
+                float score = steering ? off : distance;
                 if (target == framed) score *= 1f - tuning.switchMargin;
                 if (score > bestScore || (score == bestScore && distance >= bestDistance)) continue;
 

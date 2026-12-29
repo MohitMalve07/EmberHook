@@ -66,7 +66,7 @@ namespace EmberHook
             if (Changed(ref _notes, run.NoteCount))
             {
                 noteText.text = Words(run);
-                noteText.color = run.Note is NoteKind.PotLost or NoteKind.RopeBounced or NoteKind.Stolen ? Danger : run.Note == NoteKind.Singed ? Plain : Gold;
+                noteText.color = run.Note is NoteKind.PotLost or NoteKind.RopeBounced or NoteKind.Stolen ? Danger : run.Note is NoteKind.Singed or NoteKind.LetGo ? Plain : Gold;
                 _noteLeft = run.Note == NoteKind.WickLit ? WickNoteTime : NoteTime;
             }
             if (_noteLeft <= 0f) return;
@@ -90,6 +90,7 @@ namespace EmberHook
             NoteKind.WickLit => WickWords.Name(wick) + "\n" + WickWords.Effect(wick),
             NoteKind.CandleSpent => "SPARE CANDLE!",
             NoteKind.Stolen => "STOLEN: " + coins,
+            NoteKind.LetGo => "TOO EARLY!",
             NoteKind.BossBeaten => "STOCKPOT BEATEN +" + coins,
             _ => "ROPE BLOCKED"
         };

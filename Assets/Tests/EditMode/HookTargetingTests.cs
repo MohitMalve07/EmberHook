@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -22,7 +23,7 @@ namespace EmberHook.Tests
         [Test]
         public void NoSteeringTakesTheNearestAbove()
         {
-            HookTarget near = Ring(-2f, 2f);
+            HookTarget near = Ring(-1f, 2f);
             Assert.AreSame(near, Pick(0f, null, null, Ring(0f, 4f), near, Ring(0f, -0.5f)));
         }
 
@@ -42,10 +43,22 @@ namespace EmberHook.Tests
         }
 
         [Test]
-        public void TheOnlyRingIsPickedEvenOnTheWrongSide()
+        public void ARingFarFromTheAimIsNeverPicked()
         {
             HookTarget only = Ring(-3f, 2f);
-            Assert.AreSame(only, Pick(1f, null, null, only));
+            Assert.IsNull(Pick(1f, null, null, only));
+            Assert.IsNull(Pick(0f, null, null, only));
+            Assert.AreSame(only, Pick(-1f, null, null, only));
+        }
+
+        [Test]
+        public void EveryRingAboveCanBeAimedAtWithTheKeyboard()
+        {
+            for (int angle = -88; angle <= 88; angle += 2)
+            {
+                HookTarget ring = Ring(4f * Mathf.Sin(angle * Mathf.Deg2Rad), 4f * Mathf.Cos(angle * Mathf.Deg2Rad));
+                Assert.IsTrue(new[] { -1f, 0f, 1f }.Any(aim => Pick(aim, null, null, ring) == ring), $"{angle} degrees from straight up");
+            }
         }
 
         [Test]
@@ -58,7 +71,7 @@ namespace EmberHook.Tests
         [Test]
         public void TheFrameHoldsThroughNearTiesOnly()
         {
-            HookTarget framed = Ring(-2f, 3f), nearTie = Ring(2f, 2.9f), clearWinner = Ring(1f, 1.5f);
+            HookTarget framed = Ring(-1.5f, 3f), nearTie = Ring(1.5f, 2.9f), clearWinner = Ring(0.7f, 1.5f);
             Assert.AreSame(framed, Pick(0f, framed, null, framed, nearTie));
             Assert.AreSame(clearWinner, Pick(0f, framed, null, framed, clearWinner));
         }

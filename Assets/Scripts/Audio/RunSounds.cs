@@ -10,6 +10,7 @@ namespace EmberHook
         private const float GrowlLoudness = 0.4f;
         private const float GrowlEase = 6f;
         private const int GrowlRank = 140;
+        private const float LetGoPitch = 0.7f;
 
         [SerializeField] private SoundSet set;
         [SerializeField] private SoundPlayer player;
@@ -83,7 +84,11 @@ namespace EmberHook
             switch (happening.What)
             {
                 case RunEvent.HookHit:
+                case RunEvent.CleanCatch:
                     player.Play(SoundId.HookHit, SoundRules.HookPitch(happening.Count));
+                    break;
+                case RunEvent.LetGo:
+                    player.Play(SoundId.HookHit, LetGoPitch);
                     break;
                 case RunEvent.Hurt when !run.Ended:
                     player.Play(SoundId.Hurt);

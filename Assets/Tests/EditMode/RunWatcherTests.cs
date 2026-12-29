@@ -19,7 +19,7 @@ namespace EmberHook.Tests
         private ClimbRun Watch(uint seed, List<Happening> told, System.Action<ClimbRun> before = null)
         {
             RunWatcher watcher = null;
-            return new ClimbBot(_tuning) { Banks = seed % 2 == 0, LikesEnemies = seed % 3 == 0 }.Play(seed, 120f, run =>
+            return new ClimbBot(_tuning) { Banks = seed % 2 == 0, LikesEnemies = seed % 3 == 0, CatchError = seed % 5 == 0 ? 0.12f : -1f }.Play(seed, 120f, run =>
             {
                 if (watcher == null)
                 {
@@ -56,6 +56,8 @@ namespace EmberHook.Tests
                 Assert.AreEqual(stats.BraziersLit, Count(RunEvent.BrazierLit), $"seed {seed}");
                 Assert.AreEqual(run.Blaze.Meals, Count(RunEvent.BlazeMeal), $"seed {seed}");
                 Assert.AreEqual(run.Lantern.Fired, Count(RunEvent.Spark), 1, $"seed {seed}");
+                Assert.AreEqual(run.Hero.CleanCatches, Count(RunEvent.CleanCatch), $"seed {seed}");
+                Assert.AreEqual(run.Hero.LetGos, Count(RunEvent.LetGo), $"seed {seed}");
                 Assert.AreEqual(run.Ended ? 1 : 0, Count(RunEvent.LastFlameOut), $"seed {seed}");
                 Assert.That(Count(RunEvent.HookHit), Is.InRange(run.Hero.Hooks - stats.HurtByBlaze - 1, run.Hero.Hooks), $"seed {seed}");
                 emptyBraziers += told.Count(h => h.What == RunEvent.BrazierLit && h.Count == 0);

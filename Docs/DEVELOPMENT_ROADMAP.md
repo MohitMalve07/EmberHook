@@ -100,7 +100,7 @@ The phases follow the GDD's build order. Each one answers a question, and the ne
 | New: 0.8 s (GDD: 300 m in 25 s, so 12 m/s) | 12.6 m/s | 46 of 200 |
 | Masher: 5 taps a second, no steering | 45.4 m/s | 200 of 200 |
 
-- **Open question: mashing beats skill.** Two rules probably cause it together: a hit has no recharge (GDD), and a tap at any point in a zip is kept for the next ring (our choice, so an early tap is never a miss). Unchanged until people have played it. Phase 2's enemies may also punish it.
+- **Open question: mashing beats skill.** Two rules probably cause it together: a hit has no recharge (GDD), and a tap at any point in a zip is kept for the next ring (our choice, so an early tap is never a miss). Unchanged until people have played it. Phase 2's enemies may also punish it. **3E stops fast mashing. A steady beat of 2.5 to 4 taps a second still climbs well.**
 - **Watch on the phone: the frame changes target in mid-air.** An earlier bot that waited for the frame to settle after each launch survived 8 of 100 runs at 0.3 s and none at 0.45 s. Part of that was how the bot steered, but testers who read the frame late may feel the same.
 
 ---
@@ -305,7 +305,59 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 
 **Fixed on the way:** the hero's hurt pose did not show when the Spare Candle saved him.
 
-**Checks:** 140 EditMode and 14 PlayMode tests. Every effect was looked at in 1080 x 1920, and six of them also in 1080 x 2400. That showed two faults, now fixed: the splash hung in the air when the Blaze dropped back, and the hook diamond hid the hero. Two real-time runs with a whole boss fight had no errors: 16.7 ms for the usual frame, 20 ms for the slowest one in a hundred, a highest peak of -2.3 dB in the mix, and the four layers never more than one audio buffer apart. **Not checked:** how it sounds to a person (only measured), vibration, and sound delay on a phone. Vibration needs the next APK, which must also show Android's VIBRATE permission.
+**Checks:** 140 EditMode and 14 PlayMode tests. Every effect was looked at in 1080 x 1920, and six of them also in 1080 x 2400. That showed two faults, now fixed: the splash hung in the air when the Blaze dropped back, and the hook diamond hid the hero. Two real-time runs with a whole boss fight had no errors: 16.7 ms for the usual frame, 20 ms for the slowest one in a hundred, a highest peak of -2.3 dB in the mix, and the four layers never more than one audio buffer apart. **Not checked:** how it sounds to a person (only measured), vibration, and sound delay on a phone. The 3D APK has Android's VIBRATE permission, but nobody has felt the vibration on a phone yet.
+
+### 3E. Hook and movement rework
+
+Asked for after 3D, and it goes past the GDD on purpose. Changed on 29 December 2026.
+
+**What was wrong**
+
+| Problem | Cause in the code |
+|---|---|
+| Spam wins | A tap at any point in a zip was kept for the next ring, so tapping fast made a perfect chain. Every ring has a higher one in reach, so it never ran out |
+| Little control | Every launch was the same: straight up at 10, whatever came before. The rope's own speed was thrown away |
+| Little precision | The hook took any target in reach, even one behind the aim. A miss almost never happened |
+| No risk or timing | Nothing rewarded a well-timed tap, and nothing punished a bad one |
+
+**What a tap means now**
+
+- **Early on the rope: he lets go.** He flies on along the rope, slower the shorter the pull. No chain step and no coins, but the chain survives. The hand comes back empty, so the GDD's 0.5 s for a miss applies. It is also a way to stop short, dodge, or drop onto a brazier.
+- **On arrival (0.08 s before to 0.04 s after): a clean catch.** It counts as two chain steps, and each one in a row makes the rope and the launch 8% faster, up to 24%. A plain hook, a miss, letting go, landing or the Blaze resets that.
+- **No tap on arrival: a normal launch**, as before. New players lose nothing.
+- **No frame, no tap.** The frame is hidden while the hand is empty after a miss or an early tap. Tapping again in the air starts the 0.5 s over. On a ledge it does not.
+- **The hook goes where he points.** Targets more than 32 degrees from the aim are ignored. The frame shows this before the tap. Every ring above can still be reached with left, right or no steering, and a test checks it.
+- **The launch goes where he aims**, at up to 8 units/s sideways instead of 6.4. Tap Anywhere remembers the aim for a moment after the thumb lifts, so its launches can be steered too. With no aim he keeps 35% of the rope's sideways pull.
+
+**Departures from the GDD:** "with no steering, the nearest one above" now has an angle limit; a tap during a zip is no longer always safe (that was our own rule, not the GDD's); clean catches, momentum and the wait starting over are new.
+
+**On screen:** a clean catch throws white and cyan bits, gives the light buzz and plays the hook clink one chain step higher. Letting go shows "TOO EARLY!", a few white bits and a low clink. No new art or sound files.
+
+**Bot results (200 towers, 150 s limit).** The spam bots now also tap when nothing is framed, which the old masher never did, so the old rules were measured again. The other bots also learned to point at their target before tapping and, where marked, to watch for enemies. Their numbers cannot be compared directly with the 3A table.
+
+| Bot | Speed | Median height | Reaches the boss | Beats it |
+|---|---|---|---|---|
+| **Old rules:** spam 5 a second, no steering | 31.0 m/s | 1,187 m | 100% | 21% |
+| **Old rules:** spam 3.3 a second, perfect aim | 34.5 m/s | 2,199 m | 100% | 72% |
+| **Old rules:** spam 9 a second, perfect aim | 37.6 m/s | 2,367 m | 100% | 81% |
+| Spam 5 a second, no steering | 9.7 m/s | 61 m | 0% | 0% |
+| Spam 3.3 a second, perfect aim | 33.5 m/s | 534 m | 30% | 0% |
+| Spam 5 to 9 a second, perfect aim | 8.0 to 8.5 m/s | 56 m | 0% | 0% |
+| Spam 2.5 to 4 a second, aim about 20 degrees off | 15.5 to 27.9 m/s | 113 to 350 m | 0 to 8% | 0% |
+| Spam 2.5 a second, perfect aim | 36.5 m/s | 1,185 m | 91% | 0% |
+| New: 0.8 s, fixed opening | 13.6 m/s | 1,182 m | 58% | 7% |
+| Regular: 0.7 s, drops onto braziers | 17.1 m/s | 1,009 m | 30% | 3% |
+| Quick: 0.3 s, watches enemies, no clean catches | 25.9 m/s | 1,190 m | 100% | 5% |
+| Skilled: 0.45 s, watches enemies, clean catches within 0.06 s | 25.7 m/s | 1,197 m | 97% | 31% |
+
+The old rules were measured with the bots' earlier, slightly worse steering.
+
+- **A slow beat with near-perfect aim still reaches the boss**, but no spam bot beats it. At 2.5 taps a second that is about one tap for each hook, so aim does the work.
+- **The empty hand rule has a price.** A bot that misses its clean catches by up to 0.1 s and then keeps tapping in panic reaches the boss in 37% of runs instead of 98%. If players find it harsh, remove that one line in `Climber.TryHook` first. Without it, spam at 2.5 to 4 taps a second with sloppy aim reaches the boss in 55 to 87% of runs.
+- **Hunting enemies without looking is more dangerous:** a bot that does it falls from about 720 m to 400 m. One that watches enemies still reaches the boss in 87% of runs.
+- **The new-player bot does better than the GDD's new player** (550 m, 5%). It aims better than a real beginner would.
+
+**Checks:** 155 EditMode and 14 PlayMode tests. Both new effects were looked at in 1080 x 1920 and 1080 x 2400. One real-time keyboard run of the final rules with a whole boss fight had 30 clean catches and no errors, at 16.7 ms for the usual frame. It used 12 flames and an early boss. **Not checked:** how it feels. No person has played it, and the 0.12 s window has not been tried on a phone, where touch adds delay. Tap Anywhere hooks when the finger lifts, so its clean catches need an earlier tap.
 
 **Deliverables:** Android build of the full Kitchens floor, approved Kitchens art set, three music tracks, credits file, performance report.
 

@@ -30,9 +30,24 @@ namespace EmberHook
         public float missRecharge = 0.5f;
         public float missHover = 0.15f;
 
+        [Header("Launch")]
+        [Tooltip("Sideways launch speed at full steering. More than the steering speed, so a launch is a real choice.")]
+        public float launchSideSpeed = 8f;
+        [Tooltip("With no steering, this share of the rope's sideways pull goes into the launch.")]
+        [Range(0f, 1f)] public float ropeCarry = 0.35f;
+        [Tooltip("A tap this long before he reaches the target is a clean catch. Earlier, he lets go of the rope.")]
+        public float catchEarly = 0.08f;
+        [Tooltip("A tap this long after the launch still counts as a clean catch.")]
+        public float catchLate = 0.04f;
+        [Tooltip("Each clean catch in a row speeds up the rope and the launch by this share.")]
+        public float momentumStep = 0.08f;
+        public int momentumMost = 3;
+
         [Header("Aim")]
         [Tooltip("Aim tilt from straight up at full steering, in degrees.")]
         public float maxAimAngle = 60f;
+        [Tooltip("The hook only takes targets this close to the aim, in degrees. At least half the largest aim angle, or no aim reaches the gap between.")]
+        public float maxAimError = 32f;
         [Tooltip("Below this, the hook takes the nearest target above.")]
         public float steerAimThreshold = 0.15f;
         [Tooltip("A new target must beat the framed one by this share. Stops flicker between near ties.")]

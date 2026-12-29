@@ -6,7 +6,7 @@ namespace EmberHook
     public enum NoteKind
     {
         Banked, Brazier, PotLost, HurlHit, Treasure, FallenLantern, RopeBounced,
-        ToppleHit, Singed, SecretDoor, WickLit, CandleSpent, Stolen, BossBeaten
+        ToppleHit, Singed, SecretDoor, WickLit, CandleSpent, Stolen, BossBeaten, LetGo
     }
 
     /// <summary>A body the hero threw down.</summary>
@@ -172,6 +172,7 @@ namespace EmberHook
                 Stats.RopeBounces++;
                 Tell(NoteKind.RopeBounced, 0);
             }
+            if (Hero.LetGo) Tell(NoteKind.LetGo, 0);
             if (Hero.ArrivedAt != null) Arrive(Hero.ArrivedAt);
             if (Hero.LandedOn != null) Land(Hero.LandedOn);
             if (Heat > Stats.BestHeat) Stats.BestHeat = Heat;

@@ -17,12 +17,12 @@ namespace EmberHook.Tests
             Assert.IsTrue(done(), "did not happen within 10 seconds");
         }
 
-        private ClimbRun OnFirstRing(uint seed = 1)
+        private ClimbRun OnFirstRing(uint seed = 1, ClimbInput after = default)
         {
             var run = new ClimbRun(seed, _tuning);
             run.Step(Idle);
             run.Step(Press);
-            Until(run, () => run.Hero.Chain == 1);
+            Until(run, () => run.Hero.Chain == 1, after);
             return run;
         }
 
@@ -46,15 +46,92 @@ namespace EmberHook.Tests
         }
 
         [Test]
-        public void ATapDuringTheZipHooksTheNextRingAndIsNeverAMiss()
+        public void AnEarlyTapLetsGoOfTheRope()
         {
             var run = new ClimbRun(1, _tuning);
             run.Step(Idle);
             run.Step(Press);
+            run.Step(Press); // the second half of a double tap
+            Assert.AreEqual(HookState.Flying, run.Hero.State);
             Until(run, () => run.Hero.State == HookState.Zipping);
+            run.Step(Idle);
             run.Step(Press);
-            Until(run, () => run.Hero.Hooks == 2);
-            Assert.AreEqual(0, run.Hero.EmptyTaps);
+            Assert.IsTrue(run.Hero.LetGo);
+            Assert.IsNull(run.Hero.Hooked);
+            Assert.IsTrue(run.Hero.Recharging, "the hand comes back empty, like after a miss");
+            Assert.AreEqual(0, run.Hero.Chain);
+            Assert.Less(run.Hero.Velocity.magnitude, _tuning.launchSpeed, "a short pull is a slow flight");
+        }
+
+        [Test]
+        public void ATapOnArrivalIsACleanCatchEarlyOrLate()
+        {
+            foreach (bool late in new[] { false, true })
+            {
+                var run = new ClimbRun(1, _tuning);
+                run.Step(Idle);
+                HookTarget ring = run.Hero.Framed;
+                run.Step(Press);
+                Until(run, () => late ? run.Hero.Chain == 1
+                    : run.Hero.State == HookState.Zipping && Vector2.Distance(run.Hero.Position, ring.Position) < _tuning.catchEarly * _tuning.zipSpeed);
+                run.Step(Press);
+                Until(run, () => run.Hero.CleanCatches == 1);
+                Assert.AreEqual(2, run.Hero.Chain, "worth two steps of the chain");
+                Assert.AreEqual(1, run.Hero.Hooks, "the tap is used up");
+                Assert.AreEqual(1, run.Hero.Momentum);
+                Assert.AreEqual(_tuning.launchSpeed * (1f + _tuning.momentumStep), run.Hero.Velocity.y, 0.5f);
+                run.Step(Press);
+                Assert.AreEqual(1, run.Hero.CleanCatches, "only once for each hook");
+            }
+        }
+
+        [Test]
+        public void APlainCatchLosesTheMomentum()
+        {
+            var run = new ClimbRun(1, _tuning);
+            new ClimbBot(_tuning) { CatchError = 0f }.Play(run, 30f, r => r.Hero.Momentum == _tuning.momentumMost);
+            Assert.AreEqual(_tuning.momentumMost, run.Hero.Momentum);
+            Assert.Less(_tuning.zipSpeed * (1f + _tuning.momentumStep * _tuning.momentumMost), _tuning.sparkSpeed, "sparks must beat the rope");
+            new ClimbBot(_tuning).Play(run, 60f, r => r.Hero.Momentum == 0);
+            Assert.AreEqual(0, run.Hero.Momentum);
+        }
+
+        [Test]
+        public void ATapInTheSameStepAsANewAimIsNotAMiss()
+        {
+            var run = new ClimbRun(1, _tuning);
+            run.Step(new ClimbInput { Aim = 1f });
+            Assert.IsNull(run.Hero.Framed, "the first ring is straight up");
+            run.Step(Press);
+            Assert.AreEqual(1, run.Hero.Hooks);
+        }
+
+        [TestCase(-1f)]
+        [TestCase(1f)]
+        public void TheLaunchGoesWhereHeSteers(float side)
+        {
+            // Tap Anywhere has no steering left when the thumb lifts to tap, only the aim.
+            ClimbRun run = OnFirstRing(1, new ClimbInput { Aim = side });
+            Assert.AreEqual(side * _tuning.launchSideSpeed, run.Hero.Velocity.x, 0.01f);
+            run.Step(new ClimbInput { Aim = side, HookPressed = true });
+            Assert.AreEqual(1, run.Hero.CleanCatches);
+            Assert.Greater(run.Hero.Velocity.x * side, _tuning.launchSideSpeed);
+        }
+
+        [Test]
+        public void WithNoSteeringHeFliesOnTheWayTheRopePulled()
+        {
+            var tower = new Tower(1, _tuning);
+            HookTarget ring = tower.Rings[0];
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var hero = new Climber(ring.Position + new Vector2(side, -2.5f), _tuning);
+                hero.Step(Idle, tower, Dt);
+                Assert.AreSame(ring, hero.Framed);
+                hero.Step(Press, tower, Dt);
+                for (int i = 0; i < 60 && hero.Chain == 0; i++) hero.Step(Idle, tower, Dt);
+                Assert.Less(hero.Velocity.x * side, -0.5f);
+            }
         }
 
         [Test]
@@ -67,11 +144,25 @@ namespace EmberHook.Tests
             Assert.AreEqual(1, hero.EmptyTaps);
             Assert.AreEqual(Vector2.zero, hero.Velocity);
             for (int i = 0; i < 15; i++) hero.Step(Press, tower, Dt);
-            Assert.AreEqual(1, hero.EmptyTaps, "taps while recharging do nothing");
+            Assert.AreEqual(1, hero.EmptyTaps, "taps while recharging are not new misses");
             Assert.Less(hero.Velocity.y, 0f, "the hover ends");
             for (int i = 0; i < 20; i++) hero.Step(Idle, tower, Dt);
+            Assert.IsTrue(hero.Recharging, "but in the air they start the wait over");
+            for (int i = 0; i < 15; i++) hero.Step(Idle, tower, Dt);
             hero.Step(Press, tower, Dt);
             Assert.AreEqual(2, hero.EmptyTaps);
+        }
+
+        [Test]
+        public void TappingOnALedgeNeverKeepsTheHandEmpty()
+        {
+            var run = new ClimbRun(1, _tuning);
+            var away = new ClimbInput { Aim = 1f, HookPressed = true }; // the first ring is straight up
+            run.Step(away);
+            Assert.IsTrue(run.Hero.Recharging);
+            int steps = Mathf.CeilToInt(_tuning.missRecharge / Dt) + 1;
+            for (int i = 0; i < steps && run.Hero.EmptyTaps == 1; i++) run.Step(away);
+            Assert.AreEqual(2, run.Hero.EmptyTaps, "the wait ended while he kept tapping");
         }
 
         [Test]

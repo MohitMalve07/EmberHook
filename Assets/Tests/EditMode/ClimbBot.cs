@@ -12,6 +12,9 @@ namespace EmberHook.Tests
         private float _seenFor;
         private float _air;
         private float _sinceTap;
+        private float _catchIn = float.MaxValue;
+        private bool _onRope;
+        private SeededRng _rng;
 
         /// <summary>Seconds between a launch and the next tap.</summary>
         public float Rhythm = 0.6f;
@@ -21,17 +24,32 @@ namespace EmberHook.Tests
         /// <summary>With a chain of 3 or more, drops onto a brazier in reach instead of climbing on.</summary>
         public bool Banks;
 
+        /// <summary>Taps every TapGap seconds, whether something is framed or not.</summary>
+        public bool Blind;
+        /// <summary>Also taps as he reaches each target, off by up to this many seconds. Negative: never tries.</summary>
+        public float CatchError = -1f;
+        /// <summary>Hooks an enemy he is about to touch, or steers around it.</summary>
+        public bool Wary;
+
         public ClimbBot(ClimbTuning tuning) => _tuning = tuning;
 
         public ClimbRun Play(uint seed, float limit = 90f, System.Func<ClimbRun, bool> until = null, IReadOnlyList<FallenLantern> lanterns = null, bool opening = false)
         {
             var run = new ClimbRun(seed, _tuning, lanterns, opening);
-            while (!run.Ended && run.Seconds < limit)
+            Play(run, limit, until);
+            return run;
+        }
+
+        public void Play(ClimbRun run, float limit, System.Func<ClimbRun, bool> until = null)
+        {
+            _rng = new SeededRng(run.Seed);
+            // The clock waits for the first hook, so a bot that never hooks needs this limit too. Without it the Editor freezes.
+            int steps = Mathf.CeilToInt(2f * limit / ClimbRun.StepTime);
+            for (int i = 0; i < steps && !run.Ended && run.Seconds < limit; i++)
             {
                 run.Step(Decide(run));
                 if (until != null && until(run)) break;
             }
-            return run;
         }
 
         private ClimbInput Decide(ClimbRun run)
@@ -56,12 +74,58 @@ namespace EmberHook.Tests
                 bool soup = run.Fight != null && DodgeBlob(run, out steer);
                 if (soup) _air = Mathf.Min(_air, Rhythm - ClimbRun.StepTime); // waits for the soup to pass
                 else if (run.Fight != null && Dodge(run, out float away)) steer = away;
-                else if (goal != null) steer = Mathf.Clamp((goal.Position.x - hero.Position.x) / 2f, -1f, 1f);
+                else if (goal != null) 
+                {
+                    // Drifts under it, then points at it for the tap.
+                    Vector2 to = goal.Position - hero.Position;
+                    bool pointing = _air >= Rhythm - ReadTime;
+                    steer = Mathf.Clamp(pointing ? Vector2.SignedAngle(to, Vector2.up) / _tuning.maxAimAngle : to.x / 2f, -1f, 1f);
+                }
             }
-            bool press = _seen != null && !(Steers && hero.FrameBlocked) && _air >= Rhythm
+            if (Blind)
+            {
+                if (_sinceTap < TapGap) return new ClimbInput { Steer = steer, Aim = steer };
+                _sinceTap = 0f;
+                return new ClimbInput { Steer = steer, Aim = steer, HookPressed = true };
+            }
+            if (Catch(hero)) return new ClimbInput { Steer = steer, Aim = steer, HookPressed = true };
+            if (Wary && hero.State == HookState.Ready && Ahead(run) is Enemy near)
+            {
+                if (hero.Framed == near && !hero.FrameBlocked && !hero.Recharging) return new ClimbInput { Steer = steer, Aim = steer, HookPressed = true };
+                float side = hero.Position.x < near.Position.x ? -1f : 1f;
+                if (near.Hookable && near.Position.y > hero.Position.y) return new ClimbInput { Steer = side, Aim = -side * 0.5f };
+                steer = side;
+            }
+            bool press = _seen != null && !hero.Recharging && !(Steers && hero.FrameBlocked) && _air >= Rhythm
                 && _seenFor >= Mathf.Min(Rhythm, ReadTime) && _sinceTap >= TapGap;
             if (press) _sinceTap = 0f;
             return new ClimbInput { Steer = steer, Aim = steer, HookPressed = press };
+        }
+
+        private static Enemy Ahead(ClimbRun run)
+        {
+            const float look = 0.3f;
+            foreach (Enemy enemy in run.Tower.Enemies)
+            {
+                if (enemy.Gone) continue;
+                for (float t = 0f; t <= look; t += 0.05f)
+                    if (Vector2.Distance(run.Hero.Position + run.Hero.Velocity * t, enemy.Position) < enemy.Radius + 0.6f) return enemy;
+            }
+            return null;
+        }
+
+        /// <summary>Aims a tap at the moment he reaches the target. Once for each rope.</summary>
+        private bool Catch(Climber hero)
+        {
+            if (CatchError < 0f) return false;
+            bool onRope = hero.State == HookState.Zipping;
+            if (onRope && !_onRope)
+                _catchIn = Vector2.Distance(hero.Position, hero.Hooked.Position) / _tuning.zipSpeed + (_rng.NextFloat() * 2f - 1f) * CatchError;
+            _onRope = onRope;
+            _catchIn -= ClimbRun.StepTime;
+            if (_catchIn > 0f) return false;
+            _catchIn = float.MaxValue;
+            return true;
         }
 
         private HookTarget Goal(ClimbRun run)
