@@ -6,8 +6,6 @@ namespace EmberHook
     {
         /// <summary>-1 full left, 1 full right.</summary>
         public float Steer;
-        /// <summary>Usually the same as Steer. Tap control keeps it a moment after the thumb lifts.</summary>
-        public float Aim;
         public bool HookPressed;
         public bool HookHeld;
     }
@@ -88,12 +86,12 @@ namespace EmberHook
             CaughtClean = false;
             LetGo = false;
             _sinceLaunch += dt;
-            if (Framed == null || !Framed.Available) Pick(input.Aim, tower); // the aim or the target changed since the last step
+            if (Framed == null || !Framed.Available) Pick(tower); // the target went away since the last step
 
             switch (State)
             {
                 case HookState.Ready:
-                    if (input.HookPressed) Tap(input.Aim);
+                    if (input.HookPressed) Tap(input.Steer);
                     if (State == HookState.Ready || State == HookState.Flying) Move(input.Steer, tower, dt);
                     break;
                 case HookState.Flying:
@@ -115,7 +113,7 @@ namespace EmberHook
             // A used ring comes back once the hero has dropped below it.
             if (Hooked == null && _used != null && Position.y < _used.Position.y - _tuning.heroHalfHeight) _used = null;
 
-            Pick(input.Aim, tower);
+            Pick(tower);
         }
 
         /// <summary>The Blaze throws the hero upward and breaks whatever the hook was doing. The chain survives.</summary>
@@ -136,18 +134,18 @@ namespace EmberHook
             LongestChain = Mathf.Max(LongestChain, Chain);
         }
 
-        private void Pick(float aim, Tower tower)
+        private void Pick(Tower tower)
         {
             // While the rope is out, show the target that will be next from the ring.
             Vector2 from = Hooked != null ? Hooked.Position : Position;
-            Framed = HookTargeting.Pick(tower.Targets, from, aim, Framed, _used, Reach, _tuning);
+            Framed = HookTargeting.Pick(tower.Targets, from, Framed, _used, Reach, _tuning);
             FrameBlocked = Framed != null && tower.RopeBlocked(from, Framed.Position);
         }
 
-        private void Tap(float aim)
+        private void Tap(float steer)
         {
             // A thumb that comes a moment late still catches clean.
-            if (!_clean && _sinceLaunch <= _tuning.catchLate) CatchClean(aim);
+            if (!_clean && _sinceLaunch <= _tuning.catchLate) CatchClean(steer);
             else TryHook();
         }
 
@@ -163,24 +161,24 @@ namespace EmberHook
             LetGo = true;
             LetGos++;
             Momentum = 0;
-            _recharge = _tuning.missRecharge;
+            _recharge = _tuning.slipRecharge;
             Launch(_rope * (_tuning.launchSpeed * _pulled / (_pulled + left))); // the longer the pull, the faster he flies on
         }
 
-        private void CatchClean(float aim)
+        private void CatchClean(float steer)
         {
             _clean = true;
             CaughtClean = true;
             CleanCatches++;
             AddToChain(); // a second step, so the lantern heats up faster
             Momentum = Mathf.Min(Momentum + 1, _tuning.momentumMost);
-            Spring(aim, Haste);
+            Spring(steer, Haste);
         }
 
-        /// <summary>Up off the target, and to the side he aims, which a lifted thumb still remembers. With no aim he flies on the way the rope pulled.</summary>
-        private void Spring(float aim, float haste)
+        /// <summary>Up off the target, and to the side he steers. With no steering he flies on the way the rope pulled.</summary>
+        private void Spring(float steer, float haste)
         {
-            float side = Mathf.Lerp(_rope.x * _tuning.ropeCarry, Mathf.Sign(aim), Mathf.Abs(aim)) * _tuning.launchSideSpeed;
+            float side = Mathf.Lerp(_rope.x * _tuning.ropeCarry, Mathf.Sign(steer), Mathf.Abs(steer)) * _tuning.launchSideSpeed;
             Launch(new Vector2(side, _tuning.launchSpeed) * haste);
             _sinceLaunch = 0f;
         }
@@ -240,13 +238,13 @@ namespace EmberHook
                 State = HookState.Swinging;
                 return;
             }
-            Arrive(input.Aim);
+            Arrive(input.Steer);
         }
 
-        private void Arrive(float aim)
+        private void Arrive(float steer)
         {
-            if (_clean) CatchClean(aim);
-            else Spring(aim, 1f);
+            if (_clean) CatchClean(steer);
+            else Spring(steer, 1f);
         }
 
         private void Swing(in ClimbInput input, float dt)
@@ -255,7 +253,7 @@ namespace EmberHook
             {
                 if (_holdTime < _tuning.swingMinHold)
                 {
-                    Arrive(input.Aim);
+                    Arrive(input.Steer);
                     return;
                 }
                 _clean = true; // a real swing keeps the momentum
@@ -265,11 +263,8 @@ namespace EmberHook
             }
 
             if (_holdTime < _tuning.swingMinHold) return; // still a tap until held long enough
-            if (_swingTime == 0f)
-            {
-                float turn = Mathf.Abs(input.Steer) >= _tuning.steerAimThreshold ? input.Steer : Velocity.x;
-                _swingTurn = turn < 0f ? -1f : 1f;
-            }
+            if (Mathf.Abs(input.Steer) >= _tuning.swingSteer) _swingTurn = Mathf.Sign(input.Steer); // steering turns the swing at any time
+            else if (_swingTime == 0f) _swingTurn = Velocity.x < 0f ? -1f : 1f;
 
             _swingTime += dt;
             _swingAngle += _swingTurn * _tuning.launchSpeed / _tuning.swingRadius * Mathf.Rad2Deg * dt;

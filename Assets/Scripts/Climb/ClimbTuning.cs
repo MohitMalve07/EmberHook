@@ -15,6 +15,12 @@ namespace EmberHook
 
         [Header("Steering")]
         public float steerSpeed = 6.4f;
+        [Tooltip("Tilt this close to the center does nothing, in degrees.")]
+        public float tiltDeadZone = 2.5f;
+        [Tooltip("Tilt for full steering, in degrees. One for each sensitivity the player can choose, lowest first.")]
+        public float[] tiltFull = { 32f, 25f, 18f, 13f, 9f };
+        [Tooltip("Seconds the tilt takes to settle. Less answers faster, more hides the shake of a tap.")]
+        public float tiltSmoothing = 0.06f;
         public float groundAccel = 52f;
         public float airAccel = 32f;
         [Tooltip("Slowdown in the air with no steering, or when faster than steering allows. Low keeps a swing launch alive.")]
@@ -24,10 +30,15 @@ namespace EmberHook
 
         [Header("Hook")]
         public float hookReach = 6f;
+        [Tooltip("The hook takes the nearest target within this many degrees of straight up. Wider asks for less steering, and lets spam climb.")]
+        [FormerlySerializedAs("maxAimError")] public float hookAngle = 30f;
         public float hookFlightTime = 0.06f;
         public float zipSpeed = 18f;
         public float launchSpeed = 10f;
-        public float missRecharge = 0.5f;
+        [Tooltip("The empty hand after a miss. Tapping again in the air starts it over, so spam stays empty.")]
+        public float missRecharge = 0.55f;
+        [Tooltip("Shorter after a tap too early on the rope, because one slip is not spam.")]
+        public float slipRecharge = 0.3f;
         public float missHover = 0.15f;
 
         [Header("Launch")]
@@ -36,26 +47,19 @@ namespace EmberHook
         [Tooltip("With no steering, this share of the rope's sideways pull goes into the launch.")]
         [Range(0f, 1f)] public float ropeCarry = 0.35f;
         [Tooltip("A tap this long before he reaches the target is a clean catch. Earlier, he lets go of the rope.")]
-        public float catchEarly = 0.08f;
+        public float catchEarly = 0.1f;
         [Tooltip("A tap this long after the launch still counts as a clean catch.")]
-        public float catchLate = 0.04f;
+        public float catchLate = 0.08f;
         [Tooltip("Each clean catch in a row speeds up the rope and the launch by this share.")]
         public float momentumStep = 0.08f;
         public int momentumMost = 3;
 
-        [Header("Aim")]
-        [Tooltip("Aim tilt from straight up at full steering, in degrees.")]
-        public float maxAimAngle = 60f;
-        [Tooltip("The hook only takes targets this close to the aim, in degrees. At least half the largest aim angle, or no aim reaches the gap between.")]
-        public float maxAimError = 32f;
-        [Tooltip("Below this, the hook takes the nearest target above.")]
-        public float steerAimThreshold = 0.15f;
         [Tooltip("A new target must beat the framed one by this share. Stops flicker between near ties.")]
         [Range(0f, 0.5f)] public float switchMargin = 0.15f;
-        [Tooltip("Tap control only: how long the aim lasts after the thumb lifts to tap.")]
-        public float aimMemory = 0.25f;
 
         [Header("Swing")]
+        [Tooltip("Steering stronger than this turns the swing to that side.")]
+        [FormerlySerializedAs("steerAimThreshold")] public float swingSteer = 0.15f;
         public float swingMinHold = 0.2f;
         public float swingRadius = 1.25f;
         public float swingGrowTime = 0.12f;

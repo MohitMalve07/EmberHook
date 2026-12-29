@@ -48,7 +48,7 @@ namespace EmberHook.Tests
             var ring = new HookTarget(new Vector2(0f, 5f));
             typeof(HookTarget).GetProperty("Gone").SetValue(dead, true);
             typeof(HookTarget).GetProperty("Hidden").SetValue(hidden, true);
-            Assert.AreSame(ring, HookTargeting.Pick(new[] { dead, hidden, ring }, Vector2.zero, 0f, dead, null, 6f, _tuning));
+            Assert.AreSame(ring, HookTargeting.Pick(new[] { dead, hidden, ring }, Vector2.zero, dead, null, 6f, _tuning));
         }
 
         // ---- Topple
@@ -202,7 +202,7 @@ namespace EmberHook.Tests
         [Test]
         public void WildfireThrowsTwoSparksFromEveryKill()
         {
-            ClimbRun run = PlayUntil(r => r.Stats.HookKills == 1, b => b.LikesEnemies = true, false, Wick.Wildfire);
+            ClimbRun run = PlayUntil(r => r.Stats.HookKills == 1 && r.Stats.SparkKills == 0, b => b.LikesEnemies = true, false, Wick.Wildfire); // a spark kill throws its own two
             Assert.AreEqual(2, run.Lantern.Sparks.Count(s => s.Velocity.x != 0f));
         }
 

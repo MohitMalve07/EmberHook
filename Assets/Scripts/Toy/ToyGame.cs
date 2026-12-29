@@ -15,7 +15,7 @@ namespace EmberHook
     /// <summary>Runs the climb and decides which screen shows.</summary>
     public sealed class ToyGame : MonoBehaviour
     {
-        private const string ControlKey = "toy_hook_control";
+        private const int NoTouch = -1;
         private const float ResultDelay = 0.4f; // the last flame goes out first
         private const float PanelDelay = 0.8f;  // a panic tap must not skip the result
         private const float LongestFrame = 0.1f;
@@ -34,6 +34,7 @@ namespace EmberHook
         [SerializeField] private ResultsView results;
         [SerializeField] private EffectView effects;
         [SerializeField] private RunSounds sounds;
+        [SerializeField] private TiltInput tilt;
 
         [Header("Screens")]
         [Tooltip("In the order of the GameScreen enum.")]
@@ -46,16 +47,14 @@ namespace EmberHook
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button pauseSettingsButton;
         [SerializeField] private Button endRunButton;
-        [SerializeField] private Button controlButton;
-        [SerializeField] private Text controlText;
         [SerializeField] private Button settingsDoneButton;
         [SerializeField] private Button climbAgainButton;
         [SerializeField] private Button resultsMenuButton;
 
         private readonly RunWatcher _watcher = new();
-        private ThumbControls _thumbs;
         private bool _playing;
-        private bool _keyPressed;
+        private bool _pressed;
+        private int _hookTouch = NoTouch;
         private float _unspent;
         private float _slowLeft;
         private float _endedAt = -1f;
@@ -64,7 +63,6 @@ namespace EmberHook
         private List<FallenLantern> _lanterns;
 
         public ClimbRun Run { get; private set; }
-        public HookControl Control { get; private set; }
         public GameScreen Shown { get; private set; }
         /// <summary>A run is on, paused or not.</summary>
         public bool Playing => _playing;
@@ -73,7 +71,6 @@ namespace EmberHook
 
         private void Awake()
         {
-            Control = (HookControl)PlayerPrefs.GetInt(ControlKey, 0);
             climbButton.onClick.AddListener(Play);
             climbAgainButton.onClick.AddListener(Play);
             pauseButton.onClick.AddListener(Pause);
@@ -83,8 +80,6 @@ namespace EmberHook
             menuSettingsButton.onClick.AddListener(() => Show(GameScreen.Settings));
             pauseSettingsButton.onClick.AddListener(() => Show(GameScreen.Settings));
             settingsDoneButton.onClick.AddListener(CloseSettings);
-            controlButton.onClick.AddListener(() => SetControl(Control == HookControl.Button ? HookControl.TapAnywhere : HookControl.Button));
-            SetControl(Control);
             LogPendingRow(); // from a run the phone closed
             NewRun();
         }
@@ -121,14 +116,6 @@ namespace EmberHook
             if (_playing && Run.Started) End("quit");
         }
 
-        public void SetControl(HookControl control)
-        {
-            Control = control;
-            PlayerPrefs.SetInt(ControlKey, (int)control);
-            controlText.text = control == HookControl.Button ? "HOOK: BUTTON" : "HOOK: TAP ANYWHERE";
-            hookButton.gameObject.SetActive(control == HookControl.Button);
-        }
-
         public void Play()
         {
             if (_playing) return;
@@ -149,8 +136,8 @@ namespace EmberHook
         private void Resume()
         {
             // Fresh, because a finger that lifted during the pause was never seen to lift.
-            _thumbs = new ThumbControls(Control, Screen.width, tuning.aimMemory);
-            _keyPressed = false;
+            _hookTouch = NoTouch;
+            _pressed = false;
             Show(GameScreen.Climb);
         }
 
@@ -207,7 +194,7 @@ namespace EmberHook
         {
             List<FallenLantern> waiting = FallenLanterns.AfterRun(_lanterns, Run.Height, Run.Pot.Banked, tuning);
             PlayerPrefs.SetInt(RunsKey, _runsBefore + 1);
-            PlayerPrefs.SetString(PendingKey, PlaytestLog.Row(Run, _runsBefore + 1, Control, cause, _waitBefore));
+            PlayerPrefs.SetString(PendingKey, PlaytestLog.Row(Run, _runsBefore + 1, $"Tilt {tilt.Level + 1}", cause, _waitBefore));
             FallenLanterns.Save(waiting); // writes all of it to the disk
             return waiting;
         }
@@ -266,17 +253,16 @@ namespace EmberHook
         private void Advance()
         {
             ReadTouches();
-            float steer = _thumbs.Steer;
-            float aim = _thumbs.Aim(Time.unscaledTime);
-            bool held = _thumbs.HookHeld;
+            float steer = tilt.Steer;
+            bool held = _hookTouch != NoTouch;
             hookButton.sprite = held ? hookDown : hookUp;
 
             Keyboard keys = Keyboard.current;
             if (keys != null)
             {
                 float side = (keys.rightArrowKey.isPressed ? 1f : 0f) - (keys.leftArrowKey.isPressed ? 1f : 0f);
-                if (side != 0f) steer = aim = side;
-                _keyPressed |= keys.spaceKey.wasPressedThisFrame;
+                if (side != 0f) steer = side;
+                _pressed |= keys.spaceKey.wasPressedThisFrame;
                 held |= keys.spaceKey.isPressed;
             }
 
@@ -288,38 +274,26 @@ namespace EmberHook
             {
                 _unspent -= ClimbRun.StepTime;
                 view.BeforeStep(Run);
-                // Non-short-circuit on purpose: both presses are used up by this step.
-                bool pressed = _thumbs.TakePress() | _keyPressed;
-                _keyPressed = false;
-                Run.Step(new ClimbInput { Steer = steer, Aim = aim, HookPressed = pressed, HookHeld = held });
+                Run.Step(new ClimbInput { Steer = steer, HookPressed = _pressed, HookHeld = held });
+                _pressed = false; // one tap is one press
                 _watcher.AfterStep(Run);
                 _slowLeft = Mathf.Max(_slowLeft, Run.TakeSlow());
             }
             if (Run.Ended) End(Run.EndCause);
         }
 
+        /// <summary>The hook fires as the finger comes down on its button. Holding on swings.</summary>
         private void ReadTouches()
         {
             foreach (Touch touch in Touch.activeTouches)
             {
-                int id = touch.touchId;
-                Vector2 at = touch.screenPosition;
-                float now = Time.unscaledTime;
-                switch (touch.phase)
+                if (touch.phase == TouchPhase.Began && _hookTouch == NoTouch
+                    && RectTransformUtility.RectangleContainsScreenPoint(hookButton.rectTransform, touch.screenPosition))
                 {
-                    case TouchPhase.Began when RectTransformUtility.RectangleContainsScreenPoint((RectTransform)pauseButton.transform, at):
-                        break; // for the button alone: it must neither steer nor hook
-                    case TouchPhase.Began:
-                        _thumbs.Down(id, at, now, RectTransformUtility.RectangleContainsScreenPoint(hookButton.rectTransform, at));
-                        break;
-                    case TouchPhase.Moved:
-                        _thumbs.Move(id, at);
-                        break;
-                    case TouchPhase.Ended:
-                    case TouchPhase.Canceled:
-                        _thumbs.Up(id, now, touch.phase == TouchPhase.Canceled);
-                        break;
+                    _hookTouch = touch.touchId;
+                    _pressed = true;
                 }
+                else if (touch.touchId == _hookTouch && touch.phase is TouchPhase.Ended or TouchPhase.Canceled) _hookTouch = NoTouch;
             }
         }
     }

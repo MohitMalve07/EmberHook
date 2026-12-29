@@ -35,6 +35,7 @@ namespace EmberHook
 
         private int _coins, _height, _chain, _heat, _pot, _notes;
         private float _noteLeft;
+        private bool _hint;
 
         public void Begin(ClimbRun run)
         {
@@ -43,7 +44,9 @@ namespace EmberHook
             _height = _chain = _heat = _pot = -1;
             _notes = run.NoteCount;
             _noteLeft = 0f;
-            noteText.text = "";
+            _hint = run.Opening; // nothing on the screen shows that the phone itself steers
+            noteText.text = _hint ? "TILT TO MOVE" : "";
+            noteText.color = Plain;
         }
 
         public void Draw(ClimbRun run)
@@ -63,6 +66,11 @@ namespace EmberHook
             noteText.rectTransform.anchoredPosition = new Vector2(0f, fighting ? FightNoteY : NoteY);
             if (fighting) bossFill.sizeDelta = new Vector2(Mathf.Max(1f, Mathf.Round(bossWidth * run.Fight.HealthShare)), bossFill.sizeDelta.y);
 
+            if (_hint && run.Started)
+            {
+                _hint = false;
+                noteText.text = "";
+            }
             if (Changed(ref _notes, run.NoteCount))
             {
                 noteText.text = Words(run);

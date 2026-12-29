@@ -64,7 +64,7 @@ namespace EmberHook.Tests
             if (fire != null)
             {
                 float toFire = Mathf.Clamp((fire.Top.x - hero.Position.x) * 2f, -1f, 1f);
-                return new ClimbInput { Steer = toFire, Aim = toFire };
+                return new ClimbInput { Steer = toFire };
             }
 
             float steer = 0f;
@@ -74,32 +74,24 @@ namespace EmberHook.Tests
                 bool soup = run.Fight != null && DodgeBlob(run, out steer);
                 if (soup) _air = Mathf.Min(_air, Rhythm - ClimbRun.StepTime); // waits for the soup to pass
                 else if (run.Fight != null && Dodge(run, out float away)) steer = away;
-                else if (goal != null) 
-                {
-                    // Drifts under it, then points at it for the tap.
-                    Vector2 to = goal.Position - hero.Position;
-                    bool pointing = _air >= Rhythm - ReadTime;
-                    steer = Mathf.Clamp(pointing ? Vector2.SignedAngle(to, Vector2.up) / _tuning.maxAimAngle : to.x / 2f, -1f, 1f);
-                }
+                else if (goal != null) steer = Mathf.Clamp((goal.Position.x - hero.Position.x) / 2f, -1f, 1f);
             }
             if (Blind)
             {
-                if (_sinceTap < TapGap) return new ClimbInput { Steer = steer, Aim = steer };
+                if (_sinceTap < TapGap) return new ClimbInput { Steer = steer };
                 _sinceTap = 0f;
-                return new ClimbInput { Steer = steer, Aim = steer, HookPressed = true };
+                return new ClimbInput { Steer = steer, HookPressed = true };
             }
-            if (Catch(hero)) return new ClimbInput { Steer = steer, Aim = steer, HookPressed = true };
+            if (Catch(hero)) return new ClimbInput { Steer = steer, HookPressed = true };
             if (Wary && hero.State == HookState.Ready && Ahead(run) is Enemy near)
             {
-                if (hero.Framed == near && !hero.FrameBlocked && !hero.Recharging) return new ClimbInput { Steer = steer, Aim = steer, HookPressed = true };
-                float side = hero.Position.x < near.Position.x ? -1f : 1f;
-                if (near.Hookable && near.Position.y > hero.Position.y) return new ClimbInput { Steer = side, Aim = -side * 0.5f };
-                steer = side;
+                if (hero.Framed == near && !hero.FrameBlocked && !hero.Recharging) return new ClimbInput { Steer = steer, HookPressed = true };
+                steer = hero.Position.x < near.Position.x ? -1f : 1f;
             }
             bool press = _seen != null && !hero.Recharging && !(Steers && hero.FrameBlocked) && _air >= Rhythm
                 && _seenFor >= Mathf.Min(Rhythm, ReadTime) && _sinceTap >= TapGap;
             if (press) _sinceTap = 0f;
-            return new ClimbInput { Steer = steer, Aim = steer, HookPressed = press };
+            return new ClimbInput { Steer = steer, HookPressed = press };
         }
 
         private static Enemy Ahead(ClimbRun run)

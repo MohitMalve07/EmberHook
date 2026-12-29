@@ -17,28 +17,35 @@ MonoBehaviour:
   heroHalfWidth: 0.4
   heroHalfHeight: 0.75
   steerSpeed: 6.4
+  tiltDeadZone: 2.5
+  tiltFull:
+  - 32
+  - 25
+  - 18
+  - 13
+  - 9
+  tiltSmoothing: 0.06
   groundAccel: 52
   airAccel: 32
   airDrag: 10
   gravity: 22
   maxFallSpeed: 9.5
   hookReach: 6
+  hookAngle: 30
   hookFlightTime: 0.06
   zipSpeed: 18
   launchSpeed: 10
-  missRecharge: 0.5
+  missRecharge: 0.55
+  slipRecharge: 0.3
   missHover: 0.15
   launchSideSpeed: 8
   ropeCarry: 0.35
-  catchEarly: 0.08
-  catchLate: 0.04
+  catchEarly: 0.1
+  catchLate: 0.08
   momentumStep: 0.08
   momentumMost: 3
-  maxAimAngle: 60
-  maxAimError: 32
-  steerAimThreshold: 0.15
   switchMargin: 0.15
-  aimMemory: 0.25
+  swingSteer: 0.15
   swingMinHold: 0.2
   swingRadius: 1.25
   swingGrowTime: 0.12

@@ -96,24 +96,13 @@ namespace EmberHook.Tests
             Assert.AreEqual(0, run.Hero.Momentum);
         }
 
-        [Test]
-        public void ATapInTheSameStepAsANewAimIsNotAMiss()
-        {
-            var run = new ClimbRun(1, _tuning);
-            run.Step(new ClimbInput { Aim = 1f });
-            Assert.IsNull(run.Hero.Framed, "the first ring is straight up");
-            run.Step(Press);
-            Assert.AreEqual(1, run.Hero.Hooks);
-        }
-
         [TestCase(-1f)]
         [TestCase(1f)]
         public void TheLaunchGoesWhereHeSteers(float side)
         {
-            // Tap Anywhere has no steering left when the thumb lifts to tap, only the aim.
-            ClimbRun run = OnFirstRing(1, new ClimbInput { Aim = side });
+            ClimbRun run = OnFirstRing(1, new ClimbInput { Steer = side });
             Assert.AreEqual(side * _tuning.launchSideSpeed, run.Hero.Velocity.x, 0.01f);
-            run.Step(new ClimbInput { Aim = side, HookPressed = true });
+            run.Step(new ClimbInput { Steer = side, HookPressed = true });
             Assert.AreEqual(1, run.Hero.CleanCatches);
             Assert.Greater(run.Hero.Velocity.x * side, _tuning.launchSideSpeed);
         }
@@ -125,7 +114,7 @@ namespace EmberHook.Tests
             HookTarget ring = tower.Rings[0];
             foreach (float side in new[] { -1f, 1f })
             {
-                var hero = new Climber(ring.Position + new Vector2(side, -2.5f), _tuning);
+                var hero = new Climber(ring.Position + new Vector2(side, -2.5f), _tuning); // under it, but not straight
                 hero.Step(Idle, tower, Dt);
                 Assert.AreSame(ring, hero.Framed);
                 hero.Step(Press, tower, Dt);
@@ -146,7 +135,7 @@ namespace EmberHook.Tests
             for (int i = 0; i < 15; i++) hero.Step(Press, tower, Dt);
             Assert.AreEqual(1, hero.EmptyTaps, "taps while recharging are not new misses");
             Assert.Less(hero.Velocity.y, 0f, "the hover ends");
-            for (int i = 0; i < 20; i++) hero.Step(Idle, tower, Dt);
+            for (int i = 0; i < 25; i++) hero.Step(Idle, tower, Dt);
             Assert.IsTrue(hero.Recharging, "but in the air they start the wait over");
             for (int i = 0; i < 15; i++) hero.Step(Idle, tower, Dt);
             hero.Step(Press, tower, Dt);
@@ -157,11 +146,12 @@ namespace EmberHook.Tests
         public void TappingOnALedgeNeverKeepsTheHandEmpty()
         {
             var run = new ClimbRun(1, _tuning);
-            var away = new ClimbInput { Aim = 1f, HookPressed = true }; // the first ring is straight up
-            run.Step(away);
+            for (int i = 0; i < 60; i++) run.Step(new ClimbInput { Steer = 1f });
+            Assert.IsNull(run.Hero.Framed, "at the wall, the first ring is too far to the side");
+            run.Step(Press);
             Assert.IsTrue(run.Hero.Recharging);
             int steps = Mathf.CeilToInt(_tuning.missRecharge / Dt) + 1;
-            for (int i = 0; i < steps && run.Hero.EmptyTaps == 1; i++) run.Step(away);
+            for (int i = 0; i < steps && run.Hero.EmptyTaps == 1; i++) run.Step(Press);
             Assert.AreEqual(2, run.Hero.EmptyTaps, "the wait ended while he kept tapping");
         }
 
@@ -177,6 +167,22 @@ namespace EmberHook.Tests
             run.Step(Idle);
             Assert.AreEqual(HookState.Ready, run.Hero.State);
             Assert.AreEqual(_tuning.launchSpeed * 1.25f, run.Hero.Velocity.magnitude, 0.01f);
+        }
+
+        [Test]
+        public void SteeringTurnsTheSwingAtAnyTime()
+        {
+            var run = new ClimbRun(1, _tuning);
+            run.Step(Idle);
+            HookTarget ring = run.Hero.Framed;
+            run.Step(new ClimbInput { HookPressed = true, HookHeld = true });
+            var right = new ClimbInput { Steer = 1f, HookHeld = true };
+            Until(run, () => run.Hero.Position.x > ring.Position.x + 0.5f, right);
+            Until(run, () => run.Hero.Position.x < ring.Position.x - 0.5f && run.Hero.Position.y < ring.Position.y, new ClimbInput { Steer = -1f, HookHeld = true });
+            Assert.AreEqual(HookState.Swinging, run.Hero.State);
+            run.Step(new ClimbInput { Steer = -1f });
+            Assert.Less(run.Hero.Velocity.x, 0f, "he flies off the way he turned");
+            Assert.Greater(run.Hero.Velocity.y, 0f);
         }
 
         [Test]

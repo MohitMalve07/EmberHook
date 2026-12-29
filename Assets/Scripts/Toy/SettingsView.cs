@@ -3,11 +3,21 @@ using UnityEngine.UI;
 
 namespace EmberHook
 {
-    /// <summary>The off switches for shake, flashes and vibration.</summary>
+    /// <summary>The tilt settings, and the off switches for shake, flashes and vibration.</summary>
     public sealed class SettingsView : MonoBehaviour
     {
         [Tooltip("In the order of the GameSwitch enum.")]
         [SerializeField] private Button[] switches;
+
+        [Header("Tilt")]
+        [SerializeField] private TiltInput tilt;
+        [SerializeField] private Button levelButton;
+        [SerializeField] private Button centerButton;
+        [SerializeField] private Button resetButton;
+        [Tooltip("Moves with the phone, so the player sees what each setting does.")]
+        [SerializeField] private RectTransform marker;
+        [Tooltip("How far the marker moves at full steering, in pixels.")]
+        [SerializeField] private float markerRange;
 
         private void Awake()
         {
@@ -22,7 +32,20 @@ namespace EmberHook
                 });
                 Write(label, which);
             }
+            centerButton.onClick.AddListener(tilt.SetCenter);
+            resetButton.onClick.AddListener(tilt.ResetCenter);
+            levelButton.onClick.AddListener(() =>
+            {
+                tilt.NextLevel();
+                WriteLevel();
+            });
         }
+
+        private void Start() => WriteLevel(); // the level is loaded by now
+
+        private void Update() => marker.anchoredPosition = new Vector2(Mathf.Round(tilt.Steer * markerRange), marker.anchoredPosition.y);
+
+        private void WriteLevel() => levelButton.GetComponentInChildren<Text>().text = $"TILT SPEED: {tilt.Level + 1}/{tilt.Levels}";
 
         private static void Write(Text label, GameSwitch which) =>
             label.text = which.ToString().ToUpperInvariant() + (GameSettings.IsOn(which) ? ": ON" : ": OFF");

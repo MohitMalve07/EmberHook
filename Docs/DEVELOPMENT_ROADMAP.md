@@ -79,7 +79,7 @@ The phases follow the GDD's build order. Each one answers a question, and the ne
 
 **Milestones**
 - **M1a:** the hook works against rings, and targeting tests pass.
-- **M1b:** both controls are playable on a phone, and one is chosen. Check that tap-anywhere does not clash with hold-to-swing or drag.
+- **M1b (settled by 3F: tilt and one hook button):** both controls are playable on a phone, and one is chosen. Check that tap-anywhere does not clash with hold-to-swing or drag.
 - **Gate 1:** testers keep climbing with no goal.
 
 **Not in this phase:** art, sound, enemies, coins.
@@ -309,7 +309,7 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 
 ### 3E. Hook and movement rework
 
-Asked for after 3D, and it goes past the GDD on purpose. Changed on 29 December 2026.
+Asked for after 3D, and it goes past the GDD on purpose. Changed on 29 December 2026. **3F replaces the aiming rules, Tap Anywhere and some of the numbers below.**
 
 **What was wrong**
 
@@ -358,6 +358,50 @@ The old rules were measured with the bots' earlier, slightly worse steering.
 - **The new-player bot does better than the GDD's new player** (550 m, 5%). It aims better than a real beginner would.
 
 **Checks:** 155 EditMode and 14 PlayMode tests. Both new effects were looked at in 1080 x 1920 and 1080 x 2400. One real-time keyboard run of the final rules with a whole boss fight had 30 clean catches and no errors, at 16.7 ms for the usual frame. It used 12 flames and an early boss. **Not checked:** how it feels. No person has played it, and the 0.12 s window has not been tried on a phone, where touch adds delay. Tap Anywhere hooks when the finger lifts, so its clean catches need an earlier tap.
+
+### 3F. Tilt steering and automatic aim
+
+Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces parts of 3E and of the GDD.
+
+**What was there:** steering was a thumb drag, the hook aimed where the thumb pointed and ignored targets more than 32 degrees off, and Tap Anywhere was a second way to hook. So one thumb had to steer, aim and time at once.
+
+**What changed**
+
+- **Tilt steers.** `TiltSteering` takes the left or right lean from the accelerometer, so it works the same upright, leaned back, flat or overhead. 2.5 degrees do nothing, then the speed grows evenly up to full tilt. The reading settles in 0.06 s, which hides the knock of a tap.
+- **The player sets** one of 5 sensitivities (full speed at 32, 25, 18, 13 or 9 degrees), SET CENTER (the way he holds it now is straight, up to 45 degrees) and RESET (a level phone is straight). A marker moves with the phone, so each change shows at once. All of it also opens from the pause.
+- **The hook is one button and aims itself:** the nearest target within 30 degrees of straight up. He chooses a target by moving under it. The lid and the soup of the Stockpot count from any side.
+- **Tilt turns the swing at any time**, not only as it starts.
+- **Softer timing:** a clean catch now has 0.18 s (it was 0.12), and an early tap leaves the hand empty for 0.3 s (it was 0.5).
+- **Spam still fails:** a miss leaves the hand empty for 0.55 s (it was 0.5), and tapping during any such wait in the air starts 0.55 s.
+- "TILT TO MOVE" shows before the first hook of the opening runs, because nothing on the screen shows that the phone steers.
+- **Gone:** the thumb drag, Tap Anywhere and the separate aim. The arrow keys and Space still work in the Editor.
+
+**Why not simply the nearest target:** with no angle limit, a bot that never steers and taps 2 to 3.3 times a second reached the boss in 97 to 100% of runs. At 45 degrees, 2 taps a second still did.
+
+**Bot results.** 200 towers for the players, 100 for spam, same bots under both rules. They have late, unsteady hands and sometimes tap again on the rope.
+
+| Bot | 3E: median, reaches the boss | 3F: median, reaches the boss |
+|---|---|---|
+| Very clumsy | 201 m, 0% | 347 m, 0% |
+| Clumsy, tilts too little | 521 m, 5% | 619 m, 5% |
+| New | 519 m, 2% | 636 m, 4% |
+| Regular | 1,186 m, 79% | 1,178 m, 68% |
+| Skilled, clean catches | 1,193 m, 97% | 1,194 m, 94% |
+| Spam 1.5 a second, no steering | 521 m, 6% | 469 m, 5% |
+| Spam 2 a second, no steering | 407 m, 17% | 114 m, 0% |
+| Spam 2.5 to 9 a second, no steering | 57 to 102 m, 0% | 57 to 125 m, 0% |
+| Spam 2 a second, steers fairly well | 1,188 m, 96% | 318 m, 5% |
+| Spam 2.5 to 3.3 a second, steers fairly well | 472 to 871 m, 14 to 38% | 220 to 260 m, 1 to 5% |
+| Spam 3 a second, steers almost perfectly (test bot) | not measured | 14% |
+
+- One tap for each hook (1.5 a second) with fair steering reaches the boss in 74% of runs. That is ordinary play, not spam.
+- The GDD expects 5% of new, 46% of regular and 90% of skilled players at the boss, so no extra flames or slower Blaze were added.
+- Regular players reach the boss less often, because they are hit by enemies slightly more. If that shows on a phone, enemies are the place to soften.
+- **Hunting enemies got harder:** a bot that prefers them kills 6.7 per km with the hook instead of 13.4, because a nearer ring now wins. Secret doors (1.5 per km) and topples (4.4) stay as they were.
+- **Two test limits changed:** the spam test covers 2 and 3 taps a second without steering and 4 or more with near-perfect steering, but not 3 with it (the row above). Clean catches must climb 5% faster than quick plain play, not 10%, because plain play got faster too. They measure about 9%.
+- `hookAngle` in ClimbTuning is the one number for the aim. Wider asks for less tilting and lets spam climb.
+
+**Checks:** 156 EditMode and 14 PlayMode tests. They steer with a made-up sensor in four ways of holding the phone, and set, use and reset the center from the pause. Settings and the first screen were looked at in 1080 x 1920, 720 x 1280, 1080 x 2640, 1536 x 2048 and 1812 x 2176. One real-time run, steered by a shaky made-up sensor, beat an early boss (with 12 flames) in 29 s without errors. The game is locked to portrait. **Not checked:** a real sensor. How the tilt feels, its speed and its center need a phone. Lying on the side does not work, because the center stops at 45 degrees. A phone without an accelerometer cannot steer, and players who cannot tilt have no other way.
 
 **Deliverables:** Android build of the full Kitchens floor, approved Kitchens art set, three music tracks, credits file, performance report.
 

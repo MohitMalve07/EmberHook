@@ -15,7 +15,7 @@ namespace EmberHook
         /// <summary>Tests point this elsewhere so their runs stay out of the real log.</summary>
         public static string FilePath { get; set; } = Path.Combine(Application.persistentDataPath, "playtest_log_3.csv");
 
-        public static string Row(ClimbRun run, int number, HookControl control, string end, float waitBefore)
+        public static string Row(ClimbRun run, int number, string control, string end, float waitBefore)
         {
             RunStats stats = run.Stats;
             FormattableString row = $"{DateTime.UtcNow:s},{number},{run.Opening},{control},{run.Seed},{run.Height},{run.Seconds:F1},{end},{run.Hero.Hooks},{run.Hero.LongestChain},{run.Hero.EmptyTaps},{(waitBefore < 0f ? (float?)null : waitBefore):F1},{run.Pot.Banked},{stats.PotsAtLedges},{stats.PotsAtBraziers},{stats.PotsLost},{stats.LedgesLanded},{stats.LedgesSkipped},{stats.BestHeat},{stats.HookKills},{stats.SparkKills},{stats.HurlHits},{run.Blaze.Meals},{stats.RopeBounces},{stats.HurtByBlaze},{stats.HurtByEnemies},{stats.LanternsClaimed},{stats.WickRowsSeen},{string.Join(' ', run.Wicks.Burning)},{stats.Topples},{stats.ToppleHits},{stats.Singed},{stats.DoorsOpened},{stats.CoinsStolen},{stats.BossesReached},{stats.BossesBeaten},{stats.BossSeconds:F1},{stats.HurtByBoss}";

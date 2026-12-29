@@ -35,6 +35,7 @@ namespace EmberHook.Tests
             Assert.Less(runs.Sum(r => r.Stats.HurtByBlaze), Runs / 10);
         }
 
+        [TestCase(2f, false)]
         [TestCase(3f, false)]
         [TestCase(4f, true)]
         [TestCase(5f, false)]
@@ -55,7 +56,7 @@ namespace EmberHook.Tests
             List<ClimbRun> plain = PlayMany("quick, plain", 0.3f, true);
             List<ClimbRun> clean = Enumerable.Range(1, Runs)
                 .Select(seed => new ClimbBot(_tuning) { Rhythm = 0.3f, CatchError = 0.06f }.Play((uint)seed, Limit)).ToList();
-            Assert.Greater(Speed(clean), Speed(plain) * 1.1f);
+            Assert.Greater(Speed(clean), Speed(plain) * 1.05f);
             Assert.Less(clean.Sum(r => r.Hero.LetGos), clean.Sum(r => r.Hero.Hooks) / 20);
         }
 

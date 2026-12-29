@@ -15,7 +15,6 @@ namespace EmberHook.Tests
     /// <summary>Plays the real scene with a real touch device.</summary>
     public class ToySceneTests
     {
-        private const string ControlKey = "toy_hook_control";
         private Touchscreen _screen;
         private Keyboard _keys;
         private InputSettings.BackgroundBehavior _background;
@@ -24,7 +23,7 @@ namespace EmberHook.Tests
         private string _realLanterns;
         private string _realRuns;
         private string _realSwitches;
-        private int _savedControl;
+        private Accelerometer _sensor;
         private int _nextTouch = 1;
         private ToyGame _game;
 
@@ -38,8 +37,9 @@ namespace EmberHook.Tests
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             _screen = InputSystem.AddDevice<Touchscreen>();
             _keys = InputSystem.AddDevice<Keyboard>();
+            _sensor = InputSystem.AddDevice<Accelerometer>();
+            InputSystem.DisableDevice(_sensor); // as on a phone, where the game has to ask for it
 
-            _savedControl = PlayerPrefs.GetInt(ControlKey, 0);
             _realLog = PlaytestLog.FilePath;
             PlaytestLog.FilePath = Path.Combine(Application.temporaryCachePath, "test_playtest_log.csv");
             File.Delete(PlaytestLog.FilePath);
@@ -51,7 +51,7 @@ namespace EmberHook.Tests
             PlayerPrefs.DeleteKey(ToyGame.RunsKey);
             _realSwitches = GameSettings.KeyPrefix;
             GameSettings.KeyPrefix = "test_switch_";
-            foreach (GameSwitch which in System.Enum.GetValues(typeof(GameSwitch))) PlayerPrefs.DeleteKey(GameSettings.KeyPrefix + which);
+            ForgetSettings();
 
             yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
@@ -69,13 +69,29 @@ namespace EmberHook.Tests
             PlayerPrefs.DeleteKey(ToyGame.RunsKey);
             PlayerPrefs.DeleteKey(ToyGame.RunsKey + "_pending_row");
             ToyGame.RunsKey = _realRuns;
-            foreach (GameSwitch which in System.Enum.GetValues(typeof(GameSwitch))) PlayerPrefs.DeleteKey(GameSettings.KeyPrefix + which);
+            ForgetSettings();
             GameSettings.KeyPrefix = _realSwitches;
-            PlayerPrefs.SetInt(ControlKey, _savedControl);
             InputSystem.RemoveDevice(_screen);
             InputSystem.RemoveDevice(_keys);
+            InputSystem.RemoveDevice(_sensor);
             InputSystem.settings.backgroundBehavior = _background;
             InputSystem.settings.editorInputBehaviorInPlayMode = _editorInput;
+        }
+
+        private static void ForgetSettings()
+        {
+            foreach (GameSwitch which in System.Enum.GetValues(typeof(GameSwitch))) PlayerPrefs.DeleteKey(GameSettings.KeyPrefix + which);
+            PlayerPrefs.DeleteKey(GameSettings.KeyPrefix + "tilt_level");
+            PlayerPrefs.DeleteKey(GameSettings.KeyPrefix + "tilt_center");
+        }
+
+        /// <summary>Leans a phone that is held 40 degrees back. Right edge down is positive.</summary>
+        private IEnumerator Lean(float degrees)
+        {
+            Vector3 back = Quaternion.Euler(40f, 0f, 0f) * Vector3.down;
+            float lean = degrees * Mathf.Deg2Rad;
+            InputSystem.QueueDeltaStateEvent(_sensor.acceleration, back * Mathf.Cos(lean) + Vector3.right * Mathf.Sin(lean));
+            yield return new WaitForSecondsRealtime(0.5f);
         }
 
         private void Touch(int id, TouchPhase phase, Vector2 at) =>
@@ -103,8 +119,6 @@ namespace EmberHook.Tests
         [UnityTest]
         public IEnumerator ButtonHooksTheFramedRingAndTheRunEndsAndRestarts()
         {
-            _game.SetControl(HookControl.Button);
-            yield return null;
             yield return Tap(Middle("Climb"));
             Assert.IsTrue(_game.Playing, "the Climb button starts the run");
 
@@ -142,15 +156,13 @@ namespace EmberHook.Tests
             string[] log = File.ReadAllLines(PlaytestLog.FilePath);
             Assert.AreEqual(2, log.Length, "a header and one run");
             Assert.AreEqual(log[0].Split(',').Length, log[1].Split(',').Length);
-            StringAssert.Contains(",1,True,Button,", log[1], "the first run uses the fixed opening");
+            StringAssert.Contains(",1,True,Tilt 3,", log[1], "the first run uses the fixed opening");
             StringAssert.Contains(",Blaze,", log[1]);
         }
 
         [UnityTest]
         public IEnumerator HoldingTheButtonSwingsAndReleaseLaunches()
         {
-            _game.SetControl(HookControl.Button);
-            yield return null;
             yield return Tap(Middle("Climb"));
             yield return new WaitForSeconds(0.2f);
             Climber hero = _game.Run.Hero;
@@ -169,22 +181,45 @@ namespace EmberHook.Tests
         }
 
         [UnityTest]
-        public IEnumerator TapAnywhereHooksWithoutTheButton()
+        public IEnumerator TiltingThePhoneSteersFromTheChosenCenterAndTapsBesideTheButtonDoNothing()
         {
-            _game.SetControl(HookControl.TapAnywhere);
-            yield return null;
+            var tilt = Object.FindAnyObjectByType<TiltInput>();
+            yield return Lean(0f);
+            Assert.IsTrue(_sensor.enabled, "the game switches the sensor on");
             yield return Tap(Middle("Climb"));
+            Climber hero = _game.Run.Hero;
+            float x = hero.Position.x;
             yield return new WaitForSeconds(0.2f);
-            Assert.AreEqual(0, _game.Run.Hero.Hooks);
+            Assert.AreEqual(x, hero.Position.x, "a level phone stands still");
             yield return Tap(new Vector2(Screen.width * 0.3f, Screen.height * 0.4f));
-            Assert.AreEqual(1, _game.Run.Hero.Hooks);
+            Assert.AreEqual(0, hero.Hooks + hero.EmptyTaps, "only the button hooks");
+            yield return Lean(10f);
+            Assert.Greater(hero.Position.x, x + 0.1f);
+            Assert.That(tilt.Steer, Is.InRange(0.2f, 0.9f), "half a lean is half the speed");
+
+            yield return Tap(Middle("Pause"));
+            yield return Tap(Middle("Pause Settings"));
+            yield return Tap(Middle("Set Center"));
+            Assert.AreEqual(0f, tilt.Steer, "the way he holds it now is straight");
+            yield return Tap(Middle("Tilt Speed"));
+            Assert.AreEqual(3, GameSettings.TiltLevel);
+            yield return Tap(Middle("Done"));
+            yield return Tap(Middle("Resume"));
+            yield return new WaitForSeconds(0.3f);
+            x = hero.Position.x;
+            yield return Lean(0f);
+            Assert.Less(hero.Position.x, x - 0.1f, "from the new center this is to the left");
+
+            yield return Tap(Middle("Pause"));
+            yield return Tap(Middle("Pause Settings"));
+            yield return Tap(Middle("Reset Center"));
+            Assert.AreEqual(0f, tilt.Steer);
+            Assert.AreEqual(0f, GameSettings.TiltCenter);
         }
 
         [UnityTest]
         public IEnumerator TheKeyboardSteersHooksAndSwingsButNeverPressesTheResultPanel()
         {
-            _game.SetControl(HookControl.Button);
-            yield return null;
             yield return Tap(Middle("Climb"));
             ClimbRun run = _game.Run;
             float before = run.Hero.Position.x;
@@ -218,17 +253,14 @@ namespace EmberHook.Tests
                 yield return new WaitForSeconds(0.05f);
             }
             Assert.IsFalse(_game.Playing, "keys still held from the climb must not skip the result");
-            Assert.AreEqual(HookControl.Button, _game.Control);
         }
 
         [UnityTest]
         public IEnumerator APauseFreezesTheRunAndTheTapNeitherHooksNorSteers()
         {
-            _game.SetControl(HookControl.TapAnywhere);
-            yield return null;
             yield return Tap(Middle("Climb"));
             yield return new WaitForSeconds(0.2f);
-            yield return Tap(new Vector2(Screen.width * 0.3f, Screen.height * 0.4f));
+            yield return Tap(Middle("Hook Button"));
             ClimbRun run = _game.Run;
             Assert.AreEqual(1, run.Hero.Hooks);
             yield return Tap(Middle("Pause"));
@@ -247,8 +279,6 @@ namespace EmberHook.Tests
         [UnityTest]
         public IEnumerator AFingerThatLiftsDuringAPauseDoesNotKeepHoldingTheHook()
         {
-            _game.SetControl(HookControl.Button);
-            yield return null;
             yield return Tap(Middle("Climb"));
             yield return new WaitForSeconds(0.2f);
             Climber hero = _game.Run.Hero;
@@ -272,8 +302,6 @@ namespace EmberHook.Tests
         [UnityTest]
         public IEnumerator LeavingTheAppPausesAndSavesTheRunOnlyOnce()
         {
-            _game.SetControl(HookControl.Button);
-            yield return null;
             yield return Tap(Middle("Climb"));
             yield return new WaitForSeconds(0.2f);
             yield return Tap(Middle("Hook Button"));
@@ -298,8 +326,6 @@ namespace EmberHook.Tests
         [UnityTest]
         public IEnumerator ARunThePhoneClosedIsLoggedAtTheNextStart()
         {
-            _game.SetControl(HookControl.Button);
-            yield return null;
             yield return Tap(Middle("Climb"));
             yield return new WaitForSeconds(0.2f);
             yield return Tap(Middle("Hook Button"));
