@@ -137,12 +137,13 @@ namespace EmberHook.Tests
                 Wick[] first = wicks.Offer();
                 Assert.AreEqual(3, first.Distinct().Count());
                 Assert.AreEqual(3, first.Select(WickSet.Group).Distinct().Count());
-                for (int i = 0; i < 5; i++) wicks.Light(wicks.Offer()[0]);
-                Wick[] last = wicks.Offer();
-                Assert.AreEqual(3, last.Distinct().Count());
-                Assert.IsFalse(last.Any(wicks.Has));
-                wicks.Light(last[0]);
-                Assert.IsNull(wicks.Offer(), "two are not a choice of three");
+                for (Wick[] offer = first; offer != null; offer = wicks.Offer())
+                {
+                    Assert.AreEqual(3, offer.Distinct().Count());
+                    Assert.IsFalse(offer.Any(wicks.Has));
+                    wicks.Light(offer[seed % 3]);
+                }
+                Assert.AreEqual(System.Enum.GetValues(typeof(Wick)).Length - 2, wicks.Burning.Count, "two are not a choice of three");
             }
         }
 

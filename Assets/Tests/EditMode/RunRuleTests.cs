@@ -38,9 +38,9 @@ namespace EmberHook.Tests
         {
             var pot = new CoinPot();
             pot.HookEnemy(4);
-            Assert.AreEqual(6, pot.Pay(false));
+            Assert.AreEqual(6, pot.Pay(1));
             pot.HookEnemy(4);
-            Assert.AreEqual(12, pot.Pay(true));
+            Assert.AreEqual(12, pot.Pay(2));
             pot.HookEnemy(4);
             Assert.AreEqual(6, pot.Lose());
             Assert.AreEqual(18, pot.Banked, "banked coins are safe");

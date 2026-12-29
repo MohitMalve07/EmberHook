@@ -28,9 +28,9 @@ namespace EmberHook
         public void Bank(int coins) => Banked += coins;
 
         /// <returns>The coins paid.</returns>
-        public int Pay(bool twice)
+        public int Pay(int times)
         {
-            int paid = twice ? Held * 2 : Held;
+            int paid = Held * times;
             Banked += paid;
             Held = 0;
             return paid;

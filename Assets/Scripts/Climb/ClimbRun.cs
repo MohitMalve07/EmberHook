@@ -6,12 +6,15 @@ namespace EmberHook
     public enum NoteKind
     {
         Banked, Brazier, PotLost, HurlHit, Treasure, FallenLantern, RopeBounced,
-        ToppleHit, Singed, SecretDoor, WickLit, CandleSpent, Stolen, BossBeaten, LetGo, NewFloor
+        ToppleHit, Singed, SecretDoor, WickLit, CandleSpent, Stolen, BossBeaten, LetGo, NewFloor, Fused
     }
 
     /// <summary>A body the hero threw down.</summary>
     public sealed class HurledBody
     {
+        public const float StartRadius = 0.5f;
+        /// <summary>The Wrecking Ball fusion makes it grow.</summary>
+        public float Radius = StartRadius;
         public Vector2 Position;
         public Vector2 Velocity;
         public readonly EnemyKind Type;
@@ -34,8 +37,21 @@ namespace EmberHook
         public Vector2 Velocity;
     }
 
+    /// <summary>A burning drop from a falling topple, with the Hot Oil wick. It never hurts the hero.</summary>
+    public sealed class OilDrop
+    {
+        public const float Radius = 0.4f;
+        public Vector2 Position;
+        public Vector2 Velocity;
+        public float Left;
+        public Topple From;
+        public readonly HashSet<Enemy> Hit = new();
+    }
+
     public sealed class LooseCoin
     {
+        /// <summary>The Magnet Tip has it. It flies to the hero and cannot be lost.</summary>
+        public bool Pulled;
         public Vector2 Position;
         public Vector2 Velocity;
     }
@@ -46,7 +62,6 @@ namespace EmberHook
         public const float StepTime = 1f / 60f;
         private const float BuildAhead = 40f;
         private const float KeepBelow = 4f;
-        private const float BodyRadius = 0.5f;
         private const float KnockSpeed = 2f;
         private const float TreasureGravity = 10f;
         private const float TreasureRise = 5f;
@@ -62,6 +77,8 @@ namespace EmberHook
         private readonly List<LooseCoin> _coins = new();
         private readonly List<Fireball> _fireballs = new();
         private readonly List<Vector2> _burst = new();
+        private readonly List<OilDrop> _oil = new();
+        private readonly List<Vector2> _arc = new();
         private readonly Dictionary<HookTarget, FallenLantern> _lanterns = new();
         private Enemy _struck;
         private HookTarget _treasure;
@@ -95,11 +112,17 @@ namespace EmberHook
         public IReadOnlyList<Fireball> Fireballs => _fireballs;
         /// <summary>Where enemies ended in this step without being thrown down.</summary>
         public IReadOnlyList<Vector2> Burst => _burst;
+        public IReadOnlyList<OilDrop> Oil => _oil;
+        /// <summary>The path of the last Chain Lightning, from the enemy he struck.</summary>
+        public IReadOnlyList<Vector2> Arc => _arc;
+        public float SinceArc { get; private set; } = float.MaxValue;
         /// <summary>Where the Blaze last ate a body.</summary>
         public Vector2 MealAt { get; private set; }
 
         public Heat Heat => LanternHeat.At(Hero.Chain);
         public int Flames { get; private set; }
+        /// <summary>He can never have more. The Glass Lamp takes one away.</summary>
+        public int MostFlames { get; private set; }
         public bool Safe => _safe > 0f;
         public float Seconds { get; private set; }
         public bool Started { get; private set; }
@@ -117,13 +140,14 @@ namespace EmberHook
         public int NoteCoins { get; private set; }
         public int NoteCount { get; private set; }
         public Wick NoteWick { get; private set; }
+        public Fusion NoteFusion { get; private set; }
 
         public ClimbRun(uint seed, ClimbTuning tuning, IReadOnlyList<FallenLantern> lanterns = null, bool opening = false)
         {
             Seed = seed;
             _tuning = tuning;
             _startY = tuning.heroHalfHeight;
-            Flames = tuning.flames;
+            Flames = MostFlames = tuning.flames;
             Opening = opening;
             Tower = new Tower(seed, tuning, opening);
             Wicks = new WickSet(seed);
@@ -177,6 +201,8 @@ namespace EmberHook
             if (Started) StepSparks();
             StepBodies();
             StepTopples();
+            StepOil();
+            SinceArc += StepTime;
             StepTreasure();
             ShowSecretDoors();
 
@@ -234,6 +260,7 @@ namespace EmberHook
 
         private void Arrive(HookTarget target)
         {
+            bool liar = target is Enemy { Type: EnemyKind.FalseRing };
             switch (target.Kind)
             {
                 case TargetKind.Ring:
@@ -257,7 +284,7 @@ namespace EmberHook
                     _slow = _tuning.hitSlow;
                     if (Tower.Boss.Damage(_tuning.strikeDamage)) WinFight();
                     break;
-                case TargetKind.Enemy when target is Enemy { Type: EnemyKind.FalseRing }:
+                case TargetKind.Enemy when liar:
                     target.Gone = true; // it bites once and pays nothing
                     _burst.Add(target.Position);
                     Hurt(EnemyKind.FalseRing.ToString());
@@ -274,11 +301,10 @@ namespace EmberHook
                     Pay(NoteKind.FallenLantern, lantern.bonus);
                     break;
                 case TargetKind.Treasure:
-                    target.Gone = true;
-                    _treasure = null;
-                    Pay(NoteKind.Treasure, _tuning.treasureCoins);
+                    TakeTreasure();
                     break;
             }
+            if (Wicks.Has(Wick.MagnetTip) && !liar) PullCoins();
         }
 
         private void StepCoins()
@@ -286,9 +312,17 @@ namespace EmberHook
             for (int i = _coins.Count - 1; i >= 0; i--)
             {
                 LooseCoin coin = _coins[i];
+                if (coin.Pulled)
+                {
+                    coin.Position = Vector2.MoveTowards(coin.Position, Hero.Position, _tuning.magnetSpeed * StepTime);
+                    if (coin.Position != Hero.Position) continue;
+                    Pot.Bank(1);
+                    _coins.RemoveAt(i);
+                    continue;
+                }
                 coin.Velocity.y -= _tuning.gravity * StepTime;
                 coin.Position += coin.Velocity * StepTime;
-                bool rising = coin.Velocity.y > _tuning.launchSpeed - 2f; // let them burst out before they can be caught
+                bool rising = coin.Velocity.y > Hero.LaunchSpeed - 2f; // let them burst out before they can be caught
                 bool caught = !rising && Vector2.Distance(coin.Position, Hero.Position) <= _tuning.coinPickupRadius;
                 if (caught) Pot.Bank(1);
                 if (caught || coin.Position.y < Blaze.Y) _coins.RemoveAt(i);
@@ -312,11 +346,12 @@ namespace EmberHook
             if (!ledge.Landed) Stats.LedgesLanded++;
             ledge.Landed = ledge.Passed = true;
             ledge.Burning |= ledge.Wooden;
-            Hero.EndChain();
-            if (Pot.Held == 0) return;
+            Hero.EndChain(Wicks.Has(Wick.SlowBurn));
+            bool shortFuse = Wicks.Has(Wick.ShortFuse);
+            if (Pot.Held == 0 || shortFuse && !ignites) return;
             if (ignites) Stats.PotsAtBraziers++;
             else Stats.PotsAtLedges++;
-            Tell(ignites ? NoteKind.Brazier : NoteKind.Banked, Pot.Pay(ignites));
+            Tell(ignites ? NoteKind.Brazier : NoteKind.Banked, Pot.Pay(!ignites ? 1 : shortFuse ? 4 : 2));
         }
 
         private void BurnLedges()
@@ -376,7 +411,7 @@ namespace EmberHook
             EndCause = cause;
         }
 
-        private void Heal() => Flames = Mathf.Min(Flames + 1, _tuning.flames);
+        private void Heal() => Flames = Mathf.Min(Flames + 1, MostFlames);
 
         private void Pay(NoteKind kind, int coins)
         {

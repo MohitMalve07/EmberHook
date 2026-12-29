@@ -180,14 +180,15 @@ namespace EmberHook
                 if (enemy.Warning) _warnings.Place(enemy.Position + Vector2.up * 1.2f);
             }
             float quarterTurn = 90f * Mathf.Floor(run.Seconds * TurnRate);
-            for (int i = 0; i < run.Bodies.Count; i++) PlaceEnemy(LookOf(run.Bodies[i].Type).hurled, run.Bodies[i].Position, quarterTurn);
+            for (int i = 0; i < run.Bodies.Count; i++) PlaceEnemy(LookOf(run.Bodies[i].Type).hurled, run.Bodies[i].Position, quarterTurn, run.Bodies[i].Radius / HurledBody.StartRadius);
         }
 
-        private void PlaceEnemy(Sprite sprite, Vector2 at, float turn)
+        private void PlaceEnemy(Sprite sprite, Vector2 at, float turn, float size = 1f)
         {
             SpriteRenderer drawn = _enemies.Place(at);
             drawn.sprite = sprite;
             drawn.transform.rotation = Quaternion.Euler(0f, 0f, turn);
+            drawn.transform.localScale = new Vector3(size, size, 1f);
         }
 
         private EnemyLook LookOf(EnemyKind type)

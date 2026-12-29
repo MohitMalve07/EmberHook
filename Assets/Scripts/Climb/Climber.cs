@@ -43,6 +43,8 @@ namespace EmberHook
         public bool Recharging => _recharge > 0f;
         /// <summary>How far the hook looks. A wick makes it longer.</summary>
         public float Reach { get; internal set; }
+        /// <summary>Straight up off a target. A wick can add to it.</summary>
+        public float LaunchSpeed { get; internal set; }
 
         // What happened in the last step.
         public HookTarget ArrivedAt { get; private set; }
@@ -76,6 +78,7 @@ namespace EmberHook
             _tuning = tuning;
             Position = position;
             Reach = tuning.hookReach;
+            LaunchSpeed = tuning.launchSpeed;
             Grounded = true;
         }
 
@@ -129,7 +132,12 @@ namespace EmberHook
             Grounded = false;
         }
 
-        public void EndChain() => Chain = Momentum = 0;
+        /// <param name="slowly">Slow Burn: only one level of heat is lost.</param>
+        public void EndChain(bool slowly = false)
+        {
+            Chain = slowly ? LanternHeat.Cooled(Chain) : 0;
+            Momentum = 0;
+        }
 
         private void AddToChain()
         {
@@ -169,7 +177,7 @@ namespace EmberHook
             LetGos++;
             Momentum = 0;
             _recharge = _tuning.slipRecharge;
-            Launch(_rope * (_tuning.launchSpeed * _pulled / (_pulled + left))); // the longer the pull, the faster he flies on
+            Launch(_rope * (LaunchSpeed * _pulled / (_pulled + left))); // the longer the pull, the faster he flies on
         }
 
         private void CatchClean(float steer)
@@ -195,7 +203,7 @@ namespace EmberHook
         private void Spring(float steer, float haste)
         {
             float side = Mathf.Lerp(_rope.x * _tuning.ropeCarry, Mathf.Sign(steer), Mathf.Abs(steer)) * _tuning.launchSideSpeed;
-            Launch(new Vector2(side, _tuning.launchSpeed) * haste);
+            Launch(new Vector2(side, LaunchSpeed) * haste);
             _sinceLaunch = 0f;
         }
 
@@ -282,7 +290,7 @@ namespace EmberHook
                 }
                 _clean = true; // a real swing keeps the momentum
                 float exit = (_swingAngle + 90f * _swingTurn) * Mathf.Deg2Rad;
-                Launch(new Vector2(Mathf.Cos(exit), Mathf.Sin(exit)) * (_tuning.launchSpeed * _tuning.swingLaunchBonus));
+                Launch(new Vector2(Mathf.Cos(exit), Mathf.Sin(exit)) * (LaunchSpeed * _tuning.swingLaunchBonus));
                 TakeGearLift();
                 return;
             }

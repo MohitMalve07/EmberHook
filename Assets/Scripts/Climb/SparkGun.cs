@@ -26,8 +26,21 @@ namespace EmberHook
         public int Fired { get; private set; }
         /// <summary>The Twin Flame wick: two sparks side by side.</summary>
         public bool Twin { get; internal set; }
+        public float Damage { get; internal set; }
+        /// <summary>The Lighthouse fusion: at White heat a beam swings from wall to wall above him.</summary>
+        public bool Lighthouse { get; internal set; }
+        public bool Beaming { get; private set; }
+        public Vector2 BeamFrom { get; private set; }
+        public Vector2 BeamTo { get; private set; }
 
-        public SparkGun(ClimbTuning tuning) => _tuning = tuning;
+        private readonly HashSet<Enemy> _swept = new();
+        private float _sweep;
+
+        public SparkGun(ClimbTuning tuning)
+        {
+            _tuning = tuning;
+            Damage = tuning.sparkDamage;
+        }
 
         /// <param name="defeated">Filled with the enemies that sparks defeated in this step.</param>
         /// <returns>Damage done to the boss in this step.</returns>
@@ -43,12 +56,15 @@ namespace EmberHook
                 bool spent = spark.Life <= 0f || Mathf.Abs(spark.Position.x) > _tuning.shaftHalfWidth || HitSomething(ref spark, tower, defeated);
                 if (!spent && tower.Boss != null && tower.Boss.Covers(spark.Position))
                 {
-                    if (tower.Boss.Open) bossDamage += _tuning.sparkDamage;
+                    if (tower.Boss.Open) bossDamage += Damage;
                     spent = true;
                 }
                 if (spent) _sparks.RemoveAt(i);
                 else _sparks[i] = spark;
             }
+
+            Beaming = Lighthouse && heat == Heat.White;
+            if (Beaming) Sweep(from, tower, defeated, dt);
 
             _wait -= dt;
             if (_wait > 0f) return bossDamage;
@@ -63,6 +79,42 @@ namespace EmberHook
             }
             else Add(muzzle, Vector2.up, life, heat);
             return bossDamage;
+        }
+
+        /// <summary>It passes over a boss. Twin Flame alone already shortens those fights a lot.</summary>
+        private void Sweep(Vector2 from, Tower tower, List<Enemy> defeated, float dt)
+        {
+            float before = Mathf.PingPong(_sweep, 1f);
+            _sweep += dt / _tuning.beamSweepTime;
+            float share = Mathf.PingPong(_sweep, 1f);
+            if (Mathf.Floor(_sweep) != Mathf.Floor(_sweep - dt / _tuning.beamSweepTime))
+                _swept.Clear(); // each swing hits everything once
+            BeamFrom = from;
+            BeamTo = BeamEnd(from, share);
+            Vector2 last = BeamEnd(from, before);
+            foreach (Enemy enemy in tower.Enemies)
+            {
+                if (!enemy.FairGame || enemy.Claimed || enemy.Shielded || !Crosses(from, last, BeamTo, enemy.Position, enemy.Radius) || !_swept.Add(enemy)) continue;
+                if (Hurt(enemy, _tuning.beamDamage)) defeated.Add(enemy);
+            }
+        }
+
+        private Vector2 BeamEnd(Vector2 from, float share)
+        {
+            float angle = Mathf.Lerp(-_tuning.beamWidest, _tuning.beamWidest, share) * Mathf.Deg2Rad;
+            return from + new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * _tuning.sparkRange;
+        }
+
+        private static bool Crosses(Vector2 from, Vector2 last, Vector2 now, Vector2 at, float radius) =>
+            Tower.Blocks(at, radius, from, now) || Tower.Blocks(at, radius, from, last);
+
+        /// <param name="times">How many sparks it is worth.</param>
+        /// <returns>True when it is defeated.</returns>
+        private bool Hurt(Enemy enemy, float times)
+        {
+            if (!enemy.Damage(Damage * times)) return false;
+            enemy.Gone = true;
+            return true;
         }
 
         /// <summary>The Wildfire wick: a kill throws a spark to each side.</summary>
@@ -84,11 +136,7 @@ namespace EmberHook
                 if (enemy.Claimed) continue;
                 if (enemy.Type == EnemyKind.FalseRing) continue; // as through a real ring, or sparks would spot the liar for him
                 if (enemy.Type == EnemyKind.Thornball || enemy.Shielded) return true;
-                if (enemy.Damage(_tuning.sparkDamage))
-                {
-                    enemy.Gone = true;
-                    defeated.Add(enemy);
-                }
+                if (Hurt(enemy, 1f)) defeated.Add(enemy);
                 if (!spark.Pierces) return true;
                 spark.LastHit = enemy;
             }

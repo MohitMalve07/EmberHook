@@ -9,6 +9,8 @@ namespace EmberHook
         private const float Pixel = 1f / PixelScreen.PixelsPerUnit;
         private const float LeverCableHeight = 1.5f;
         private const float WickIconHeight = 1.3125f;
+        private const float ArcTime = 0.18f;
+        private const float GlowRate = 6f;
 
         [SerializeField] private ClimbTuning tuning;
         [SerializeField] private Camera viewCamera;
@@ -23,6 +25,10 @@ namespace EmberHook
         [SerializeField] private SpriteRenderer wickPrefab;
         [SerializeField] private SpriteRenderer iconPrefab;
         [SerializeField] private SpriteRenderer linePrefab;
+        [SerializeField] private SpriteRenderer glowPrefab;
+        [SerializeField] private SpriteRenderer oilPrefab;
+        [SerializeField] private SpriteRenderer arcPrefab;
+        [SerializeField] private SpriteRenderer beamPrefab;
 
         [Header("Looks")]
         [SerializeField] private Sprite chandelier;
@@ -35,8 +41,10 @@ namespace EmberHook
         [SerializeField] private SpriteClip wickFlame;
         [Tooltip("In the order of the Wick enum.")]
         [SerializeField] private Sprite[] wickIcons;
+        [SerializeField] private Color plainName;
+        [SerializeField] private Color glowingName;
 
-        private SpritePool _bolts, _doors, _bodies, _cracks, _wicks, _icons, _lines;
+        private SpritePool _bolts, _doors, _bodies, _cracks, _wicks, _icons, _lines, _glows, _oil, _arcs, _beams;
         private SpritePool[] _pools;
 
         private float ShaftHalfWidth => tuning.shaftHalfWidth;
@@ -47,7 +55,8 @@ namespace EmberHook
             {
                 _bolts = new SpritePool(boltPrefab), _doors = new SpritePool(doorPrefab), _bodies = new SpritePool(bodyPrefab),
                 _cracks = new SpritePool(crackPrefab), _wicks = new SpritePool(wickPrefab), _icons = new SpritePool(iconPrefab),
-                _lines = new SpritePool(linePrefab)
+                _lines = new SpritePool(linePrefab), _glows = new SpritePool(glowPrefab), _oil = new SpritePool(oilPrefab),
+                _arcs = new SpritePool(arcPrefab), _beams = new SpritePool(beamPrefab)
             };
         }
 
@@ -57,7 +66,11 @@ namespace EmberHook
             foreach (Topple topple in run.Tower.Topples) DrawTopple(topple);
             foreach (HookTarget door in run.Tower.SecretDoors)
                 if (door.Available) _doors.Place(door.Position);
-            DrawWicks(run.Row, run.Seconds);
+            DrawWicks(run.Row, run.Wicks, run.Seconds);
+            foreach (OilDrop drop in run.Oil) _oil.Place(drop.Position);
+            if (run.SinceArc < ArcTime)
+                for (int i = 1; i < run.Arc.Count; i++) Ray(_arcs, run.Arc[0], run.Arc[i]);
+            if (run.Lantern.Beaming) Ray(_beams, run.Lantern.BeamFrom, run.Lantern.BeamTo);
             foreach (SpritePool pool in _pools) pool.End();
         }
 
@@ -85,13 +98,16 @@ namespace EmberHook
             Line(cable, new Vector2(topple.Position.x, top), new Vector2(topple.Body.x, top));
         }
 
-        private void DrawWicks(WickRow row, float seconds)
+        private void DrawWicks(WickRow row, WickSet burning, float seconds)
         {
             for (int lane = 0; lane < WickRow.Lanes; lane++)
             {
                 wickNames[lane].enabled = row != null;
                 if (row == null) continue;
                 var at = new Vector2(WickRow.LaneX(lane, ShaftHalfWidth), row.Y);
+                bool fuses = burning.Completes(row.Wicks[lane]) != Fusion.None;
+                if (fuses && Mathf.Repeat(seconds * GlowRate, 2f) < 1.4f) _glows.Place(at + Vector2.up * WickIconHeight);
+                wickNames[lane].color = fuses ? glowingName : plainName;
                 _wicks.Place(at).sprite = wickFlame.Loop(seconds + lane * 0.1f);
                 _icons.Place(at + Vector2.up * WickIconHeight).sprite = wickIcons[(int)row.Wicks[lane]];
                 if (lane > 0) Post((WickRow.LaneX(lane - 1, ShaftHalfWidth) + at.x) / 2f, row.Y);
@@ -103,6 +119,14 @@ namespace EmberHook
         }
 
         private void Post(float x, float y) => Line(lanePost, new Vector2(x, y - 1f), new Vector2(x, y + 1f));
+
+        /// <summary>At any angle. The picture is as wide as the line and is stretched along it.</summary>
+        private static void Ray(SpritePool pool, Vector2 from, Vector2 to)
+        {
+            SpriteRenderer ray = pool.Place((from + to) / 2f);
+            ray.transform.rotation = Quaternion.FromToRotation(Vector3.up, to - from);
+            ray.size = new Vector2(ray.size.x, Vector2.Distance(from, to));
+        }
 
         /// <summary>A thin line of whole pixels, straight up or straight across.</summary>
         private void Line(Sprite color, Vector2 from, Vector2 to)

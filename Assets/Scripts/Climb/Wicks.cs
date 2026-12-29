@@ -3,8 +3,16 @@ using UnityEngine;
 
 namespace EmberHook
 {
-    /// <summary>Two per group, in the order Hook, Lantern, Hurl, Survival.</summary>
-    public enum Wick { LongRope, DoubleKnot, Wildfire, TwinFlame, BowlingBall, BadTaste, SpareCandle, WarmHeart }
+    public enum Wick
+    {
+        LongRope, DoubleKnot, Wildfire, TwinFlame, BowlingBall, BadTaste, SpareCandle, WarmHeart,
+        SpringCoil, MagnetTip, HotOil, SlowBurn, LooseChange, ShortFuse, GlassLamp
+    }
+
+    public enum WickGroup { Hook, Lantern, Hurl, Survival, Risk }
+
+    /// <summary>What two matching wicks become. Both keep their own power too.</summary>
+    public enum Fusion { None, ChainLightning, WreckingBall, GoldFishing, Lighthouse }
 
     /// <summary>Three wicks hanging across the shaft, sinking slowly. The hero takes the one whose lane they pass through.</summary>
     public sealed class WickRow
@@ -32,7 +40,19 @@ namespace EmberHook
     /// <summary>The wicks burning in this run, and what the next row offers.</summary>
     public sealed class WickSet
     {
-        private const int Kinds = 8;
+        // In the order of the Wick enum.
+        private static readonly WickGroup[] Groups =
+        {
+            WickGroup.Hook, WickGroup.Hook, WickGroup.Lantern, WickGroup.Lantern, WickGroup.Hurl, WickGroup.Hurl, WickGroup.Survival, WickGroup.Survival,
+            WickGroup.Hook, WickGroup.Hook, WickGroup.Lantern, WickGroup.Lantern, WickGroup.Hurl, WickGroup.Risk, WickGroup.Risk
+        };
+
+        private static readonly (Wick one, Wick other, Fusion fusion)[] Pairs =
+        {
+            (Wick.DoubleKnot, Wick.Wildfire, Fusion.ChainLightning), (Wick.BowlingBall, Wick.BadTaste, Fusion.WreckingBall),
+            (Wick.LongRope, Wick.MagnetTip, Fusion.GoldFishing), (Wick.SlowBurn, Wick.TwinFlame, Fusion.Lighthouse)
+        };
+
         private readonly List<Wick> _burning = new();
         private readonly SeededRng _rng;
 
@@ -45,17 +65,34 @@ namespace EmberHook
 
         public void Light(Wick wick) => _burning.Add(wick);
 
-        public static int Group(Wick wick) => (int)wick / 2;
+        public bool Has(Fusion fusion)
+        {
+            foreach ((Wick one, Wick other, Fusion made) in Pairs)
+                if (made == fusion) return Has(one) && Has(other);
+            return false;
+        }
 
+        /// <summary>The fusion this wick would make with one that burns already.</summary>
+        public Fusion Completes(Wick wick)
+        {
+            foreach ((Wick one, Wick other, Fusion made) in Pairs)
+                if (wick == one && Has(other) || wick == other && Has(one)) return made;
+            return Fusion.None;
+        }
+
+        public static WickGroup Group(Wick wick) => Groups[(int)wick];
+
+        /// <summary>With half of a pair burning, the other half is always offered: a run sees few rows.</summary>
         /// <returns>Three wicks from three groups while that is possible, or null when too few are left.</returns>
         public Wick[] Offer()
         {
             var left = new List<Wick>();
-            for (int i = 0; i < Kinds; i++)
+            for (int i = 0; i < Groups.Length; i++)
                 if (!Has((Wick)i)) left.Add((Wick)i);
             if (left.Count < WickRow.Lanes) return null;
 
             var offer = new Wick[WickRow.Lanes];
+            List<Wick> halves = left.FindAll(w => Completes(w) != Fusion.None);
             for (int lane = 0; lane < WickRow.Lanes; lane++)
             {
                 int start = _rng.NextInt(0, left.Count), pick = start;
@@ -64,9 +101,13 @@ namespace EmberHook
                     int next = (start + i) % left.Count;
                     if (!GroupOffered(offer, lane, left[next])) { pick = next; break; }
                 }
+                if (lane == 0 && halves.Count > 0) pick = left.IndexOf(halves[start % halves.Count]);
                 offer[lane] = left[pick];
                 left.RemoveAt(pick);
             }
+            if (halves.Count == 0) return offer;
+            int to = _rng.NextInt(0, WickRow.Lanes); // or the other half would always hang on the left
+            (offer[0], offer[to]) = (offer[to], offer[0]);
             return offer;
         }
 

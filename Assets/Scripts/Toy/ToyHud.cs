@@ -52,7 +52,11 @@ namespace EmberHook
 
         public void Draw(ClimbRun run)
         {
-            for (int i = 0; i < flames.Length; i++) flames[i].sprite = i < run.Flames ? flameLit : flameLost;
+            for (int i = 0; i < flames.Length; i++)
+            {
+                flames[i].sprite = i < run.Flames ? flameLit : flameLost;
+                flames[i].enabled = i < run.MostFlames;
+            }
             // One coin counts at once, a pot runs in.
             int more = Mathf.CeilToInt((run.Pot.Banked - _coins) * Time.deltaTime * CoinRate);
             if (Changed(ref _coins, Mathf.Min(run.Pot.Banked, _coins + Mathf.Max(1, more)))) coinText.text = _coins.ToString();
@@ -77,7 +81,7 @@ namespace EmberHook
             {
                 noteText.text = Words(run);
                 noteText.color = run.Note is NoteKind.PotLost or NoteKind.RopeBounced or NoteKind.Stolen ? Danger : run.Note is NoteKind.Singed or NoteKind.LetGo ? Plain : Gold;
-                _noteLeft = run.Note == NoteKind.WickLit ? WickNoteTime : NoteTime;
+                _noteLeft = run.Note is NoteKind.WickLit or NoteKind.Fused ? WickNoteTime : NoteTime;
             }
             if (_noteLeft <= 0f) return;
             _noteLeft -= Time.deltaTime;
@@ -88,13 +92,14 @@ namespace EmberHook
         {
             NoteKind.NewFloor => run.Floor.name.ToUpperInvariant(),
             NoteKind.BossBeaten => run.Tower.Boss.Name.ToUpperInvariant() + " BEATEN +" + run.NoteCoins,
+            NoteKind.Brazier => (run.Wicks.Has(Wick.ShortFuse) ? "BRAZIER X4: " : "BRAZIER X2: ") + run.NoteCoins,
+            NoteKind.Fused => WickWords.Name(run.NoteFusion) + "!\n" + WickWords.Effect(run.NoteFusion),
             _ => Words(run.Note, run.NoteCoins, run.NoteWick)
         };
 
         private static string Words(NoteKind note, int coins, Wick wick) => note switch
         {
             NoteKind.Banked => "BANKED " + coins,
-            NoteKind.Brazier => "BRAZIER X2: " + coins,
             NoteKind.PotLost => "POT LOST: " + coins,
             NoteKind.HurlHit => "HURL +" + coins,
             NoteKind.Treasure => "TREASURE +" + coins,

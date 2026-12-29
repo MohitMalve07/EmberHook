@@ -132,6 +132,33 @@ namespace EmberHook
         public float doubleKnotReach = 3.5f;
         public float badTasteShove = 2f;
         public int warmHeartEvery = 3;
+        [Tooltip("Added to the launch speed.")]
+        public float springCoilLaunch = 1f;
+        public float magnetReach = 3f;
+        [Tooltip("Must beat the fastest rope, or the coins trail behind him.")]
+        public float magnetSpeed = 30f;
+        public int looseChangeCoins = 3;
+        public float glassLampDamage = 1.5f;
+        [Tooltip("A falling topple drops burning oil each time it has fallen this far.")]
+        public float oilEvery = 0.75f;
+        public float oilDamage = 2f;
+        public float oilTime = 1.5f;
+        public float oilSpread = 1.5f;
+        [Tooltip("The flames rise. A trail that hung where it fell stayed below the hero and burned almost nothing.")]
+        public float oilRise = 8f;
+
+        [Header("Fusions")]
+        [Tooltip("Gold Fishing pulls coins and treasure from this far.")]
+        public float goldFishingReach = 9f;
+        [Tooltip("Added to the Wrecking Ball's radius with each hit. Whole or half units keep its pixels even.")]
+        public float wreckingBallGrowth = 0.5f;
+        public float wreckingBallMost = 1.5f;
+        [Tooltip("Lighthouse: seconds for the beam to swing from one side to the other.")]
+        public float beamSweepTime = 0.8f;
+        [Tooltip("Degrees from straight up.")]
+        public float beamWidest = 75f;
+        [Tooltip("As many sparks at once, one time for each swing.")]
+        public float beamDamage = 2f;
 
         [Header("Floors and bosses")]
         [Tooltip("Wicks and the boss come back at the same heights on every floor.")]

@@ -433,7 +433,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Library:** ledges burn away 1.2 s after landing; Page Moth, Bellows Imp; The Overdue. **Playable in gray box, see below.**
 - **Clockwork:** rings ride on gears; False Ring; The Regulator. **Playable in gray box, see below.**
 - Floor rules built as separate modifiers that can stack, because the Second Night needs two at once.
-- 7 more wicks, making 15, and the 4 fusions: Chain Lightning, Wrecking Ball, Gold Fishing, Lighthouse.
+- 7 more wicks, making 15, and the 4 fusions: Chain Lightning, Wrecking Ball, Gold Fishing, Lighthouse. **Playable in gray box, see below.**
 - 16 more rooms, making 28: 6 for any floor, 4 Library, 4 Clockwork, 2 special.
 - Art, music, boss tracks and readability check for both floors.
 
@@ -478,8 +478,42 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Not there yet:** Clockwork walls, props, final art, own sounds and music. It shows Kitchens walls and plays Kitchens songs, and warnings borrow old sounds. On short 16:9 screens the health bar and notes cover the owl's eyes, but not its clock.
 - **Checks:** 185 EditMode and 14 PlayMode tests. Real-time runs with a made-up tilt sensor climbed through real Clockwork rooms and beat an early Regulator twice (21 s at 48 health, 29 s at 44) with no errors, both before sparks passed through False Rings. **Not checked:** a phone, and people.
 
+**Wicks and fusions, in gray box** (29 December 2026)
+
+- **15 wicks in five groups:** Hook 4, Lantern 4, Hurl 3, Survival 2, Risk 2. One row per floor, at 300, 1,900 and 3,500 m.
+- **Fusions:** with half of a pair burning, the next row always offers the other half, in any lane, with a gold ring around it and its name in gold. Lighting it shows the fusion's name. Both wicks keep their own power.
+
+| New wick | What it does |
+|---|---|
+| Spring Coil | Launch speed 11 instead of 10 |
+| Magnet Tip | On every arrival, coins within 3 units fly to him and cannot be missed. Hidden coins too, but only at Bright heat |
+| Hot Oil | A falling object throws up flames on both sides, 2 damage, enemies only |
+| Slow Burn | A landing drops one heat level (White to chain 6, Bright to 3). A Thornball still ends the whole chain |
+| Loose Change | A thrown enemy scatters 3 coins |
+| Short Fuse | A brazier pays 4 times. A plain ledge pays nothing, but the pot stays |
+| Glass Lamp | One flame less for the whole run, never the last one. Sparks deal 1.5 instead of 1, on bosses too |
+
+| Fusion | What it does |
+|---|---|
+| Chain Lightning | Each strike hits every enemy on screen |
+| Wrecking Ball | A thrown enemy grows with each hit, up to 3 times its size |
+| Gold Fishing | Coins from 9 units away, and the Blaze's treasure |
+| Lighthouse | At White heat a beam swings from wall to wall every 0.8 s. Each swing does 2 sparks of damage. It passes over shields, Thornballs and bosses |
+
+- **No power finds a False Ring for him:** Double Knot, Chain Lightning, the beam and the oil all skip it. Before, Double Knot could break one.
+- **Fusions are rare.** Bots choose a lane without thinking: 22% of skilled runs see a second row and 3 to 4% make a fusion. A fusion at the second row needs half of a pair from the first row, some first rows have no half at all, and few runs reach the second row. Playtests should watch this first.
+- **Strongest:** Lighthouse. A bot with 6 flames climbs about 50% higher with it (3,067 m instead of 2,053), but Twin Flame alone already gives 29%.
+- **Weakest:** Spring Coil. The slow bot holds White heat half as long (15% instead of 29%) and earns 16% fewer coins, because each flight lasts longer. The bots do not use the extra height on purpose, so a person must judge it. In boss fights his highest point goes up by 0.7 units.
+- **Barely seen:** Hot Oil burns 0.6 to 1.7 enemies per 1,000 m, and Wrecking Ball adds about 0.3 hits per 1,000 m over its two halves for a bot that likes to fight.
+- **Short Fuse** nearly doubles the coins of a player who drops on braziers (523 instead of 270 per 1,000 m).
+- **Boss time** (medians without a wick, 23 to 29 s): 15 to 22 s with Twin Flame, 21 to 24 s with Glass Lamp. The beam was cut from boss fights, because it brought them down to 13 to 18 s.
+- **Normal play is a little harder with a random wick:** 32% of skilled bot runs beat the first boss instead of 38 to 39%. Median height is the same.
+- **To confirm:** how Short Fuse reads "only at braziers", that Glass Lamp also lowers the maximum, that oil flames rise, that the beam spares bosses, and the numbers above.
+- **Not there yet:** final icons, a finished look and sounds for the fusions. The 7 new icons, the ring, arc, beam and oil are placeholders.
+- **Checks:** 203 EditMode and 14 PlayMode tests. The 200 towers and 60 whole bot runs without wicks are the same as before. In two real-time runs a real later row made Chain Lightning and Gold Fishing, and both runs beat an early boss with no errors. The lightning, beam, big body and oil were checked in still pictures and tests, not in those runs. **Not checked:** a phone, and people.
+
 ### 4B. Progression and economy
-- 5 lanterns: Tallow, Fan, Firework, Prism, Lighthouse. Borrowed lanterns in rooms.
+- 5 lanterns: Tallow, Fan, Firework, Prism, Lighthouse (gets a new name, see D11). Borrowed lanterns in rooms.
 - 8 upgrades, each unlocked by using what it improves: Coin Magnet, Spark Power, Extra Flame, Long Arm, Hard Hitter, Heavy Throw, Deep Pot, Warm Start.
 - Lantern mastery and starting wicks, priced after measuring real income from Phase 3.
 - Full save with versioning, backup and damage recovery.
@@ -550,11 +584,11 @@ None of these block Phase 0 or Phase 1.
 | D4 | Which 8 wicks go in the slice, and what is behind secret doors? | Phase 3 | **Decided:** Long Rope, Double Knot, Wildfire, Twin Flame, Bowling Ball, Bad Taste, Spare Candle, Warm Heart. A secret door pays 25 coins |
 | D5 | Boss attack patterns | Phase 3 for the Stockpot, Phase 4 for the rest | **Decided for The Regulator:** falling weights and a pendulum, then three feathers below 45% health. **Decided for the Stockpot:** Soup Lob and Arm Slam, then Boil Over below 45% health. **Decided for The Overdue:** loose pages and a dive, then a page storm below 45% |
 | D6 | Fish Audio's role and plan | Phase 3 | Its public API lists no music or sound effect endpoint, and Hell Fall's notes say the free plan is non-commercial. Use it only for creature voices on a paid plan, or not at all. 3D did not need it |
-| D7 | How often do wick choices appear? | Phase 4 | The pacing chart shows one per floor. A typical skilled run (2,280 m) sees only two, so fusions would be rare. Favour the matching half in the second offer |
+| D7 | How often do wick choices appear? | Phase 4 | **Decided:** one row per floor (300, 1,900 and 3,500 m). With half of a pair burning, the next row always offers the other half |
 | D8 | Middle upgrade levels, mastery and starting wick prices | Phase 4 | Set them from Phase 3 income data |
 | D9 | Ad, purchase and measurement services | Phase 4 | Choose together, since they share consent rules |
 | D10 | Store accounts and permanent app ID | Phase 4 | The ID cannot change after the first upload |
-| D11 | "Lighthouse" is both a lantern and a fusion | Phase 4 | Rename one |
+| D11 | "Lighthouse" is both a lantern and a fusion | Phase 4 | **Decided:** the fusion keeps the name. The lantern gets a new one when the shop is built |
 | D12 | The remaining window goals | Phase 5 | The GDD gives one example of 40. I draft, you approve |
 | D13 | Does the Daily Tower need online scores? | Phase 5 | The GDD wants fair comparison but names no leaderboard. An online one adds a server and privacy work |
 | D14 | Daily twists and Second Night boss twists | Phase 5 | I draft, you approve |

@@ -31,6 +31,8 @@ namespace EmberHook
         public bool Claimed { get; set; }
 
         public bool Hookable => Type != EnemyKind.Thornball;
+        /// <summary>His powers may hit it without him choosing it. They never spot a False Ring for him.</summary>
+        public bool FairGame => !Gone && Hookable && Type != EnemyKind.FalseRing;
 
         /// <param name="at">Where it starts. For a Thornball, where its chain hangs from.</param>
         /// <param name="phase">0 to 1: where in its movement it starts.</param>
