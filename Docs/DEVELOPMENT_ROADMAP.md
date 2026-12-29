@@ -3,7 +3,7 @@
 **Date:** 2026-12-29
 **Project:** EmberHook, Unity 6000.6.5f1, URP 2D
 **Sources of truth:** *Hook & Ember: game design document* and *Hook & Ember: art bible* (both Dec 28, 2026)
-**Status:** Phases 0 to 3 built and tested in the Editor, except the app icon and title lettering, which wait for the name check (D2). Phase 4 has begun: the Library and the Clockwork play in gray box. M0 and M1b need a real phone. Gates 1, 2 and 3 need people to play and were passed over without that, by the user's choice
+**Status:** Phases 0 to 3 built and tested in the Editor, except the app icon and title lettering, which wait for the name check (D2). Phase 4 has begun: the Library and the Clockwork are playable with their final art, but not yet with their own music and sounds. M0 and M1b need a real phone. Gates 1, 2 and 3 need people to play and were passed over without that, by the user's choice
 
 Items marked **(proposed)** are not in the GDD or Art Bible and need approval.
 
@@ -249,7 +249,7 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 | 8 effects, steam | Drawn, in the game since 3D |
 | Furious Blaze | Drawn, waits for the Second Night (Phase 5) |
 | App icon, title lettering | **Not made.** Waits for the name check (D2) |
-| Page Moth | Still a gray stand-in. It belongs to the Library (Phase 4) |
+| Page Moth | In the game since 4A |
 
 **Choices (please confirm or change):**
 - Depth, split as in Hell Fall: the brick wall passes at 25% of the camera's speed, the props at 55%, and dark shapes in the outer 10 px of the screen at 90%. Side walls, ledges, rings and everything else you can touch stay fixed to the tower. The lantern's light stays around him while the bricks pass under it.
@@ -430,17 +430,18 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 **Depends on:** Gate 3, decisions D1 and D7 to D11
 
 ### 4A. Content
-- **Library:** ledges burn away 1.2 s after landing; Page Moth, Bellows Imp; The Overdue. **Playable in gray box, see below.**
-- **Clockwork:** rings ride on gears; False Ring; The Regulator. **Playable in gray box, see below.**
+- **Library:** ledges burn away 1.2 s after landing; Page Moth, Bellows Imp; The Overdue. **Playable, with its art, see below.**
+- **Clockwork:** rings ride on gears; False Ring; The Regulator. **Playable, with its art, see below.**
 - Floor rules built as separate modifiers that can stack, because the Second Night needs two at once.
-- 7 more wicks, making 15, and the 4 fusions: Chain Lightning, Wrecking Ball, Gold Fishing, Lighthouse. **Playable in gray box, see below.**
-- 16 more rooms, making 28: 6 for any floor, 4 Library, 4 Clockwork, 2 special. **All 28 playable in gray box, see below.**
-- Art, music, boss tracks and readability check for both floors.
+- 7 more wicks, making 15, and the 4 fusions: Chain Lightning, Wrecking Ball, Gold Fishing, Lighthouse. **Playable, with their art, see below.**
+- 16 more rooms, making 28: 6 for any floor, 4 Library, 4 Clockwork, 2 special. **All 28 playable, see below.**
+- Art and readability check for both floors. **Done, see "Art for both floors".**
+- Music, boss tracks and warning sounds for both floors. **Next.**
 
 **The Library, in gray box** (29 December 2026)
 
 - **Floors are data now.** `Rooms.asset` holds a list of floors, each with its name, rules, own rooms, boss, boss coins and arena. Rules can stack. The Library runs from 1,600 to 3,200 m, then the Kitchens come again (D3). The Kitchens did not change: 200 towers and 60 whole bot runs below 1,600 m are the same as before.
-- **Burning ledges:** a ledge is gone 1.2 s after he first lands on it, also if he leaves. It flashes red until then.
+- **Burning ledges:** a ledge is gone 1.2 s after he first lands on it, also if he leaves. It glows red until then.
 - **Bellows Imp:** 3 or 4 health. It sees him within 7 units, rests 0.5 s, swells for 0.6 s with a mark and a sound, then fires one straight fireball at 6 units/s. On the rope, out of sight, under the Blaze or in a boss fight it does not fire. Moths leave him alone there too. With a rest of 1.2 s it never got a shot at a quick player.
 - **Page Moth:** the one from Phase 2, now placed in rooms, with a warning sound.
 - **4 rooms:** Moth Gallery, Bellows Nook, Falling Shelf (with a bookcase to pull down) and Night Stacks. 16 of the 28 rooms exist now, not counting 5 that only the opening uses.
@@ -454,7 +455,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Boss time:** 21 to 28 s (the GDD wants 20 to 25), against 23 to 31 s for the Stockpot. Won in 200 of 200 fights with 50 flames. It hits the bots 1 to 2 times a fight, the Stockpot 2.4 times.
 - **Few get there.** In normal play from the ground, 2% of plain and 31% of skilled bots pass 1,600 m, 7% of the skilled reach The Overdue and 2% beat it. The Stockpot stops most. The GDD's typical skilled run is 2,280 m, the bots' median is 1,203 m. Nothing was retuned, because bots dodge worse than people. Playtests should settle it.
 - **To confirm:** braziers are stone and never burn; The Overdue still dives with one wing pinned (else he pins it so fast that the dive is hardly ever seen); the boss and imp numbers above.
-- **Not there yet:** Library walls, props, final art, own sounds and music. It still shows Kitchens walls and plays Kitchens songs, and all warnings, of moths, imps and The Overdue, borrow the Stockpot's three sounds.
+- **Not there yet:** own sounds and music. It still plays Kitchens songs, and all warnings, of moths, imps and The Overdue, borrow the Stockpot's three sounds.
 - **Checks:** 168 EditMode and 14 PlayMode tests. Two real-time runs with a made-up tilt sensor had no errors: one beat an early Overdue (12 flames) in 22 s, one climbed through a shortened Kitchens and Library with imp shots, both warning sounds and falling bookcases. Bots never stay on a ledge long enough to burn, so only a test covers that. **Not checked:** a phone, and people.
 
 **The Clockwork, in gray box** (29 December 2026)
@@ -475,7 +476,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Almost nobody gets there yet.** In normal play from the ground, the best bot run reached 4,234 m. The earlier floors were not retuned.
 - **To confirm:** a sinking ring never slows him; arena rings hang still; the gear and boss numbers above.
 - **What sparks changed:** before, they burned about half of the False Rings early, and bots that do not look were bitten about 1 time per 1,000 m. Now it is 3.5, and the False Ring ends the most plain runs (70 of 200). Watch this in playtests. Fewer False Rings per room is the first thing to try.
-- **Not there yet:** Clockwork walls, props, final art, own sounds and music. It shows Kitchens walls and plays Kitchens songs, and warnings borrow old sounds. On short 16:9 screens the health bar and notes cover the owl's eyes, but not its clock.
+- **Not there yet:** own sounds and music. It plays Kitchens songs, and warnings borrow old sounds.
 - **Checks:** 185 EditMode and 14 PlayMode tests. Real-time runs with a made-up tilt sensor climbed through real Clockwork rooms and beat an early Regulator twice (21 s at 48 health, 29 s at 44) with no errors, both before sparks passed through False Rings. **Not checked:** a phone, and people.
 
 **Wicks and fusions, in gray box** (29 December 2026)
@@ -509,7 +510,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Boss time** (medians without a wick, 23 to 29 s): 15 to 22 s with Twin Flame, 21 to 24 s with Glass Lamp. The beam spares bosses (decided by the user), because it brought those fights down to 13 to 18 s.
 - **Normal play is a little harder with a random wick:** 32% of skilled bot runs beat the first boss instead of 38 to 39%. Median height is the same.
 - **To confirm:** how Short Fuse reads "only at braziers", that Glass Lamp also lowers the maximum, that oil flames rise, and the numbers above.
-- **Not there yet:** final icons, a finished look and sounds for the fusions. The 7 new icons, the ring, arc, beam and oil are placeholders.
+- **Not there yet:** sounds for the fusions.
 - **Checks:** 203 EditMode and 14 PlayMode tests. The 200 towers and 60 whole bot runs without wicks are the same as before. In two real-time runs a real later row made Chain Lightning and Gold Fishing, and both runs beat an early boss with no errors. A later run showed the lightning live. The beam, big body and oil were checked only in still pictures and tests. **Not checked:** a phone, and people.
 
 **The last 8 rooms, in gray box** (29 December 2026)
@@ -540,8 +541,28 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **What favouring costs** (800 runs for each bot): plain bots beat the first boss in 18% of runs instead of 23%, skilled ones in 29% instead of 28%. Median heights from the ground stay within 4 m. Started straight on the upper floors, plain bots get about 8% less far (Library 511 to 470 m, Clockwork 396 to 365 m), skilled ones do not (1,066 to 1,077 m, 870 to 899 m). No room is more than 15% of its floor. At a chance of 0.25 the shares are 25, 37 and 39%, and plain bots win 20%.
 - **Normal play** (400 runs for each bot): median height is the same. 78% of plain and 96 to 99% of skilled runs reach a special room, and 41 to 46% take a chest. Coins went up for skilled bots, from a median of 35 to 54 and from 22 to 45, which the prices in 4B must count in. First boss wins fell a little: 22% instead of 25% for plain bots, 28 to 30% instead of 32% for skilled ones.
 - **To confirm:** the 40 coins, the 800 to 1,000 m window, and that the Danger Room is this harsh for a player who does not fight.
-- **Not there yet:** a finished shut and open look, and a sound when the chest opens. A shut chest is only darker for now. On short screens the chain counter covers it when it first comes into view.
+- **Not there yet:** a sound when the chest opens. On short screens the chain counter covers it when it first comes into view.
 - **Checks:** 208 EditMode and 14 PlayMode tests. The room checker covers all 28 rooms in every order and mirroring, still and on turning gears. With the old rooms the code, before floors favoured their own, built the same 200 towers and 60 bot runs as before. One real-time run opened the chest of the Danger Room but flew past it, took the Treasure Room's chest and beat an early boss with no errors. **Not checked:** a phone, and people.
+
+**Art for both floors** (29 December 2026)
+
+- **70 new art items**, made by code like the rest (195 items in 443 files now). All stand-ins are gone. The game rules did not change.
+- **Each floor has its own look:** bricks, wall props, chips, front shapes, ledges and something that drifts by (steam, loose pages, dust). `Assets/Data/FloorLooks.asset` holds them, found by the floor's name. A test fails when a floor has no complete look.
+- **The wall changes brick by brick** from the top of the screen down in 1.8 s when a new floor begins, while its name shows. It never runs backward, also when he climbs faster than it comes down.
+- **Enemies:** Page Moth, Bellows Imp with bellows that swell before it fires, False Ring in the exact shape of a real one, with teeth and a blink.
+- **Bosses:** The Overdue and The Regulator, each with a calm, warning, angry and hurt look, and with their own colors when they break apart.
+- **Also:** bookcase and clock weight to pull down, gears, burning ledges, the shut chest, 7 wick icons, lightning, beam and oil.
+
+**To confirm:**
+- Clockwork bricks: the Art Bible's dark copper is lighter than its dark teal, so a dark brick would have been the brighter one. A dark brick is a sunk black plate with a thin copper frame instead.
+- The Library's bright edge color is only on the edges of bricks. Whole bricks in it would hide wooden ledges and the bookcase.
+- The owl is wood with steel feathers. In the Clockwork's own metal it would vanish before the wall.
+- The owl's head sits low, on its clock. On short 16:9 screens the eyes now start right under the health bar, but notes like "POT LOST" still cover them while they show. The clock is always free. On tall phones the whole owl shows.
+- The False Ring has one calm and one warning picture of 16 x 16. The Art Bible asks for 24 x 24 with four and two, but then it would not look like a real ring.
+- During her dive The Overdue shows no wings and no ring. Only what hurts is drawn.
+- Ledges that do not burn stay gray stone in the Library, so wood always means it burns.
+
+**Checks:** 210 EditMode and 14 PlayMode tests. 26 game moments and both wall changes were looked at on a short screen and 8 on a tall one, 7 of them also in gray and in a red-green color-blind view. In three real-time runs there were no errors: one crossed both floor borders and started again on Kitchens bricks, and two each beat an early boss of the new floors. **Not checked:** a phone, and people.
 
 ### 4B. Progression and economy
 - 5 lanterns: Tallow, Fan, Firework, Prism, Lighthouse (gets a new name, see D11). Borrowed lanterns in rooms: no room is set aside for them, so where they are lent is still to be decided.

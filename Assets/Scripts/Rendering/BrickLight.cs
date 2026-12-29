@@ -6,6 +6,7 @@ namespace EmberHook
     /// <summary>Which version of a wall brick to show: 0 dark, 1 lit, 2 lit with edges. All distances are in art pixels.</summary>
     public static class BrickLight
     {
+        public const int Versions = 3;
         public const int BrickWidth = 20;
         public const int BrickHeight = 10;
         public const float BrazierOuter = 56f;
@@ -45,13 +46,18 @@ namespace EmberHook
             Mathf.Abs(Vector2.Distance(Center(column, row), lantern) - radius) < RingHalfWidth;
 
         /// <summary>One brick in eight ignores the outer ring, which hides the circle. Always the same bricks.</summary>
-        public static bool StaysDark(int column, int row)
+        public static bool StaysDark(int column, int row) => (Hash(column, row) & 7u) == 0u;
+
+        /// <summary>From 0 to 1, always the same for one brick.</summary>
+        public static float Chance(int column, int row) => (Hash(column, row) >> 8 & 0xFFu) / 255f;
+
+        private static uint Hash(int column, int row)
         {
             unchecked
             {
                 uint hash = (uint)column * 73856093u ^ (uint)row * 19349663u;
                 hash = (hash ^ (hash >> 13)) * 1274126177u;
-                return ((hash ^ (hash >> 16)) & 7u) == 0u;
+                return hash ^ (hash >> 16);
             }
         }
     }

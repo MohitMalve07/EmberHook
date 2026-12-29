@@ -2,12 +2,12 @@ using UnityEngine;
 
 namespace EmberHook
 {
-    /// <summary>The Regulator in simple shapes, until the Clockwork gets its art. Reads the run and never changes it.</summary>
+    /// <summary>The Regulator: a clockwork owl, its clock, weights, pendulum and feathers. Reads the run and never changes it.</summary>
     public sealed class RegulatorView : MonoBehaviour
     {
         private const float FlashRate = 10f;
         private const float HourTurn = 40f; // degrees the hour hand moves between two meetings
-        private const float BodyLift = 1f; // the clock face sits in the lower half of the picture
+        private const float HurtTime = 0.1f;
         private const int PathDots = 9;
 
         [SerializeField] private ClimbTuning tuning;
@@ -26,10 +26,17 @@ namespace EmberHook
         [SerializeField] private SpriteRenderer warningPrefab;
 
         [Header("Looks")]
+        [SerializeField] private SpriteClip idle;
+        [SerializeField] private SpriteClip warn;
+        [SerializeField] private SpriteClip angry;
+        [SerializeField] private Sprite hurt;
         [SerializeField] private Sprite ringReady;
         [SerializeField] private Sprite ringNotNow;
 
         private SpritePool _weights, _feathers, _warnings;
+        private Boss _drawn;
+        private float _health;
+        private float _hurt;
 
         private void Awake()
         {
@@ -50,7 +57,7 @@ namespace EmberHook
             _warnings.Begin();
             if (here)
             {
-                DrawClock(boss);
+                DrawOwl(boss, run.Seconds);
                 foreach (Regulator.Weight weight in boss.Weights) _weights.Place(weight.Position);
                 foreach (Regulator.Feather feather in boss.Feathers)
                     _feathers.Place(feather.Position).transform.rotation = Quaternion.FromToRotation(Vector3.down, feather.Velocity);
@@ -60,11 +67,16 @@ namespace EmberHook
             _weights.End();
             _feathers.End();
             _warnings.End();
+            _drawn = boss;
         }
 
-        private void DrawClock(Regulator boss)
+        private void DrawOwl(Regulator boss, float seconds)
         {
-            body.transform.position = boss.Center + Vector2.up * BodyLift;
+            if (boss != _drawn) _health = boss.Health;
+            _hurt = boss.Health < _health ? HurtTime : _hurt - Time.deltaTime;
+            _health = boss.Health;
+            body.sprite = _hurt > 0f ? hurt : (boss.Warning ? warn : boss.Angry ? angry : idle).Loop(seconds);
+            body.transform.position = boss.Center;
             float hour = -HourTurn * boss.Meetings;
             hourHand.transform.SetPositionAndRotation(boss.Center, Quaternion.Euler(0f, 0f, hour));
             minuteHand.transform.SetPositionAndRotation(boss.Center, Quaternion.Euler(0f, 0f, hour - 360f * boss.HandGap));

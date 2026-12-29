@@ -4,7 +4,7 @@ using UnityEngine;
 namespace EmberHook
 {
     /// <summary>Lights the walls around the lantern, every lit brazier and the boss. The back wall passes slower than the side walls,
-    /// so each has its own map of bricks.</summary>
+    /// so each has its own map of bricks. The map also tells which floor's bricks to show.</summary>
     public sealed class WallLight : MonoBehaviour
     {
         private const int Columns = 24; // the side walls too, also on wide screens
@@ -20,6 +20,7 @@ namespace EmberHook
         private static readonly int ShiftId = Shader.PropertyToID("_BackWallShift");
 
         private readonly byte[] _levels = new byte[Columns * Rows * 2]; // back wall, then side walls
+        private readonly WallChange _change = new();
         private readonly List<Vector2> _braziers = new();
         private static readonly Vector2[] NoBraziers = { };
         private Texture2D _texture;
@@ -40,6 +41,12 @@ namespace EmberHook
 
         public void Dim(float seconds) => _dimmed = seconds;
 
+        /// <summary>A new run starts on this floor's bricks at once.</summary>
+        public void Begin(int look) => _change.Begin(look);
+
+        /// <summary>The floor whose wall shows at this height.</summary>
+        public int LookAt(float worldY) => _change.At(worldY);
+
         private void Awake()
         {
             _texture = new Texture2D(Columns, Rows * 2, TextureFormat.R8, false, true) { filterMode = FilterMode.Point };
@@ -49,10 +56,12 @@ namespace EmberHook
 
         private void OnDestroy() => Destroy(_texture);
 
+        /// <param name="look">The floor he is on.</param>
         /// <param name="boss">Its glow shows on the wall behind it. Null for none.</param>
         /// <param name="fighting">A boss fight makes every other light one step darker.</param>
-        public void Draw(Vector2 lantern, Heat heat, IReadOnlyList<Ledge> ledges, float cameraY, float halfHeight, Boss boss, bool fighting)
+        public void Draw(int look, Vector2 lantern, Heat heat, IReadOnlyList<Ledge> ledges, float cameraY, float halfHeight, Boss boss, bool fighting)
         {
+            _change.Step(look, cameraY + halfHeight, 2f * halfHeight, Time.deltaTime);
             if (heat != _heat)
             {
                 _from = Radii;
@@ -96,10 +105,14 @@ namespace EmberHook
                     if (BrickLight.OnRing(column + FirstColumn, row + firstRow, lanternPx, _ring)) level = 2;
                     if (boss != null && !boss.Beaten)
                         level = Mathf.Max(level, BrickLight.Level(column + FirstColumn, row + firstRow, bossPx, BossGlow, NoBraziers));
-                    _levels[(map * Rows + row) * Columns + column] = (byte)level;
+                    _levels[(map * Rows + row) * Columns + column] = (byte)(level + BrickLight.Versions * LookOf(column + FirstColumn, row + firstRow, shift));
                 }
             return firstRow;
         }
+
+        private int LookOf(int column, int row, float shift) => !_change.Changing
+            ? _change.Now
+            : _change.At(BrickLight.Center(column, row).y / PixelScreen.PixelsPerUnit + shift, BrickLight.Chance(column, row));
 
         /// <summary>The light on the back wall's bricks around a point, so a prop lights up with the wall behind it.</summary>
         public int LevelAt(Vector2 world)
@@ -112,7 +125,7 @@ namespace EmberHook
         {
             int column = Mathf.FloorToInt((x * PixelScreen.PixelsPerUnit + BrickLight.Shift(row)) / BrickLight.BrickWidth) - FirstColumn;
             row -= _firstRow;
-            return column < 0 || column >= Columns || row < 0 || row >= Rows ? 0 : _levels[row * Columns + column];
+            return column < 0 || column >= Columns || row < 0 || row >= Rows ? 0 : _levels[row * Columns + column] % BrickLight.Versions;
         }
     }
 }

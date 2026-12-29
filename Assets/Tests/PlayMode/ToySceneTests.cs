@@ -417,7 +417,7 @@ namespace EmberHook.Tests
         {
             var effects = Object.FindAnyObjectByType<EffectView>();
             var beaten = new[] { new Happening(RunEvent.BossBeaten, Vector2.zero) };
-            effects.Take(beaten);
+            effects.Take(beaten, "Stockpot");
             int most = 0;
             float shift = 0f;
             bool flashed = false;
@@ -434,7 +434,7 @@ namespace EmberHook.Tests
             Assert.IsTrue(flashed);
             Assert.AreEqual(0, effects.BitsFlying);
 
-            for (int i = 0; i < 12; i++) effects.Take(beaten);
+            for (int i = 0; i < 12; i++) effects.Take(beaten, "Overdue");
             for (float t = 0f; t < 0.5f; t += Time.deltaTime)
             {
                 yield return null;
@@ -443,7 +443,7 @@ namespace EmberHook.Tests
             effects.Clear();
 
             foreach (GameSwitch which in System.Enum.GetValues(typeof(GameSwitch))) GameSettings.Set(which, false);
-            effects.Take(new[] { new Happening(RunEvent.Hurt, Vector2.zero) });
+            effects.Take(new[] { new Happening(RunEvent.Hurt, Vector2.zero) }, null);
             for (float t = 0f; t < 0.4f; t += Time.deltaTime)
             {
                 yield return null;

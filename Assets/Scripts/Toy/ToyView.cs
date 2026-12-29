@@ -21,9 +21,10 @@ namespace EmberHook
         private const float FrameMoveTime = 0.05f;
         private const float TurnRate = 10f;
         private const int InFrontOfPlay = 34; // above the hero, below the front layer and the Blaze
-        private const float BurnFlashRate = 12f;
         private const float LedgeOutline = 2f / PixelScreen.PixelsPerUnit;
 
+        [SerializeField] private ClimbTuning tuning;
+        [SerializeField] private FloorLooks looks;
         [SerializeField] private Camera viewCamera;
         [SerializeField] private WallLight wallLight;
         [SerializeField] private Transform walls;
@@ -52,16 +53,18 @@ namespace EmberHook
 
         [Header("Looks")]
         [SerializeField] private EnemyLook[] enemyLooks;
-        [SerializeField] private Sprite[] ledges;
-        [SerializeField] private Color wood;
-        [SerializeField] private Color burning;
+        [Tooltip("Wood can burn, so it looks the same on every floor.")]
+        [SerializeField] private Sprite[] woodLedges;
+        [SerializeField] private SpriteClip burningLedge;
+        [SerializeField] private Sprite liftingGear;
         [Tooltip("While its ring sinks. A gear that lifts is brighter, because that is the moment to let go.")]
-        [SerializeField] private Color sinkingGear;
-        [SerializeField] private Color shutChest;
+        [SerializeField] private Sprite sinkingGear;
+        [SerializeField] private SpriteClip fireball;
         [SerializeField] private SpriteClip brazierDark;
         [SerializeField] private SpriteClip brazierLit;
         [SerializeField] private Sprite fallenLantern;
         [SerializeField] private Sprite treasure;
+        [SerializeField] private Sprite shutTreasure;
 
         private SpritePool _rings, _ledges, _braziers, _enemies, _shields, _warnings, _sparks, _coins, _prizes, _fireballs, _gears;
         private SpritePool[] _pools;
@@ -93,6 +96,7 @@ namespace EmberHook
             _framed = null;
             hero.Begin(run);
             blaze.Begin(run);
+            wallLight.Begin(looks.IndexOf(run.Floor.name));
             _cameraY = CameraGoal(run, run.Hero.Position.y);
         }
 
@@ -123,10 +127,10 @@ namespace EmberHook
             DrawEnemies(run);
             for (int i = 0; i < run.Lantern.Sparks.Count; i++) _sparks.Place(run.Lantern.Sparks[i].Position);
             for (int i = 0; i < run.Coins.Count; i++) _coins.Place(run.Coins[i].Position);
-            foreach (Fireball ball in run.Fireballs) _fireballs.Place(ball.Position);
+            foreach (Fireball ball in run.Fireballs) _fireballs.Place(ball.Position).sprite = fireball.Loop(run.Seconds);
             foreach (SpritePool pool in _pools) pool.End();
 
-            wallLight.Draw(lanternAt, run.Heat, run.Tower.Ledges, _cameraY, viewCamera.orthographicSize, run.Tower.Boss, run.Fight != null);
+            wallLight.Draw(looks.IndexOf(run.Floor.name), lanternAt, run.Heat, run.Tower.Ledges, _cameraY, viewCamera.orthographicSize, run.Tower.Boss, run.Fight != null);
             props.Draw(run.Seed, run.Seconds);
             DrawFrame(run.Hero);
             DrawRope(run.Hero, hero.Hand);
@@ -145,19 +149,16 @@ namespace EmberHook
                 if (target.Kind == TargetKind.Ring) _rings.Place(target.Position);
                 else if (target.Kind is TargetKind.Treasure or TargetKind.FallenLantern)
                 {
-                    SpriteRenderer prize = _prizes.Place(target.Position);
-                    prize.sprite = target.Kind == TargetKind.Treasure ? treasure : fallenLantern;
-                    prize.color = target.Hidden ? shutChest : Color.white;
+                    _prizes.Place(target.Position).sprite =
+                        target.Kind != TargetKind.Treasure ? fallenLantern : target.Hidden ? shutTreasure : treasure;
                 }
             }
             for (int i = 0; i < run.Tower.Ledges.Count; i++)
             {
                 Ledge ledge = run.Tower.Ledges[i];
                 SpriteRenderer drawn = _ledges.Place(ledge.Top);
-                drawn.sprite = ledges[Mathf.Abs(Mathf.RoundToInt(ledge.Top.y * 7f)) % ledges.Length];
+                drawn.sprite = LedgeAt(ledge, run.Seconds);
                 drawn.size = PixelScreen.Snap(new Vector2(ledge.HalfWidth * 2f + LedgeOutline, drawn.size.y));
-                bool flash = ledge.Burning && Mathf.Repeat(run.Seconds * BurnFlashRate, 2f) < 1f;
-                drawn.color = flash ? burning : ledge.Wooden ? wood : Color.white;
                 if (ledge.Brazier) _braziers.Place(ledge.Top).sprite = (ledge.Lit && !wallLight.Dimmed ? brazierLit : brazierDark).Loop(run.Seconds);
             }
             if (run.Heat < Heat.Bright) return;
@@ -166,11 +167,19 @@ namespace EmberHook
                 if (Vector2.Distance(run.Tower.HiddenCoins[i], lanternAt) <= inner) _coins.Place(run.Tower.HiddenCoins[i]);
         }
 
+        private Sprite LedgeAt(Ledge ledge, float seconds)
+        {
+            if (ledge.Burning) return burningLedge.Loop(seconds);
+            string floor = tuning.FloorAt(Mathf.Max(0f, ledge.Top.y * tuning.metersPerUnit)).name;
+            Sprite[] ledges = ledge.Wooden ? woodLedges : looks.floors[looks.IndexOf(floor)].ledges;
+            return ledges[Mathf.Abs(Mathf.RoundToInt(ledge.Top.y * 7f)) % ledges.Length];
+        }
+
         private void DrawGear(Gear gear)
         {
             SpriteRenderer drawn = _gears.Place(gear.Center);
             drawn.transform.rotation = Quaternion.Euler(0f, 0f, gear.Turn);
-            drawn.color = gear.Velocity.y > 0f ? Color.white : sinkingGear;
+            drawn.sprite = gear.Velocity.y > 0f ? liftingGear : sinkingGear;
         }
 
         private void DrawEnemies(ClimbRun run)

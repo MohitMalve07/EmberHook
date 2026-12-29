@@ -10,7 +10,6 @@ namespace EmberHook
         private const float LeverCableHeight = 1.5f;
         private const float WickIconHeight = 1.3125f;
         private const float ArcTime = 0.18f;
-        private const float GlowRate = 6f;
 
         [SerializeField] private ClimbTuning tuning;
         [SerializeField] private Camera viewCamera;
@@ -39,6 +38,10 @@ namespace EmberHook
         [SerializeField] private Sprite cable;
         [SerializeField] private Sprite lanePost;
         [SerializeField] private SpriteClip wickFlame;
+        [SerializeField] private SpriteClip wickGlow;
+        [SerializeField] private SpriteClip oil;
+        [SerializeField] private SpriteClip arc;
+        [SerializeField] private SpriteClip beam;
         [Tooltip("In the order of the Wick enum.")]
         [SerializeField] private Sprite[] wickIcons;
         [SerializeField] private Color plainName;
@@ -67,10 +70,10 @@ namespace EmberHook
             foreach (HookTarget door in run.Tower.SecretDoors)
                 if (door.Available) _doors.Place(door.Position);
             DrawWicks(run.Row, run.Wicks, run.Seconds);
-            foreach (OilDrop drop in run.Oil) _oil.Place(drop.Position);
+            foreach (OilDrop drop in run.Oil) _oil.Place(drop.Position).sprite = oil.Loop(run.Seconds);
             if (run.SinceArc < ArcTime)
-                for (int i = 1; i < run.Arc.Count; i++) Ray(_arcs, run.Arc[0], run.Arc[i]);
-            if (run.Lantern.Beaming) Ray(_beams, run.Lantern.BeamFrom, run.Lantern.BeamTo);
+                for (int i = 1; i < run.Arc.Count; i++) Ray(_arcs, arc.Loop(run.Seconds), run.Arc[0], run.Arc[i]);
+            if (run.Lantern.Beaming) Ray(_beams, beam.Loop(run.Seconds), run.Lantern.BeamFrom, run.Lantern.BeamTo);
             foreach (SpritePool pool in _pools) pool.End();
         }
 
@@ -106,7 +109,7 @@ namespace EmberHook
                 if (row == null) continue;
                 var at = new Vector2(WickRow.LaneX(lane, ShaftHalfWidth), row.Y);
                 bool fuses = burning.Completes(row.Wicks[lane]) != Fusion.None;
-                if (fuses && Mathf.Repeat(seconds * GlowRate, 2f) < 1.4f) _glows.Place(at + Vector2.up * WickIconHeight);
+                if (fuses) _glows.Place(at + Vector2.up * WickIconHeight).sprite = wickGlow.Loop(seconds);
                 wickNames[lane].color = fuses ? glowingName : plainName;
                 _wicks.Place(at).sprite = wickFlame.Loop(seconds + lane * 0.1f);
                 _icons.Place(at + Vector2.up * WickIconHeight).sprite = wickIcons[(int)row.Wicks[lane]];
@@ -121,9 +124,10 @@ namespace EmberHook
         private void Post(float x, float y) => Line(lanePost, new Vector2(x, y - 1f), new Vector2(x, y + 1f));
 
         /// <summary>At any angle. The picture is as wide as the line and is stretched along it.</summary>
-        private static void Ray(SpritePool pool, Vector2 from, Vector2 to)
+        private static void Ray(SpritePool pool, Sprite sprite, Vector2 from, Vector2 to)
         {
             SpriteRenderer ray = pool.Place((from + to) / 2f);
+            ray.sprite = sprite;
             ray.transform.rotation = Quaternion.FromToRotation(Vector3.up, to - from);
             ray.size = new Vector2(ray.size.x, Vector2.Distance(from, to));
         }

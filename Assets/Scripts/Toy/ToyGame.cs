@@ -241,7 +241,7 @@ namespace EmberHook
             else if (Shown == GameScreen.Climb && Time.unscaledTime - _endedAt >= ResultDelay) Show(GameScreen.Results);
             else if (Shown == GameScreen.Results && Time.unscaledTime - _endedAt >= PanelDelay) ScreenOf(GameScreen.Results).interactable = true;
 
-            effects.Take(_watcher.New); // first, because a brazier dims the room before it is drawn
+            effects.Take(_watcher.New, Run.Tower.Boss?.Name); // first, because a brazier dims the room before it is drawn
             view.Draw(Run, _unspent / ClimbRun.StepTime);
             kitchen.Draw(Run);
             stockpot.Draw(Run);

@@ -2094,32 +2094,6 @@
    "repeat": false
   },
   {
-   "file": "Tower/tower_kitchens_wall.png",
-   "fps": 0,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "border": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "repeat": false
-  },
-  {
-   "file": "Tower/tower_kitchens_side.png",
-   "fps": 0,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "border": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "repeat": false
-  },
-  {
    "file": "Tower/tower_kitchens_ledge_01.png",
    "fps": 0,
    "pivotX": 0.5,
@@ -2355,7 +2329,7 @@
   },
   {
    "file": "Tower/tower_kitchens_steam_01.png",
-   "fps": 5,
+   "fps": 1.14,
    "pivotX": 0.5,
    "pivotY": 0.5,
    "border": [
@@ -2368,7 +2342,7 @@
   },
   {
    "file": "Tower/tower_kitchens_steam_02.png",
-   "fps": 5,
+   "fps": 1.14,
    "pivotX": 0.5,
    "pivotY": 0.5,
    "border": [
@@ -2381,7 +2355,7 @@
   },
   {
    "file": "Tower/tower_kitchens_steam_03.png",
-   "fps": 5,
+   "fps": 1.14,
    "pivotX": 0.5,
    "pivotY": 0.5,
    "border": [
@@ -2394,7 +2368,7 @@
   },
   {
    "file": "Tower/tower_kitchens_steam_04.png",
-   "fps": 5,
+   "fps": 1.14,
    "pivotX": 0.5,
    "pivotY": 0.5,
    "border": [
@@ -2550,6 +2524,19 @@
   },
   {
    "file": "Pickups/pickup_treasure.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Pickups/pickup_treasure-shut.png",
    "fps": 0,
    "pivotX": 0.5,
    "pivotY": 0.5,
@@ -3264,6 +3251,214 @@
    "repeat": false
   },
   {
+   "file": "Effects/effect_boss_beaten-overdue_01.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-overdue_02.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-overdue_03.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-overdue_04.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-overdue_05.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-overdue_06.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-overdue_07.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-overdue_08.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-regulator_01.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-regulator_02.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-regulator_03.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-regulator_04.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-regulator_05.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-regulator_06.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-regulator_07.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_boss_beaten-regulator_08.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
    "file": "Effects/effect_bit_l0.png",
    "fps": 0,
    "pivotX": 0.5,
@@ -3394,6 +3589,58 @@
    "repeat": false
   },
   {
+   "file": "Effects/effect_bit_w4.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_bit_w6.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_bit_p3.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_bit_n3.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
    "file": "Effects/effect_flash_l0.png",
    "fps": 0,
    "pivotX": 0.5,
@@ -3418,6 +3665,84 @@
     0
    ],
    "repeat": true
+  },
+  {
+   "file": "Effects/effect_wick_arc_01.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_wick_arc_02.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_wick_beam_01.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_wick_beam_02.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_wick_oil_01.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Effects/effect_wick_oil_02.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
   },
   {
    "file": "Interface/ui_font_capitals.png",
@@ -3758,6 +4083,97 @@
    "repeat": false
   },
   {
+   "file": "Wicks/wick_hot-oil.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Wicks/wick_loose-change.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Wicks/wick_short-fuse.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Wicks/wick_magnet-tip.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Wicks/wick_slow-burn.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Wicks/wick_spring-coil.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Wicks/wick_glass-lamp.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
    "file": "Wicks/wick_flame_01.png",
    "fps": 6,
    "pivotX": 0.5,
@@ -3849,6 +4265,32 @@
    "repeat": false
   },
   {
+   "file": "Wicks/wick_glow_01.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Wicks/wick_glow_02.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
    "file": "Menu/menu_tower_dark.png",
    "fps": 0,
    "pivotX": 0.5,
@@ -3886,6 +4328,1436 @@
     0
    ],
    "repeat": true
+  },
+  {
+   "file": "Tower/tower_all_wall.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_all_side.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_ledge_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.9166666666666666,
+   "border": [
+    7,
+    0,
+    5,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_ledge_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.9166666666666666,
+   "border": [
+    7,
+    0,
+    5,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_ledge_03.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.9166666666666666,
+   "border": [
+    7,
+    0,
+    5,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_ledge-burning_01.png",
+   "fps": 12,
+   "pivotX": 0.5,
+   "pivotY": 0.9166666666666666,
+   "border": [
+    7,
+    0,
+    5,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_ledge-burning_02.png",
+   "fps": 12,
+   "pivotX": 0.5,
+   "pivotY": 0.9166666666666666,
+   "border": [
+    7,
+    0,
+    5,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_ledge_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.9166666666666666,
+   "border": [
+    7,
+    0,
+    5,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_ledge_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.9166666666666666,
+   "border": [
+    7,
+    0,
+    5,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_ledge_03.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.9166666666666666,
+   "border": [
+    7,
+    0,
+    5,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_bookcase_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_bookcase_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_bookcase_03.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_ladder_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_ladder_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_ladder_03.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_shelf_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_shelf_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_shelf_03.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_notes_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_notes_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_notes_03.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_gears_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_gears_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_gears_03.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_weights_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_weights_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_weights_03.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_pendulum_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_pendulum_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_pendulum_03.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_dial_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_dial_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_dial_03.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_chip_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_chip_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_chip_03.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_chip_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_chip_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_chip_03.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_page_01.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_page_02.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_page_03.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_page_04.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_dust_01.png",
+   "fps": 1.14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_dust_02.png",
+   "fps": 1.14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_dust_03.png",
+   "fps": 1.14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_dust_04.png",
+   "fps": 1.14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_library_front.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Tower/tower_clockwork_front.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_moth_idle_01.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_moth_idle_02.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_moth_idle_03.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_moth_idle_04.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_moth_warn_01.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_moth_warn_02.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_moth_hurled_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_imp_idle_01.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_imp_idle_02.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_imp_idle_03.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_imp_idle_04.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_imp_warn_01.png",
+   "fps": 8,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_imp_warn_02.png",
+   "fps": 8,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_imp_hurled_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_fireball_fly_01.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_fireball_fly_02.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_false_idle_01.png",
+   "fps": 1,
+   "pivotX": 0.5,
+   "pivotY": 0.46875,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_false_warn_01.png",
+   "fps": 1,
+   "pivotX": 0.5,
+   "pivotY": 0.46875,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Enemies/enemy_false_hurled_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.46875,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Pickups/pickup_wheel_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Pickups/pickup_wheel_02.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Topples/topple_bookcase.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Topples/topple_clockweight.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_idle_01.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.36666666666666664,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_idle_02.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.36666666666666664,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_idle_03.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.36666666666666664,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_idle_04.png",
+   "fps": 6,
+   "pivotX": 0.5,
+   "pivotY": 0.36666666666666664,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_warn_01.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.36666666666666664,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_warn_02.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.36666666666666664,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_angry_01.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.36666666666666664,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_angry_02.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.36666666666666664,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_hurt_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.36666666666666664,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_wing-left.png",
+   "fps": 0,
+   "pivotX": 0.94,
+   "pivotY": 0.5517241379310345,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_wing-right.png",
+   "fps": 0,
+   "pivotX": 0.06,
+   "pivotY": 0.5517241379310345,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_bookcase.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_dive_01.png",
+   "fps": 12,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_dive_02.png",
+   "fps": 12,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_page_01.png",
+   "fps": 8,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_page_02.png",
+   "fps": 8,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_page_03.png",
+   "fps": 8,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_page_04.png",
+   "fps": 8,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_storm_01.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_storm_02.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_storm_03.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_overdue_storm_04.png",
+   "fps": 14,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_idle_01.png",
+   "fps": 5,
+   "pivotX": 0.5,
+   "pivotY": 0.32978723404255317,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_idle_02.png",
+   "fps": 5,
+   "pivotX": 0.5,
+   "pivotY": 0.32978723404255317,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_idle_03.png",
+   "fps": 5,
+   "pivotX": 0.5,
+   "pivotY": 0.32978723404255317,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_idle_04.png",
+   "fps": 5,
+   "pivotX": 0.5,
+   "pivotY": 0.32978723404255317,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_warn_01.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.32978723404255317,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_warn_02.png",
+   "fps": 10,
+   "pivotX": 0.5,
+   "pivotY": 0.32978723404255317,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_angry_01.png",
+   "fps": 8,
+   "pivotX": 0.5,
+   "pivotY": 0.32978723404255317,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_angry_02.png",
+   "fps": 8,
+   "pivotX": 0.5,
+   "pivotY": 0.32978723404255317,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_hurt_01.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.32978723404255317,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_hand-hour.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_hand-minute.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_bob.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_rod.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_weight.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.40384615384615385,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Boss/boss_regulator_feather.png",
+   "fps": 0,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
   }
  ]
 }

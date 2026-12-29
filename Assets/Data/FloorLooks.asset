@@ -1,0 +1,120 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4b45de320954b74a9f4fcc83579b142, type: 3}
+  m_Name: FloorLooks
+  m_EditorClassIdentifier: EmberHook.Runtime::EmberHook.FloorLooks
+  floors:
+  - floor: The Kitchens
+    ledges:
+    - {fileID: 21300000, guid: bc298762f54f5c8468b2b402934d7cbd, type: 3}
+    - {fileID: 21300000, guid: 323ba381dd61ec24fb4231bc32acc45b, type: 3}
+    - {fileID: 21300000, guid: b65a7a8f1018add42895f47c9882c516, type: 3}
+    props:
+    - levels:
+      - {fileID: 21300000, guid: 33ca239e0b08c2b47921c736b1aa02c3, type: 3}
+      - {fileID: 21300000, guid: 20c1db00966a7a147bf2dcbc1b31de4b, type: 3}
+      - {fileID: 21300000, guid: f10eb9d41fa11a043bc3a3250104e685, type: 3}
+    - levels:
+      - {fileID: 21300000, guid: 52e85495d6526e74caed2fc4b056e480, type: 3}
+      - {fileID: 21300000, guid: 9f71af3228bc8d140a3aada0018dd65b, type: 3}
+      - {fileID: 21300000, guid: 6c7d3cb8b13f940449d135f4d7778b63, type: 3}
+    - levels:
+      - {fileID: 21300000, guid: 2b241d9c6e28fa846806b10de334bc57, type: 3}
+      - {fileID: 21300000, guid: 6ee4fd4ee67cefc42a1b8a19c30d8b35, type: 3}
+      - {fileID: 21300000, guid: a00faea09561b384881f1d31ab58a3b7, type: 3}
+    - levels:
+      - {fileID: 21300000, guid: 2b5925e5f74c82448b5007e5aec8b444, type: 3}
+      - {fileID: 21300000, guid: c8b2512e410bc9f47a2807fde77aa3c1, type: 3}
+      - {fileID: 21300000, guid: 0087747ccc51bbe41816f457a818b84a, type: 3}
+    chips:
+    - {fileID: 21300000, guid: 91fa298aa85c7e848a3e873b8a19d706, type: 3}
+    - {fileID: 21300000, guid: de224d338b0b36d418058036c7f6f991, type: 3}
+    - {fileID: 21300000, guid: b97a60e795da0d7419b4d99b82ff2d62, type: 3}
+    front: {fileID: 21300000, guid: ae5a41c46f423164f9fc91a74c1b21bf, type: 3}
+    drift:
+      frames:
+      - {fileID: 21300000, guid: 2a985ceacdd6eff4ca140618d9195f2d, type: 3}
+      - {fileID: 21300000, guid: 59711d8243fb5cc4d9c1c40c6653de5f, type: 3}
+      - {fileID: 21300000, guid: ff49fea2b8d6afd438df9a459e4038cf, type: 3}
+      - {fileID: 21300000, guid: 5921ba1fcd3c74f468c53285cdf7999c, type: 3}
+      fps: 1.14
+    driftBy: {x: 0, y: 2.5}
+  - floor: The Library
+    ledges:
+    - {fileID: 21300000, guid: bc298762f54f5c8468b2b402934d7cbd, type: 3}
+    - {fileID: 21300000, guid: 323ba381dd61ec24fb4231bc32acc45b, type: 3}
+    - {fileID: 21300000, guid: b65a7a8f1018add42895f47c9882c516, type: 3}
+    props:
+    - levels:
+      - {fileID: 21300000, guid: f2f3b2bf3c6c3174fb3ba60135c18d00, type: 3}
+      - {fileID: 21300000, guid: 7d48baf67fce0474f9cffedbd627162c, type: 3}
+      - {fileID: 21300000, guid: dc981066dea444c468674940c8a9a426, type: 3}
+    - levels:
+      - {fileID: 21300000, guid: 5309698633b34124581a2fccaa808ed3, type: 3}
+      - {fileID: 21300000, guid: 96c01c3f82bb3c349bccbbcdf8e0adbf, type: 3}
+      - {fileID: 21300000, guid: 39e409d0598800248b8dccabe71162e5, type: 3}
+    - levels:
+      - {fileID: 21300000, guid: 7f77f6b5eed888f4ea6570cd11df8084, type: 3}
+      - {fileID: 21300000, guid: 901803c88a16a634ea076da5a26b9c9b, type: 3}
+      - {fileID: 21300000, guid: 169d2ace53fdce242837a8b49f8c159a, type: 3}
+    - levels:
+      - {fileID: 21300000, guid: de223ac0e5b4b174bab867eb467dc62b, type: 3}
+      - {fileID: 21300000, guid: 737de208a7628314c8353bb700951d8a, type: 3}
+      - {fileID: 21300000, guid: 26aad0b08b9bab2479fc9da5c3a99659, type: 3}
+    chips:
+    - {fileID: 21300000, guid: 6cefdb0deaa251a459eb607920ef23fb, type: 3}
+    - {fileID: 21300000, guid: d521d2d4853f1f447b445181b5b31f9c, type: 3}
+    - {fileID: 21300000, guid: 3e222efe486b96b42b1d2d6db6b73bf4, type: 3}
+    front: {fileID: 21300000, guid: 77cde983304882040b84cf8a52ec31df, type: 3}
+    drift:
+      frames:
+      - {fileID: 21300000, guid: f4fd6f64f2fe07e41ad57b36892f56d5, type: 3}
+      - {fileID: 21300000, guid: 818d679d6981d5d42b5986ddc0e44237, type: 3}
+      - {fileID: 21300000, guid: 57dba082a023b6440bf445563b99e0c1, type: 3}
+      - {fileID: 21300000, guid: de961f46eeb68464e9f8519f1d98d52b, type: 3}
+      fps: 6
+    driftBy: {x: 1.5, y: -5}
+  - floor: The Clockwork
+    ledges:
+    - {fileID: 21300000, guid: f0b3a08b47a0db449b55e2999c1e05a2, type: 3}
+    - {fileID: 21300000, guid: 3a34b475231f27e4695fbeddffe1076d, type: 3}
+    - {fileID: 21300000, guid: e8fc69d515811cc47917ac3779d2fb17, type: 3}
+    props:
+    - levels:
+      - {fileID: 21300000, guid: 692af97cfa43fb742acecf8ac35392e5, type: 3}
+      - {fileID: 21300000, guid: 9c0a6e6e1a8d42245996966a84b1826f, type: 3}
+      - {fileID: 21300000, guid: 31cd903fac1e0ae40a25ef74fff3890e, type: 3}
+    - levels:
+      - {fileID: 21300000, guid: f56099ca16b17eb41b5bc6822a65fbf4, type: 3}
+      - {fileID: 21300000, guid: 4bff1987d94a2c3438ce420e4eb9bc66, type: 3}
+      - {fileID: 21300000, guid: 447feb008417a054987ce1fa494b4a16, type: 3}
+    - levels:
+      - {fileID: 21300000, guid: 0453e6470ce24cc4ebda67d8b517f5f8, type: 3}
+      - {fileID: 21300000, guid: e69acb9932f48594caaa11cffbb830f3, type: 3}
+      - {fileID: 21300000, guid: 930a3dcaf99d1154f9811e06ec87f21b, type: 3}
+    - levels:
+      - {fileID: 21300000, guid: ccd08510530ee9946be04ac61888e0fd, type: 3}
+      - {fileID: 21300000, guid: 390f99ed71f5ca945aa0242395c1db67, type: 3}
+      - {fileID: 21300000, guid: a582530c119590e449e929d3554568dc, type: 3}
+    chips:
+    - {fileID: 21300000, guid: 583b8ef826a4b3f4a8a40a3404c4ea84, type: 3}
+    - {fileID: 21300000, guid: d2ee8b3b209811943855f689e470a895, type: 3}
+    - {fileID: 21300000, guid: cb3627af9314aa7499baf51f23542e2d, type: 3}
+    front: {fileID: 21300000, guid: 0e46c184e90eee84cbb4ed6043a6a128, type: 3}
+    drift:
+      frames:
+      - {fileID: 21300000, guid: 46db057e76ebd6e4babafbe494e74878, type: 3}
+      - {fileID: 21300000, guid: 84979e32f8ef0004eb5b85dffddd9396, type: 3}
+      - {fileID: 21300000, guid: d610d8ce71c6ddf448ea4aba7bff8700, type: 3}
+      - {fileID: 21300000, guid: 6a784f957fb9608439d872ed642a21c3, type: 3}
+      fps: 1.14
+    driftBy: {x: 3, y: 0}

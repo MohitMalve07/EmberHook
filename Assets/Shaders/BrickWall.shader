@@ -1,11 +1,11 @@
 // The tower's walls. Each brick shows one of three painted versions: dark, lit, or lit with edges (Art Bible: Lantern Heat).
-// WallLight picks the version per brick, so light always moves in whole bricks and never blends.
+// The picture holds these three for every floor of the tower. WallLight picks floor and version per brick, so light always moves in whole bricks and never blends.
 Shader "EmberHook/BrickWall"
 {
     Properties
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
-        [NoScaleOffset] _Bricks ("Dark, lit and edged tiles, bottom to top", 2D) = "black" {}
+        [NoScaleOffset] _Bricks ("Dark, lit and edged tiles of each floor, bottom to top", 2D) = "black" {}
         [Toggle] _Side ("Side wall, moves with the tower", Float) = 0
     }
 

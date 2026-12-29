@@ -30,6 +30,8 @@ namespace EmberHook
         private struct Look
         {
             public RunEvent on;
+            [Tooltip("Only for this boss. Empty for all.")]
+            public string boss;
             public SpriteClip clip;
             [Tooltip("Sorting order of the drawing. The hero stays in front of most of them.")]
             public int order;
@@ -136,13 +138,14 @@ namespace EmberHook
             _shakeAge = 100f;
         }
 
-        public void Take(IReadOnlyList<Happening> happenings)
+        /// <param name="boss">The name of the boss that is there, or null.</param>
+        public void Take(IReadOnlyList<Happening> happenings, string boss)
         {
             for (int i = 0; i < happenings.Count; i++)
             {
                 Happening happening = happenings[i];
                 for (int look = 0; look < looks.Length; look++)
-                    if (looks[look].on == happening.What)
+                    if (looks[look].on == happening.What && (looks[look].boss == "" || looks[look].boss == boss))
                         _shown.Add(new Shown { Look = look, At = happening.At, Body = happening.Body, Age = -looks[look].delay });
 
                 if (happening.What != RunEvent.BrazierLit) continue;
