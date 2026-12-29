@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace EmberHook.Tests
 {
@@ -14,22 +13,11 @@ namespace EmberHook.Tests
         private static readonly Vector2 Half = new(0.3f, 0.55f);
         private ClimbTuning _tuning;
 
-        // The Library first, at the difficulty it has from 1,600 m on, because no quick test climbs that far.
         [SetUp]
-        public void PutTheLibraryFirst()
-        {
-            _tuning = Object.Instantiate(TestTuning.Load());
-            _tuning.rooms = Object.Instantiate(_tuning.rooms);
-            Array.Reverse(_tuning.rooms.floors);
-            _tuning.tierStartMeters = new[] { 0, 0, 400 };
-        }
+        public void PutTheLibraryFirst() => _tuning = TestTuning.WithFirst("The Library", 0, 0, 400);
 
         [TearDown]
-        public void Drop()
-        {
-            Object.DestroyImmediate(_tuning.rooms);
-            Object.DestroyImmediate(_tuning);
-        }
+        public void Drop() => TestTuning.Drop(_tuning);
 
         private ClimbRun PlayUntil(Func<ClimbRun, bool> done, Action<ClimbBot> set = null)
         {
@@ -53,7 +41,8 @@ namespace EmberHook.Tests
             ClimbTuning real = TestTuning.Load();
             Assert.AreEqual("The Kitchens", real.FloorAt(1599f).name);
             Assert.AreEqual("The Library", real.FloorAt(1600f).name);
-            Assert.AreEqual("The Kitchens", real.FloorAt(3200f).name, "finished floors repeat");
+            Assert.AreEqual("The Clockwork", real.FloorAt(3200f).name);
+            Assert.AreEqual("The Kitchens", real.FloorAt(4800f).name, "finished floors repeat");
             for (uint seed = 0; seed < 50; seed++)
             {
                 var tower = new Tower(seed, real);

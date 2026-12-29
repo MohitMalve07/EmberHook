@@ -12,6 +12,8 @@ namespace EmberHook
         public bool Gone { get; internal set; }
         /// <summary>Cannot be hooked right now: a secret door in the dark, or a covered part of a boss.</summary>
         public bool Hidden { get; internal set; }
+        /// <summary>Null for anything that hangs still.</summary>
+        public Gear Gear { get; internal set; }
         public bool Available => !Gone && !Hidden;
 
         public HookTarget(Vector2 position, TargetKind kind = TargetKind.Ring)

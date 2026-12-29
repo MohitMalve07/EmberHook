@@ -39,6 +39,7 @@ namespace EmberHook
 
         [Header("Copied as needed")]
         [SerializeField] private SpriteRenderer ringPrefab;
+        [SerializeField] private SpriteRenderer gearPrefab;
         [SerializeField] private SpriteRenderer ledgePrefab;
         [SerializeField] private SpriteRenderer brazierPrefab;
         [SerializeField] private SpriteRenderer enemyPrefab;
@@ -54,12 +55,14 @@ namespace EmberHook
         [SerializeField] private Sprite[] ledges;
         [SerializeField] private Color wood;
         [SerializeField] private Color burning;
+        [Tooltip("While its ring sinks. A gear that lifts is brighter, because that is the moment to let go.")]
+        [SerializeField] private Color sinkingGear;
         [SerializeField] private SpriteClip brazierDark;
         [SerializeField] private SpriteClip brazierLit;
         [SerializeField] private Sprite fallenLantern;
         [SerializeField] private Sprite treasure;
 
-        private SpritePool _rings, _ledges, _braziers, _enemies, _shields, _warnings, _sparks, _coins, _prizes, _fireballs;
+        private SpritePool _rings, _ledges, _braziers, _enemies, _shields, _warnings, _sparks, _coins, _prizes, _fireballs, _gears;
         private SpritePool[] _pools;
         private Vector2 _heroBefore;
         private HookTarget _framed;
@@ -79,7 +82,7 @@ namespace EmberHook
                 _rings = new SpritePool(ringPrefab), _ledges = new SpritePool(ledgePrefab), _braziers = new SpritePool(brazierPrefab),
                 _enemies = new SpritePool(enemyPrefab), _shields = new SpritePool(shieldPrefab), _warnings = new SpritePool(warningPrefab),
                 _sparks = new SpritePool(sparkPrefab), _coins = new SpritePool(coinPrefab), _prizes = new SpritePool(prizePrefab),
-                _fireballs = new SpritePool(fireballPrefab)
+                _fireballs = new SpritePool(fireballPrefab), _gears = new SpritePool(gearPrefab)
             };
         }
 
@@ -137,6 +140,7 @@ namespace EmberHook
             {
                 HookTarget target = run.Tower.Targets[i];
                 if (target.Gone) continue;
+                if (target.Gear != null) DrawGear(target.Gear);
                 if (target.Kind == TargetKind.Ring) _rings.Place(target.Position);
                 else if (target.Kind == TargetKind.Treasure) _prizes.Place(target.Position).sprite = treasure;
                 else if (target.Kind == TargetKind.FallenLantern) _prizes.Place(target.Position).sprite = fallenLantern;
@@ -157,6 +161,13 @@ namespace EmberHook
                 if (Vector2.Distance(run.Tower.HiddenCoins[i], lanternAt) <= inner) _coins.Place(run.Tower.HiddenCoins[i]);
         }
 
+        private void DrawGear(Gear gear)
+        {
+            SpriteRenderer drawn = _gears.Place(gear.Center);
+            drawn.transform.rotation = Quaternion.Euler(0f, 0f, gear.Turn);
+            drawn.color = gear.Velocity.y > 0f ? Color.white : sinkingGear;
+        }
+
         private void DrawEnemies(ClimbRun run)
         {
             for (int i = 0; i < run.Tower.Enemies.Count; i++)
@@ -164,7 +175,7 @@ namespace EmberHook
                 Enemy enemy = run.Tower.Enemies[i];
                 if (enemy.Gone) continue;
                 EnemyLook look = LookOf(enemy.Type);
-                PlaceEnemy((enemy.Warning ? look.warn : look.idle).Loop(run.Seconds), enemy.Position, 0f);
+                PlaceEnemy((enemy.Warning || enemy.Blinking ? look.warn : look.idle).Loop(run.Seconds), enemy.Position, 0f);
                 if (enemy.Shielded) _shields.Place(enemy.Position);
                 if (enemy.Warning) _warnings.Place(enemy.Position + Vector2.up * 1.2f);
             }

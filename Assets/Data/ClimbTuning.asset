@@ -115,6 +115,18 @@ MonoBehaviour:
   overdueDiveTime: 0.7
   overdueStormWarning: 0.9
   overdueStormTime: 1
+  gearRadius: 0.7
+  gearTurnTime: 2.2
+  regulatorHealth: 44
+  regulatorLineUpEvery: 4
+  regulatorOpenTime: 1.4
+  regulatorWeightWarning: 0.8
+  regulatorWeightEvery: 0.6
+  regulatorWeightSpeed: 14
+  regulatorSwingWarning: 0.8
+  regulatorSwingTime: 1.2
+  regulatorFeatherWarning: 0.7
+  regulatorFeatherSpeed: 8
   warningTime: 0.35
   mothSpeed: 2.2
   mothChaseSpeed: 3
@@ -126,6 +138,9 @@ MonoBehaviour:
   impRest: 0.5
   impWarning: 0.6
   fireballSpeed: 6
+  falseRingBlinkEvery: 1.5
+  falseRingBlinkTime: 0.35
+  falseRingHeard: 7
   rooms: {fileID: 11400000, guid: 8d7057f7d3541d446a9cf75423724c20, type: 2}
   openingRuns: 2
   tierStartMeters: 0000000020030000d0070000i

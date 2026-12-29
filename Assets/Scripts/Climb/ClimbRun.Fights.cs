@@ -133,6 +133,7 @@ namespace EmberHook
             {
                 Enemy enemy = Tower.Enemies[i];
                 if (enemy.Gone || enemy == _struck || !Touching(enemy)) continue;
+                if (enemy.Type == EnemyKind.FalseRing) continue; // only hooking it means a bite
                 if (enemy.Hookable && Hero.State != HookState.Ready) continue; // the rope carries the hero past
                 Hurt(enemy.Type.ToString());
                 if (Ended) return;

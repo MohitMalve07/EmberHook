@@ -44,6 +44,7 @@ namespace EmberHook
         private readonly List<Room> _choices = new();
         private readonly SeededRng _rng;
         private readonly ClimbTuning _tuning;
+        private float _clock;
         private float _nextRoomY = FirstRoomY;
         private float _nextBrazierY;
         private float _nextBossY;
@@ -107,9 +108,24 @@ namespace EmberHook
         /// <summary>For things that are not part of a room, such as a fallen lantern.</summary>
         public void AddTarget(HookTarget target) => _targets.Add(target);
 
-        public void AddRing(Vector2 position)
+        /// <summary>Moves everything that rides on a gear.</summary>
+        public void TurnGears(float dt)
         {
-            var ring = new HookTarget(position);
+            _clock += dt;
+            foreach (HookTarget target in _targets)
+                if (target.Gear != null) target.Position = target.Gear.Ride(_clock, _tuning);
+        }
+
+        private void PutOnGear(HookTarget target, int index)
+        {
+            target.Gear = new Gear(target.Position, index, _tuning);
+            target.Position = target.Gear.Ride(_clock, _tuning);
+        }
+
+        public void AddRing(Vector2 position) => AddRing(new HookTarget(position));
+
+        private void AddRing(HookTarget ring)
+        {
             _rings.Add(ring);
             _targets.Add(ring);
         }
@@ -167,7 +183,14 @@ namespace EmberHook
             bool wood = (FloorHere.rules & FloorRules.BurningLedges) != 0;
             _lastRoom = room;
             Vector2 At(Vector2 local) => new(mirror ? -local.x : local.x, local.y + _nextRoomY);
-            foreach (Vector2 ring in room.rings) AddRing(At(ring));
+            bool gears = (FloorHere.rules & FloorRules.GearRings) != 0;
+            int riders = 0;
+            foreach (Vector2 spot in room.rings)
+            {
+                var ring = new HookTarget(At(spot));
+                if (gears) PutOnGear(ring, riders++);
+                AddRing(ring);
+            }
             foreach (LedgeSpot spot in room.ledges)
             {
                 Vector2 top = At(spot.top);
@@ -180,6 +203,7 @@ namespace EmberHook
             foreach (EnemySpot spot in room.enemies)
             {
                 var enemy = new Enemy(spot.type, At(spot.at), tier, _rng.NextFloat(), _tuning);
+                if (gears && spot.type == EnemyKind.FalseRing) PutOnGear(enemy, riders++);
                 _enemies.Add(enemy);
                 if (enemy.Hookable) _targets.Add(enemy);
             }
@@ -204,7 +228,12 @@ namespace EmberHook
         {
             Room arena = FloorHere.arena;
             foreach (Vector2 ring in arena.rings) AddRing(ring + Vector2.up * _nextRoomY);
-            Boss = FloorHere.boss == BossKind.Overdue ? new Overdue(_nextRoomY, _tuning) : new Stockpot(_nextRoomY, _tuning);
+            Boss = FloorHere.boss switch
+            {
+                BossKind.Overdue => new Overdue(_nextRoomY, _tuning),
+                BossKind.Regulator => new Regulator(_nextRoomY, _tuning),
+                _ => new Stockpot(_nextRoomY, _tuning)
+            };
             _targets.AddRange(Boss.Targets);
             _nextRoomY += arena.height;
             _nextBossY += _tuning.floorMeters / _tuning.metersPerUnit;

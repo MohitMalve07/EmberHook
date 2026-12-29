@@ -3,7 +3,7 @@
 **Date:** 2026-12-29
 **Project:** EmberHook, Unity 6000.6.5f1, URP 2D
 **Sources of truth:** *Hook & Ember: game design document* and *Hook & Ember: art bible* (both Dec 28, 2026)
-**Status:** Phases 0 to 3 built and tested in the Editor, except the app icon and title lettering, which wait for the name check (D2). Phase 4 has begun: the Library plays in gray box. M0 and M1b need a real phone. Gates 1, 2 and 3 need people to play and were passed over without that, by the user's choice
+**Status:** Phases 0 to 3 built and tested in the Editor, except the app icon and title lettering, which wait for the name check (D2). Phase 4 has begun: the Library and the Clockwork play in gray box. M0 and M1b need a real phone. Gates 1, 2 and 3 need people to play and were passed over without that, by the user's choice
 
 Items marked **(proposed)** are not in the GDD or Art Bible and need approval.
 
@@ -431,7 +431,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 
 ### 4A. Content
 - **Library:** ledges burn away 1.2 s after landing; Page Moth, Bellows Imp; The Overdue. **Playable in gray box, see below.**
-- **Clockwork:** rings ride on gears; False Ring; The Regulator.
+- **Clockwork:** rings ride on gears; False Ring; The Regulator. **Playable in gray box, see below.**
 - Floor rules built as separate modifiers that can stack, because the Second Night needs two at once.
 - 7 more wicks, making 15, and the 4 fusions: Chain Lightning, Wrecking Ball, Gold Fishing, Lighthouse.
 - 16 more rooms, making 28: 6 for any floor, 4 Library, 4 Clockwork, 2 special.
@@ -456,6 +456,27 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **To confirm:** braziers are stone and never burn; The Overdue still dives with one wing pinned (else he pins it so fast that the dive is hardly ever seen); the boss and imp numbers above.
 - **Not there yet:** Library walls, props, final art, own sounds and music. It still shows Kitchens walls and plays Kitchens songs, and all warnings, of moths, imps and The Overdue, borrow the Stockpot's three sounds.
 - **Checks:** 168 EditMode and 14 PlayMode tests. Two real-time runs with a made-up tilt sensor had no errors: one beat an early Overdue (12 flames) in 22 s, one climbed through a shortened Kitchens and Library with imp shots, both warning sounds and falling bookcases. Bots never stay on a ledge long enough to burn, so only a test covers that. **Not checked:** a phone, and people.
+
+**The Clockwork, in gray box** (29 December 2026)
+
+- **Where:** 3,200 to 4,800 m. Then the Kitchens come again (D3). Kitchens and Library did not change: 200 towers up to 3,180 m and 60 whole bot runs are the same as before.
+- **Gears:** every ring in a Clockwork room, shared rooms too, circles 0.7 units around its spot in 2.2 s. All rise together, so there is one beat to learn, and a gear is brighter while it rises. A clean catch or a swing let go adds the ring's speed, up to 2 units/s. A plain arrival adds nothing.
+- **False Ring:** 1 health, always shows teeth, rides a gear like the others, shuts its eye for 0.35 s every 1.5 s with a soft click nearby. Hooking it costs a flame and the pot, pays nothing, and it is gone. A well-timed bite gives no speed and no chain. Touching it does nothing.
+- **4 rooms:** Gear Stair, Liar's Row, Counterweight (with a clock weight to pull down) and Pendulum Works. 20 of the 28 rooms exist now. The room tests check every join, and the way into and out of the arena, on turning gears.
+- **The Regulator** at 4,300 m, 44 health, 80 coins. Its hands meet every 4 s. The gear in its chest can be hooked for 1.4 s around that, and stays open while he is on the rope. Its attacks: three weights, lane by lane, with 1, 2 and 3 marks for the order (0.8 s warning); a pendulum at his height (0.8 s); and below 45% health three feathers aimed at him (0.7 s).
+
+| Bot | Clockwork first, at its real difficulty | False Ring bites per 1,000 m |
+|---|---|---|
+| Plain | 499 m median, 2% reach the boss | 0.9 |
+| Skilled, sees the blink | 935 m median, 30% reach the boss, 3% win | 0.1 |
+| Skilled, does not look | 520 m median, 4% reach the boss | 1.1 |
+
+- **Boss time:** medians of 19 to 25 s. Won in 240 of 240 fights with 50 flames. It hits the bots 1 to 3 times a fight.
+- **Almost nobody gets there yet.** In normal play from the ground, the best of the 400 bot runs reached 4,398 m. The earlier floors were not retuned.
+- **To confirm:** a sinking ring never slows him; arena rings hang still; the gear and boss numbers above.
+- **Open question, sparks:** a False Ring has 1 health, so the lantern's own sparks burn about half of them (47 to 54% for bots that keep moving) while they are still above him. Those never test his attention. Sparks could pass through them as they pass real rings.
+- **Not there yet:** Clockwork walls, props, final art, own sounds and music. It shows Kitchens walls and plays Kitchens songs, and warnings borrow old sounds. On short 16:9 screens the health bar and notes cover the owl's eyes, but not its clock.
+- **Checks:** 184 EditMode and 14 PlayMode tests. Real-time runs with a made-up tilt sensor climbed through real Clockwork rooms and beat an early Regulator twice (21 s at 48 health, 29 s at 44) with no errors. **Not checked:** a phone, and people.
 
 ### 4B. Progression and economy
 - 5 lanterns: Tallow, Fan, Firework, Prism, Lighthouse. Borrowed lanterns in rooms.
@@ -527,7 +548,7 @@ None of these block Phase 0 or Phase 1.
 | D2 | Is the name free to use? | Phase 3 | Do the trademark check before the title art and icon |
 | D3 | What happens above the last finished floor? | Phase 3 | Repeat finished floors at the harder tier until the next one exists. **Built this way, not yet confirmed** |
 | D4 | Which 8 wicks go in the slice, and what is behind secret doors? | Phase 3 | **Decided:** Long Rope, Double Knot, Wildfire, Twin Flame, Bowling Ball, Bad Taste, Spare Candle, Warm Heart. A secret door pays 25 coins |
-| D5 | Boss attack patterns | Phase 3 for the Stockpot, Phase 4 for the rest | **Decided for the Stockpot:** Soup Lob and Arm Slam, then Boil Over below 45% health. **Decided for The Overdue:** loose pages and a dive, then a page storm below 45% |
+| D5 | Boss attack patterns | Phase 3 for the Stockpot, Phase 4 for the rest | **Decided for The Regulator:** falling weights and a pendulum, then three feathers below 45% health. **Decided for the Stockpot:** Soup Lob and Arm Slam, then Boil Over below 45% health. **Decided for The Overdue:** loose pages and a dive, then a page storm below 45% |
 | D6 | Fish Audio's role and plan | Phase 3 | Its public API lists no music or sound effect endpoint, and Hell Fall's notes say the free plan is non-commercial. Use it only for creature voices on a paid plan, or not at all. 3D did not need it |
 | D7 | How often do wick choices appear? | Phase 4 | The pacing chart shows one per floor. A typical skilled run (2,280 m) sees only two, so fusions would be rare. Favour the matching half in the second offer |
 | D8 | Middle upgrade levels, mastery and starting wick prices | Phase 4 | Set them from Phase 3 income data |

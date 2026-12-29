@@ -108,8 +108,13 @@ namespace EmberHook
                     player.Play(SoundId.WarningSoup + happening.Count - 1);
                     break;
                 case RunEvent.EnemyWarning:
-                    // shortcut: borrowed from the Stockpot, give each enemy its own squeak with the Library's sounds
-                    player.Play(happening.Count == (int)EnemyKind.PageMoth ? SoundId.WarningSoup : SoundId.WarningArm, SqueakPitch);
+                    // shortcut: borrowed sounds, give each enemy its own with its floor's art and audio
+                    player.Play((EnemyKind)happening.Count switch
+                    {
+                        EnemyKind.PageMoth => SoundId.WarningSoup,
+                        EnemyKind.FalseRing => SoundId.Step, // a quiet click
+                        _ => SoundId.WarningArm
+                    }, SqueakPitch);
                     break;
                 case RunEvent.Coin:
                     _streak = _sinceCoin < StreakTime ? _streak + 1 : 0;

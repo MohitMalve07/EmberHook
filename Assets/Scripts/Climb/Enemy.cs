@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace EmberHook
 {
-    public enum EnemyKind { SootSprite, ShieldGuard, PageMoth, Thornball, BellowsImp }
+    public enum EnemyKind { SootSprite, ShieldGuard, PageMoth, Thornball, BellowsImp, FalseRing }
 
     public sealed class Enemy : HookTarget
     {
@@ -24,6 +24,8 @@ namespace EmberHook
         /// <summary>True for the one step in which a Bellows Imp shoots.</summary>
         public bool Fires { get; private set; }
         public bool Chasing { get; private set; }
+        /// <summary>A False Ring shuts its eye. Together with its teeth, this is how to tell.</summary>
+        public bool Blinking { get; private set; }
         public float SinceHooked { get; private set; } = float.MaxValue;
         /// <summary>The rope is on it. Nothing else may defeat it before the hero arrives.</summary>
         public bool Claimed { get; set; }
@@ -40,11 +42,12 @@ namespace EmberHook
             _direction = phase < 0.5f ? -1f : 1f;
             Type = type;
             Shielded = type == EnemyKind.ShieldGuard;
-            Radius = type == EnemyKind.Thornball ? 0.8f : 0.6f;
+            Radius = type == EnemyKind.Thornball ? 0.8f : type == EnemyKind.FalseRing ? 0.5f : 0.6f;
             Health = type switch
             {
                 EnemyKind.ShieldGuard => 5 + Mathf.Min(tier, 2),
                 EnemyKind.BellowsImp => 3 + tier / 2,
+                EnemyKind.FalseRing => 1,
                 _ => 2 + Mathf.Min(tier, 1)
             };
             _time = phase * (type == EnemyKind.Thornball ? tuning.thornSwingTime : 2f);
@@ -68,6 +71,14 @@ namespace EmberHook
             else if (Type == EnemyKind.PageMoth) StepMoth(hero, sees ? heat : Heat.Cold, dt);
             else if (Type == EnemyKind.BellowsImp) StepImp(hero, sees, dt);
             WarnsNow = Warning && !warned;
+            if (Type == EnemyKind.FalseRing) Blink(hero, sees);
+        }
+
+        private void Blink(Vector2 hero, bool sees)
+        {
+            bool before = Blinking;
+            Blinking = Mathf.Repeat(_time, _tuning.falseRingBlinkEvery) < _tuning.falseRingBlinkTime;
+            WarnsNow = Blinking && !before && sees && Vector2.Distance(hero, Position) <= _tuning.falseRingHeard;
         }
 
         /// <summary>Rests, swells, fires, and starts over. Out of sight or on the rope it loses its breath.</summary>

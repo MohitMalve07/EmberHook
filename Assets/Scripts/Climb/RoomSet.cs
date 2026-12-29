@@ -52,9 +52,9 @@ namespace EmberHook
 
     /// <summary>What a floor changes. Rules add up, because the Second Night needs two at once.</summary>
     [Flags]
-    public enum FloorRules { None = 0, BurningLedges = 1 }
+    public enum FloorRules { None = 0, BurningLedges = 1, GearRings = 2 }
 
-    public enum BossKind { Stockpot, Overdue }
+    public enum BossKind { Stockpot, Overdue, Regulator }
 
     [Serializable]
     public sealed class Floor

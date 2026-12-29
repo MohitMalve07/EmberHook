@@ -164,6 +164,25 @@ namespace EmberHook
         public float overdueStormWarning = 0.9f;
         public float overdueStormTime = 1f;
 
+        [Header("The Clockwork")]
+        [Tooltip("Rings ride this far from the middle of their gear. RoomTests shows how far it may grow.")]
+        public float gearRadius = 0.7f;
+        public float gearTurnTime = 2.2f;
+
+        [Header("The Regulator")]
+        public float regulatorHealth = 44f;
+        [Tooltip("The hands of the clock meet this often.")]
+        public float regulatorLineUpEvery = 4f;
+        [Tooltip("The gear in its chest is open this long, half before and half after the hands meet.")]
+        public float regulatorOpenTime = 1.4f;
+        public float regulatorWeightWarning = 0.8f;
+        public float regulatorWeightEvery = 0.6f;
+        public float regulatorWeightSpeed = 14f;
+        public float regulatorSwingWarning = 0.8f;
+        public float regulatorSwingTime = 1.2f;
+        public float regulatorFeatherWarning = 0.7f;
+        public float regulatorFeatherSpeed = 8f;
+
         [Header("Enemies")]
         public float warningTime = 0.35f;
         public float mothSpeed = 2.2f;
@@ -178,6 +197,11 @@ namespace EmberHook
         [Tooltip("The bellows swells this long before it fires.")]
         public float impWarning = 0.6f;
         public float fireballSpeed = 6f;
+        public float falseRingBlinkEvery = 1.5f;
+        [Tooltip("How long each blink lasts.")]
+        public float falseRingBlinkTime = 0.35f;
+        [Tooltip("The blink is heard from this near.")]
+        public float falseRingHeard = 7f;
 
         [Header("Tower")]
         public RoomSet rooms;

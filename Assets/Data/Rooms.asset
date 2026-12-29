@@ -561,6 +561,132 @@ MonoBehaviour:
       hiddenCoins: []
       topples: []
       secretDoors: []
+  - name: The Clockwork
+    rules: 2
+    rooms:
+    - name: Gear Stair
+      tier: 1
+      height: 13
+      rings:
+      - {x: 0, y: 1.5}
+      - {x: -2.4, y: 4.6}
+      - {x: 2.2, y: 7}
+      - {x: -1.6, y: 9.6}
+      - {x: 1, y: 12}
+      ledges:
+      - top: {x: 3, y: 4}
+        halfWidth: 1.1
+        brazier: 0
+      enemies:
+      - type: 5
+        at: {x: -2.6, y: 7.6}
+      - type: 0
+        at: {x: 0.2, y: 5.4}
+      hiddenCoins:
+      - {x: -3.6, y: 11}
+      - {x: -3.6, y: 11.7}
+      topples: []
+      secretDoors: []
+    - name: Liar's Row
+      tier: 2
+      height: 14
+      rings:
+      - {x: -1, y: 1.5}
+      - {x: 2.4, y: 4.6}
+      - {x: 2.2, y: 8.4}
+      - {x: -2, y: 9.6}
+      - {x: 0.4, y: 12.4}
+      ledges:
+      - top: {x: -3, y: 6.6}
+        halfWidth: 1
+        brazier: 0
+      enemies:
+      - type: 5
+        at: {x: -1.2, y: 4.6}
+      - type: 5
+        at: {x: 0.2, y: 7.6}
+      - type: 1
+        at: {x: -3, y: 7.6}
+      hiddenCoins:
+      - {x: 3.6, y: 11}
+      - {x: 3.6, y: 11.7}
+      topples: []
+      secretDoors:
+      - {x: -3.7, y: 12}
+    - name: Counterweight
+      tier: 2
+      height: 15
+      rings:
+      - {x: 0, y: 1.5}
+      - {x: -2.8, y: 4.6}
+      - {x: -3, y: 9.8}
+      - {x: 3, y: 9.6}
+      - {x: 0, y: 13.4}
+      ledges:
+      - top: {x: 2.3, y: 3.8}
+        halfWidth: 1.2
+        brazier: 0
+      enemies:
+      - type: 1
+        at: {x: 2.3, y: 4.8}
+      - type: 0
+        at: {x: 0.6, y: 6.8}
+      - type: 0
+        at: {x: 2.5, y: 7.2}
+      - type: 5
+        at: {x: -0.6, y: 10.6}
+      hiddenCoins: []
+      topples:
+      - type: 4
+        bolt: {x: -3, y: 7.2}
+        body: {x: 1.5, y: 11.8}
+        halfWidth: 2
+      secretDoors: []
+    - name: Pendulum Works
+      tier: 2
+      height: 14
+      rings:
+      - {x: 1, y: 1.5}
+      - {x: -2.4, y: 4.4}
+      - {x: 2.4, y: 6.4}
+      - {x: -2, y: 9.2}
+      - {x: 1.2, y: 12.2}
+      ledges:
+      - top: {x: -3, y: 6.8}
+        halfWidth: 1
+        brazier: 0
+      enemies:
+      - type: 3
+        at: {x: 0, y: 7.4}
+      - type: 5
+        at: {x: 2.4, y: 10}
+      - type: 0
+        at: {x: -0.6, y: 11}
+      hiddenCoins:
+      - {x: 3.6, y: 4}
+      - {x: 3.6, y: 4.7}
+      topples: []
+      secretDoors:
+      - {x: 3.7, y: 8.4}
+    boss: 2
+    bossCoins: 80
+    arena:
+      name: Regulator Arena
+      tier: -1
+      height: 19
+      rings:
+      - {x: 0, y: 1.5}
+      - {x: -2.8, y: 4.8}
+      - {x: 2.8, y: 4.8}
+      - {x: -3.3, y: 8.2}
+      - {x: 3.3, y: 8.2}
+      - {x: -3.3, y: 11.5}
+      - {x: 3.3, y: 11.5}
+      ledges: []
+      enemies: []
+      hiddenCoins: []
+      topples: []
+      secretDoors: []
   opening:
   - First Rings
   - Sleepy Sprite

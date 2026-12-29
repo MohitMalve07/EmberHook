@@ -17,15 +17,17 @@ namespace EmberHook.Tests
 
         private sealed class Layout
         {
-            public readonly List<Vector2> Rings = new();
+            public readonly List<(Vector2 spot, int gear)> Rings = new();
             public readonly List<Vector2> Stands = new();
             public readonly List<Vector2> Thorns = new();
         }
 
-        private void Add(Layout layout, Room room, bool mirror, float y)
+        private const int Still = -1;
+
+        private void Add(Layout layout, Room room, bool mirror, float y, bool gears = false)
         {
             Vector2 Place(Vector2 p) => new(mirror ? -p.x : p.x, p.y + y);
-            layout.Rings.AddRange(room.rings.Select(Place));
+            layout.Rings.AddRange(room.rings.Select((r, i) => (Place(r), gears ? i : Still)));
             foreach (LedgeSpot ledge in room.ledges)
                 foreach (float end in new[] { -ledge.halfWidth, ledge.halfWidth })
                     layout.Stands.Add(Place(ledge.top + new Vector2(end, _tuning.heroHalfHeight)));
@@ -35,46 +37,77 @@ namespace EmberHook.Tests
             layout.Thorns.AddRange(room.enemies.Where(e => e.type == EnemyKind.Thornball).Select(e => Place(e.at)));
         }
 
-        /// <summary>Checks everything below the height. Above it, the next room has not been placed yet.</summary>
+        /// <summary>
+        /// Checks everything below the height. Above it, the next room has not been placed yet.
+        /// Where gears turn, a ring may drift out of reach for a moment. From a ledge he waits. From a ring the launch carries him 2 units up, so it counts from 1 unit up.
+        /// </summary>
         private void Check(Layout layout, float below, string where)
         {
-            foreach (Vector2 from in layout.Rings.Concat(layout.Stands).Where(p => p.y < below))
+            int turns = layout.Rings.Any(r => r.gear != Still) ? 12 : 1;
+            const int moments = 32;
+            var open = new int[layout.Rings.Count + layout.Stands.Count];
+            var ways = new int[open.Length];
+            var rings = new Vector2[layout.Rings.Count];
+            for (int turn = 0; turn < turns; turn++)
             {
-                List<Vector2> next = layout.Rings.Where(r => r.y > from.y + 0.1f && Vector2.Distance(r, from) <= _tuning.hookReach).ToList();
-                Assert.IsNotEmpty(next, $"{where}: no higher ring in reach from {from}");
-
-                const int moments = 32;
-                int open = 0;
-                for (int i = 0; i < moments; i++)
+                float clock = _tuning.gearTurnTime * turn / turns;
+                for (int i = 0; i < rings.Length; i++)
+                    rings[i] = layout.Rings[i].gear == Still ? layout.Rings[i].spot : Gear.At(layout.Rings[i].spot, layout.Rings[i].gear, clock, _tuning);
+                for (int i = 0; i < open.Length; i++)
                 {
-                    float time = _tuning.thornSwingTime * i / moments;
-                    if (next.Any(r => !layout.Thorns.Any(t => Tower.Blocks(Enemy.ThornAt(t, time, _tuning), 0.8f, from, r)))) open++;
+                    bool ring = i < rings.Length;
+                    Vector2 from = ring ? rings[i] : layout.Stands[i - rings.Length];
+                    if ((ring ? layout.Rings[i].spot : from).y >= below)
+                    {
+                        ways[i] = open[i] = int.MaxValue / 2;
+                        continue;
+                    }
+                    if (ring && layout.Rings[i].gear != Still) from.y += 1f;
+                    Vector2[] next = rings.Where((r, k) => k != i && r.y > from.y + 0.1f && Vector2.Distance(r, from) <= _tuning.hookReach).ToArray();
+                    if (next.Length > 0) ways[i]++;
+                    else if (ring) Assert.Fail($"{where}: no higher ring in reach from {from}");
+                    if (layout.Thorns.Count == 0)
+                    {
+                        open[i] += next.Length > 0 ? moments : 0;
+                        continue;
+                    }
+                    for (int m = 0; m < moments; m++)
+                    {
+                        float time = _tuning.thornSwingTime * m / moments;
+                        if (next.Any(r => !layout.Thorns.Any(t => Tower.Blocks(Enemy.ThornAt(t, time, _tuning), 0.8f, from, r)))) open[i]++;
+                    }
                 }
-                Assert.GreaterOrEqual(open, moments / 2, $"{where}: a Thornball blocks every way up from {from} for most of its swing");
+            }
+            for (int i = 0; i < open.Length; i++)
+            {
+                Assert.GreaterOrEqual(ways[i], (turns + 1) / 2, $"{where}: no higher ring in reach from place {i} for most of a turn");
+                Assert.GreaterOrEqual(open[i], turns * moments / 2, $"{where}: a Thornball blocks every way up from place {i} for most of its swing");
             }
         }
+
+        private IEnumerable<(Room room, bool gears)> OnEveryFloor() => _tuning.rooms.floors.SelectMany(floor =>
+            _tuning.rooms.rooms.Concat(floor.rooms).Where(r => r.tier >= 0).Select(r => (r, (floor.rules & FloorRules.GearRings) != 0))).Distinct();
 
         [Test]
         public void EveryJoinInEveryMirrorHasAWayUp()
         {
-            int joins = 0;
-            foreach (Room lower in Rooms)
-                foreach (Room upper in Rooms)
+            (Room room, bool gears)[] all = OnEveryFloor().ToArray();
+            Assert.AreEqual(8 * 2 + 4 * 3, all.Length, "shared rooms count twice, still and on gears");
+            foreach ((Room lower, bool lowerGears) in all)
+                foreach ((Room upper, bool upperGears) in all)
                     for (int mirrors = 0; mirrors < 4; mirrors++)
                     {
                         var layout = new Layout();
-                        Add(layout, lower, (mirrors & 1) != 0, 0f);
-                        Add(layout, upper, (mirrors & 2) != 0, lower.height);
-                        Check(layout, lower.height, $"{lower.name} under {upper.name}, mirrors {mirrors}");
-                        joins++;
+                        Add(layout, lower, (mirrors & 1) != 0, 0f, lowerGears);
+                        Add(layout, upper, (mirrors & 2) != 0, lower.height, upperGears);
+                        Check(layout, lower.height, $"{lower.name}{(lowerGears ? " on gears" : "")} under {upper.name}{(upperGears ? " on gears" : "")}, mirrors {mirrors}");
                     }
-            Assert.AreEqual(Rooms.Length * Rooms.Length * 4, joins);
         }
 
         [Test]
         public void RoomsAreWellFormed()
         {
-            Assert.AreEqual(16, Rooms.Length);
+            Assert.AreEqual(20, Rooms.Length);
             float limit = _tuning.shaftHalfWidth;
             foreach (Room room in Rooms)
             {
@@ -105,15 +138,14 @@ namespace EmberHook.Tests
             for (uint seed = 0; seed < 1000; seed++)
             {
                 var tower = new Tower(seed, _tuning);
-                BuildPastBosses(tower, 700f); // 2,800 m reaches the hardest tier
-                var layout = new Layout();
-                layout.Rings.AddRange(tower.Rings.Select(r => r.Position));
+                BuildPastBosses(tower, 1250f); // 5,000 m: all three floors and the start of the next round
+                var froms = new List<Vector2>(tower.Rings.Select(r => r.Position + (r.Gear != null ? Vector2.up : Vector2.zero)));
                 foreach (Ledge ledge in tower.Ledges.Skip(1)) // the opening floor is as wide as the shaft
                 {
-                    layout.Stands.Add(ledge.Top + new Vector2(-ledge.HalfWidth, _tuning.heroHalfHeight));
-                    layout.Stands.Add(ledge.Top + new Vector2(ledge.HalfWidth, _tuning.heroHalfHeight));
+                    froms.Add(ledge.Top + new Vector2(-ledge.HalfWidth, _tuning.heroHalfHeight));
+                    froms.Add(ledge.Top + new Vector2(ledge.HalfWidth, _tuning.heroHalfHeight));
                 }
-                foreach (Vector2 from in layout.Rings.Concat(layout.Stands).Where(p => p.y < 690f))
+                foreach (Vector2 from in froms.Where(p => p.y < 1240f))
                     Assert.IsTrue(HasHigherRing(tower, from), $"seed {seed}: stuck at {from}");
 
                 float[] braziers = tower.Ledges.Where(l => l.Brazier).Select(l => l.Top.y * _tuning.metersPerUnit).ToArray();
@@ -200,8 +232,33 @@ namespace EmberHook.Tests
                 tower.AddRing(boss.WayOut);
                 BuildPastBosses(tower, 750f);
                 Assert.IsInstanceOf<Overdue>(tower.Boss);
-                foreach (HookTarget ring in tower.Rings.Where(r => r.Position.y < 735f))
-                    Assert.IsTrue(HasHigherRing(tower, ring.Position), $"seed {seed}: no way out of an arena from {ring.Position}");
+                BuildPastBosses(tower, 1150f);
+                Assert.IsInstanceOf<Regulator>(tower.Boss);
+                foreach (HookTarget ring in tower.Rings.Where(r => r.Position.y < 1135f))
+                    Assert.IsTrue(HasHigherRing(tower, ring.Position + (ring.Gear != null ? Vector2.up : Vector2.zero)), $"seed {seed}: no way out of an arena from {ring.Position}");
+            }
+        }
+
+        [Test]
+        public void TurningGearsLeaveAWayIntoAndOutOfTheArena()
+        {
+            const int moments = 8;
+            for (uint seed = 0; seed < 100; seed++)
+            {
+                var tower = new Tower(seed, _tuning);
+                BuildPastBosses(tower, 1150f);
+                float arena = tower.Boss.Bottom;
+                HookTarget[] near = tower.Rings.Where(r => r.Position.y > arena - 12f && r.Position.y < arena + 28f).ToArray();
+                Assert.IsTrue(near.Any(r => r.Gear != null) && near.Any(r => r.Gear == null));
+                var ways = new int[near.Length];
+                for (int m = 0; m < moments; m++)
+                {
+                    for (int i = 0; i < near.Length; i++)
+                        if (HasHigherRing(tower, near[i].Position + (near[i].Gear != null ? Vector2.up : Vector2.zero))) ways[i]++;
+                    tower.TurnGears(_tuning.gearTurnTime / moments);
+                }
+                for (int i = 0; i < near.Length; i++)
+                    Assert.GreaterOrEqual(ways[i], moments / 2, $"seed {seed}: stuck {near[i].Position.y - arena} units from the arena's floor");
             }
         }
 

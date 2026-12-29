@@ -28,6 +28,7 @@ namespace EmberHook
         [SerializeField] private KitchenView kitchen;
         [SerializeField] private StockpotView stockpot;
         [SerializeField] private OverdueView overdue;
+        [SerializeField] private RegulatorView regulator;
         [SerializeField] private Image hookButton;
         [SerializeField] private Sprite hookUp;
         [SerializeField] private Sprite hookDown;
@@ -245,6 +246,7 @@ namespace EmberHook
             kitchen.Draw(Run);
             stockpot.Draw(Run);
             overdue.Draw(Run);
+            regulator.Draw(Run);
             hud.Draw(Run);
             sounds.Draw(Run, _watcher.New);
             effects.Draw(view.HeroAt, Run.Blaze.Y);

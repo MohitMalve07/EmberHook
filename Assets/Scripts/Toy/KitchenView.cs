@@ -29,6 +29,7 @@ namespace EmberHook
         [SerializeField] private Sprite panRack;
         [SerializeField] private Sprite crackedLedge;
         [SerializeField] private Sprite bookcase;
+        [SerializeField] private Sprite clockWeight;
         [SerializeField] private Sprite cable;
         [SerializeField] private Sprite lanePost;
         [SerializeField] private SpriteClip wickFlame;
@@ -71,6 +72,7 @@ namespace EmberHook
                     ToppleKind.Chandelier => chandelier,
                     ToppleKind.PanRack => panRack,
                     ToppleKind.Bookcase => bookcase,
+                    ToppleKind.ClockWeight => clockWeight,
                     _ => crackedLedge
                 };
             }

@@ -71,7 +71,7 @@ namespace EmberHook.Tests
             if (Steers)
             {
                 HookTarget goal = Goal(run);
-                bool soup = run.Fight != null && (DodgeBlob(run, out steer) || DodgePage(run, out steer));
+                bool soup = run.Fight != null && (DodgeBlob(run, out steer) || DodgePage(run, out steer) || DodgeDrop(run, out steer));
                 if (soup) _air = Mathf.Min(_air, Rhythm - ClimbRun.StepTime); // waits for the soup to pass
                 else if (run.Fight != null && Dodge(run, out float away)) steer = away;
                 else if (goal != null) steer = Mathf.Clamp((goal.Position.x - hero.Position.x) / 2f, -1f, 1f);
@@ -89,7 +89,7 @@ namespace EmberHook.Tests
                 steer = hero.Position.x < near.Position.x ? -1f : 1f;
             }
             if (Steers && InTheDive(run)) _air = Mathf.Max(_air, Rhythm);
-            bool press = _seen != null && !hero.Recharging && !(Steers && hero.FrameBlocked) && _air >= Rhythm
+            bool press = _seen != null && !(Wary && IsFalse(_seen)) && !hero.Recharging && !(Steers && hero.FrameBlocked) && _air >= Rhythm
                 && _seenFor >= Mathf.Min(Rhythm, ReadTime) && _sinceTap >= TapGap;
             if (press) _sinceTap = 0f;
             return new ClimbInput { Steer = steer, HookPressed = press };
@@ -100,7 +100,7 @@ namespace EmberHook.Tests
             const float look = 0.3f;
             foreach (Enemy enemy in run.Tower.Enemies)
             {
-                if (enemy.Gone) continue;
+                if (enemy.Gone || IsFalse(enemy)) continue;
                 for (float t = 0f; t <= look; t += 0.05f)
                     if (Vector2.Distance(run.Hero.Position + run.Hero.Velocity * t, enemy.Position) < enemy.Radius + 0.6f) return enemy;
             }
@@ -130,6 +130,7 @@ namespace EmberHook.Tests
             float bestScore = float.MinValue;
             foreach (HookTarget target in run.Tower.Targets)
             {
+                if (Wary && IsFalse(target)) continue; // the others are fooled
                 if (!target.Available || target.Position.y <= from.y || Vector2.Distance(target.Position, from) > run.Hero.Reach) continue;
                 if (run.Tower.RopeBlocked(from, target.Position)) continue;
                 float score = target.Position.y;
@@ -149,7 +150,7 @@ namespace EmberHook.Tests
             float x = run.Hero.Position.x;
             steer = 0f;
             if (boss is Stockpot { Attack: PotAttack.ArmSlam } pot) steer = x * pot.ArmSide > -1f ? -pot.ArmSide : 0f;
-            else if (boss.AttackNumber == 3) steer = Mathf.Clamp(WickRow.LaneX(boss.SafeLane, _tuning.shaftHalfWidth) - x, -1f, 1f);
+            else if (boss is not Regulator && boss.AttackNumber == 3) steer = Mathf.Clamp(WickRow.LaneX(boss.SafeLane, _tuning.shaftHalfWidth) - x, -1f, 1f);
             else return false;
             return true;
         }
@@ -187,8 +188,39 @@ namespace EmberHook.Tests
         }
 
         /// <summary>The moth is about to cross at his height, so he hooks up out of its way.</summary>
-        private static bool InTheDive(ClimbRun run) => run.Fight is Overdue { Attack: MothAttack.Dive } moth
-            && Mathf.Abs(moth.Diver.y - run.Hero.Position.y) < Overdue.DiveHalfSize.y + 1f;
+        private static bool InTheDive(ClimbRun run)
+        {
+            float y = run.Hero.Position.y;
+            if (run.Fight is Regulator { Attack: OwlAttack.Pendulum } owl) return Mathf.Abs(owl.BobAt(0.5f).y - y) < Regulator.BobRadius + 1f;
+            return run.Fight is Overdue { Attack: MothAttack.Dive } moth && Mathf.Abs(moth.Diver.y - y) < Overdue.DiveHalfSize.y + 1f;
+        }
+
+        private static bool IsFalse(HookTarget target) => target is Enemy { Type: EnemyKind.FalseRing };
+
+        /// <summary>Leaves the lane under a weight for the one that was hit before it, and steps out of a feather's way.</summary>
+        private bool DodgeDrop(ClimbRun run, out float steer)
+        {
+            steer = 0f;
+            if (run.Fight is not Regulator owl) return false;
+            Vector2 at = run.Hero.Position;
+            foreach (Regulator.Weight weight in owl.Weights)
+            {
+                float drop = weight.Position.y - at.y, x = at.x - weight.Position.x;
+                if (drop < -1f || drop > 8f || Mathf.Abs(x) > 1.5f) continue;
+                int lane = WickRow.LaneAt(weight.Position.x, _tuning.shaftHalfWidth);
+                steer = lane == owl.WeightLane(0) ? owl.WeightWay : -owl.WeightWay;
+                return true;
+            }
+            foreach (Regulator.Feather feather in owl.Feathers)
+            {
+                float time = (at.y - feather.Position.y) / feather.Velocity.y;
+                float x = at.x - (feather.Position.x + feather.Velocity.x * time);
+                if (time < 0f || time > 0.7f || Mathf.Abs(x) > 1f) continue;
+                steer = x < 0f ? -1f : 1f;
+                return true;
+            }
+            return false;
+        }
 
         private static Ledge BrazierBelow(ClimbRun run)
         {

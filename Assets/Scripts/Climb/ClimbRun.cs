@@ -180,6 +180,7 @@ namespace EmberHook
             StepTreasure();
             ShowSecretDoors();
 
+            Tower.TurnGears(StepTime);
             HookTarget before = Hero.Hooked;
             Hero.Step(input, Tower, StepTime);
             if (Hero.Hooked != before) Claim(before, Hero.Hooked);
@@ -255,6 +256,11 @@ namespace EmberHook
                     Pot.HookEnemy(Hero.Chain);
                     _slow = _tuning.hitSlow;
                     if (Tower.Boss.Damage(_tuning.strikeDamage)) WinFight();
+                    break;
+                case TargetKind.Enemy when target is Enemy { Type: EnemyKind.FalseRing }:
+                    target.Gone = true; // it bites once and pays nothing
+                    _burst.Add(target.Position);
+                    Hurt(EnemyKind.FalseRing.ToString());
                     break;
                 case TargetKind.Enemy:
                     Pot.HookEnemy(Hero.Chain);

@@ -52,6 +52,8 @@ namespace EmberHook
         public bool CaughtClean { get; private set; }
         /// <summary>He tapped too early and dropped off the rope.</summary>
         public bool LetGo { get; private set; }
+        /// <summary>Speed that a gear added to a well-timed release.</summary>
+        public Vector2 GearLift { get; private set; }
 
         /// <summary>Clean catches in a row, up to a limit. Each one speeds up the rope and the launch.</summary>
         public int Momentum { get; private set; }
@@ -85,6 +87,7 @@ namespace EmberHook
             RopeBounced = false;
             CaughtClean = false;
             LetGo = false;
+            GearLift = Vector2.zero;
             _sinceLaunch += dt;
             if (Framed == null || !Framed.Available) Pick(tower); // the target went away since the last step
 
@@ -177,6 +180,15 @@ namespace EmberHook
             AddToChain(); // a second step, so the lantern heats up faster
             Momentum = Mathf.Min(Momentum + 1, _tuning.momentumMost);
             Spring(steer, Haste);
+            TakeGearLift();
+        }
+
+        /// <summary>Only a clean catch or the end of a swing gets it, because those are timed.</summary>
+        private void TakeGearLift()
+        {
+            if (_used?.Gear == null) return;
+            GearLift = _used.Gear.Lift;
+            Velocity += GearLift;
         }
 
         /// <summary>Up off the target, and to the side he steers. With no steering he flies on the way the rope pulled.</summary>
@@ -233,8 +245,16 @@ namespace EmberHook
             if (Position != Hooked.Position) return;
             Position = Hooked.Position; // Vector2 equality is approximate
 
-            AddToChain();
             ArrivedAt = Hooked;
+            if (Hooked is Enemy { Type: EnemyKind.FalseRing })
+            {
+                // However well he timed it, a bite never adds to his chain or his speed.
+                _clean = false;
+                Spring(input.Steer, 1f);
+                _sinceLaunch = float.PositiveInfinity;
+                return;
+            }
+            AddToChain();
             if (input.HookHeld && !_clean && Hooked.Kind == TargetKind.Ring)
             {
                 _swingAngle = -90f;
@@ -263,6 +283,7 @@ namespace EmberHook
                 _clean = true; // a real swing keeps the momentum
                 float exit = (_swingAngle + 90f * _swingTurn) * Mathf.Deg2Rad;
                 Launch(new Vector2(Mathf.Cos(exit), Mathf.Sin(exit)) * (_tuning.launchSpeed * _tuning.swingLaunchBonus));
+                TakeGearLift();
                 return;
             }
 
