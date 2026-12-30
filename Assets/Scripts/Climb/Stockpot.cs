@@ -33,9 +33,11 @@ namespace EmberHook
         private float _sheltered;
 
         public override string Name => "Stockpot";
-        public override Vector2 Center => new(0f, Bottom + PotY);
         public override IReadOnlyList<HookTarget> Targets { get; }
-        public override Vector2 WayOut => Lid.Position;
+        public override Vector2 WayOut => new(0f, Bottom + LidY);
+        protected override Vector2 Home => new(0f, Bottom + PotY);
+        protected override Vector2 MostShift => new(0.9f, 0.4f);
+        protected override float Lean => Attack == PotAttack.ArmSlam ? ArmSide : Attack == PotAttack.BoilOver ? 0f : base.Lean;
         protected override float MostHealth => Tuning.bossHealth;
         protected override Vector2 HalfSize => new(3.4f, 2.9f);
 
@@ -53,6 +55,12 @@ namespace EmberHook
             Lid = new HookTarget(new Vector2(0f, bottom + LidY), TargetKind.BossPart);
             Soup = new HookTarget(new Vector2(0f, bottom + SoupY), TargetKind.BossWeakPoint) { Hidden = true };
             Targets = new[] { Lid, Soup };
+        }
+
+        protected override void PlaceParts()
+        {
+            Lid.Position = Center + Vector2.up * (LidY - PotY);
+            Soup.Position = Center + Vector2.up * (SoupY - PotY);
         }
 
         public override void Pull(HookTarget part)
@@ -131,12 +139,12 @@ namespace EmberHook
 
         private void Lob(Vector2 hero, float side)
         {
-            var from = new Vector2(0f, Bottom + SoupY);
+            Vector2 from = Soup.Position;
             float limit = Tuning.shaftHalfWidth - BlobRadius;
             float x = Mathf.Clamp(hero.x + side, -limit, limit);
             float drop = Mathf.Max(0f, from.y - hero.y);
             float time = (BlobRise + Mathf.Sqrt(BlobRise * BlobRise + 2f * BlobGravity * drop)) / BlobGravity;
-            _blobs.Add(new Blob { Position = from, Velocity = new Vector2(x / time, BlobRise) });
+            _blobs.Add(new Blob { Position = from, Velocity = new Vector2((x - from.x) / time, BlobRise) });
         }
     }
 }

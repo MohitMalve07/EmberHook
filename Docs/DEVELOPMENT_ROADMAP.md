@@ -791,6 +791,47 @@ What was weak, and what was done:
 - **Checked:** all 335 tests pass (308 of the rules, 27 in the real scene). The climb gives the same result bit for bit as before. The scripts compile for Android. Two real runs in real time, one given up and one lost to the Blaze, from the climb over the results to the menu: 0 errors, 16.7 ms a frame in the Editor. Screenshots of the menu, goals, results and upgrades at 1080x1920, 720x1280, 1080x2400 and 1812x2176.
 - **Not checked:** on a phone, and nobody has listened to the new button sounds. The last window (the Regulator) has not been reached by any bot.
 
+**Candles, moving bosses and short words** (30 December 2026). The user asked for all three. The candles are not in the GDD.
+
+*Candles that heal*
+- A small candle hangs in the tower about every 600 m, the first one between 220 and 280 m, and in the first two runs only above the rooms that teach (496 m). A touch gives one flame back, never more than he can carry. With all flames it pays 5 coins.
+- Never in an arena, where beating the boss heals already. The Blaze takes those he leaves behind. They have their own random numbers, so every tower is the same as before.
+- He sees "+1 FLAME", the flame in the row hops, gold sparks fly, the phone buzzes lightly, and the brazier's sound plays higher. The hop also shows for the Warm Heart and for a beaten boss, which used to heal without a sign.
+- Every 400 m was too much: a plain bot that always goes for them beat the first boss in 43% of runs instead of 19%.
+
+| First boss beaten, 400 runs for each bot | Before this update | Bosses move, no candles | Now, always goes for candles | Candles in a run |
+|---|---|---|---|---|
+| Plain | 23% | 12% | 22% | 0.8 |
+| Banks at ledges | 6% | 1% | 5% | 0.7 |
+| Skilled | 46% | 51% | 60% | 0.9 |
+| Best | 37% | 52% | 62% | 1.0 |
+
+- Strong players gain the most. These bots play to a fixed beat and always go for a candle, so "now" is an upper estimate.
+- In whole careers such bots earn more coins in a run: new 107 to 127, regular 361 to 377, skilled 428 to 474. Regular ones light 38 windows instead of 37, and late avatars come a few runs sooner.
+
+*Bosses that move*
+- Each drifts from side to side, bobs, rears up while it warns, leans into the attack and jerks when struck. The moth flies up before it dives and comes back from above. The owl hardly rises, because his eyes are right under the health bar.
+- Only the body moves. Lanes, arms, dive and pendulum hurt the same places at the same times. Only soup and feathers start from where the body is.
+- It holds still while his rope is on it, and the moth also while a bookcase pins it.
+- How hard it is, with 300 bots of mixed speed for each (`bossDrift` 0 turns it off):
+
+| Wins with 3 flames, still / moving | Regular | Skilled | Taps blindly |
+|---|---|---|---|
+| Stockpot | 78 / 83% | 73 / 80% | 80 / 70% |
+| Overdue | 97 / 96% | 73 / 68% | 35 / 41% |
+| Regulator | 64 / 76% | 58 / 66% | 5 / 15% |
+
+- A fight takes as long as before, within 1 second. The Regulator got about 10 points easier, and less room to move did not change that. The Stockpot got about 10 points harder for blind tapping.
+
+*Short words*
+- **The row of wicks now tells what each one does, before he chooses.** Until now it showed only names. The numbers come from the tuning, so they cannot go stale.
+- A new wick, fusion or borrowed lantern shows its picture, a big name and one short line.
+- Goals, tasks, upgrades, lanterns, avatars, offers and results say the same with fewer words, number first where it helps. "IN 1 RUN" and "IN ALL" stay, because they are different goals.
+
+- The playtest log is `playtest_log_7.csv` now, with `candles` at the end. `EmberHook-candles.apk` is the first build with it, and `TESTER_GUIDE.md` describes that one.
+- **Checked:** all tests pass (320 of the rules, 27 in the real scene). With candles and boss movement at 0 the climb is bit for bit the same as before. One fight with each boss in real time: 0 errors, 16.7 ms a frame in the Editor. Screenshots at 1080x1920, 720x1280 and 1080x2400. The scripts compile for Android.
+- **Not checked:** on a phone, and nobody has listened to the candle's sound.
+
 ### 4D. Mobile, testing and store
 - Performance on a low, middle and high Android phone. Proposed targets: steady 60 fps on the middle phone, 30 fps minimum on the low one, no memory growth over 30 minutes.
 - Interruptions: calls, app switching, lost connection during an ad, low battery mode.

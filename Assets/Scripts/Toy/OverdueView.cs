@@ -80,7 +80,7 @@ namespace EmberHook
 
         private void DrawMoth(Overdue boss, float seconds)
         {
-            Vector2 at = boss.Diving ? boss.Diver : boss.Center;
+            Vector2 at = PixelScreen.Snap(boss.Diving ? boss.Diver : boss.Center); // one snap for all parts, or they shake against each other
             if (boss != _drawn) _health = boss.Health;
             _hurt = boss.Health < _health ? HurtTime : _hurt - Time.deltaTime;
             _health = boss.Health;

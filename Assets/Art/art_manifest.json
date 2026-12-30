@@ -11077,6 +11077,45 @@
    "repeat": false
   },
   {
+   "file": "Pickups/pickup_candle_01.png",
+   "fps": 8,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Pickups/pickup_candle_02.png",
+   "fps": 8,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
+   "file": "Pickups/pickup_candle_03.png",
+   "fps": 8,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "repeat": false
+  },
+  {
    "file": "Pickups/pickup_spark-slant.png",
    "fps": 0,
    "pivotX": 0.5,

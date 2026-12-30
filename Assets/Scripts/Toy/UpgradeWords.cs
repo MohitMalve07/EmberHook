@@ -29,7 +29,7 @@ namespace EmberHook
                 UpgradeKind.HardHitter => $"+{perLevel:0} STRIKE",
                 UpgradeKind.HeavyThrow => $"+{perLevel:0.##} SHOVE",
                 UpgradeKind.DeepPot => $"+{perLevel * 100f:0}% POT",
-                UpgradeKind.WarmStart => $"BEGIN WARM",
+                UpgradeKind.WarmStart => $"START WARM",
                 _ => throw new ArgumentOutOfRangeException()
             };
             return FormattableString.Invariant(words);
@@ -38,10 +38,10 @@ namespace EmberHook
         /// <summary>What puts it up for sale.</summary>
         public static string Task(UpgradeKind kind, int needs) => kind switch
         {
-            UpgradeKind.LongArm => $"REACH A CHAIN OF {needs}",
-            UpgradeKind.HardHitter => $"STRIKE {needs} IN ONE RUN",
-            UpgradeKind.HeavyThrow => $"HURL {needs} IN ONE RUN",
-            UpgradeKind.DeepPot => $"LIGHT {needs} FIRES IN A RUN",
+            UpgradeKind.LongArm => $"REACH X{needs} CHAIN",
+            UpgradeKind.HardHitter => $"{needs} STRIKES IN 1 RUN",
+            UpgradeKind.HeavyThrow => $"HURL {needs} FOES IN 1 RUN",
+            UpgradeKind.DeepPot => $"{needs} BRAZIERS IN 1 RUN",
             UpgradeKind.WarmStart => "REACH WHITE HEAT",
             _ => throw new ArgumentOutOfRangeException()
         };

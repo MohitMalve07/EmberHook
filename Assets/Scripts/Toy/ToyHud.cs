@@ -12,9 +12,12 @@ namespace EmberHook
         private const float FloorNoteTime = 1.5f;
         private const float LostFlameTime = 0.6f;
         private const float LostFlameRate = 10f;
+        private const float NewFlameTime = 0.5f;
+        private const float NewFlameHop = 4f;
         private const float NoteY = -53f;
         private const float FlameRow = 13f;
         private const float FightNoteY = -4f; // in place of the boss's name, because any lower it hides his eyes
+        private const float IconGap = 11f;
         private const int Small = 8, Title = 16; // the font at one and two times its size
         private static readonly Color32 Gold = new(0xFF, 0xC1, 0x3D, 255);       // E3
         private static readonly Color32 Plain = new(0xFF, 0xEA, 0xCD, 255);      // W6
@@ -32,6 +35,15 @@ namespace EmberHook
         [SerializeField] private Text heatText;
         [SerializeField] private Text potText;
         [SerializeField] private Text noteText;
+        [Tooltip("Only for what he got to keep a while: a wick, a fusion, a lantern.")]
+        [SerializeField] private Text noteDetail;
+        [SerializeField] private Image noteIcon;
+        [Tooltip("In the order of the Wick enum.")]
+        [SerializeField] private Sprite[] wickIcons;
+        [Tooltip("In the order of the LanternKind enum.")]
+        [SerializeField] private Sprite[] lanternIcons;
+        [SerializeField] private Sprite fusionIcon;
+        [SerializeField] private ClimbTuning tuning;
 
         [Header("Boss")]
         [SerializeField] private GameObject bossBar;
@@ -45,9 +57,12 @@ namespace EmberHook
         private int _toBeat;
         private float _noteLeft;
         private int _flames;
-        private float _sinceLost;
+        private float _sinceLost, _sinceNew;
+        private float[] _flameY;
         private bool _hint;
         private bool _lowered;
+
+        private void Awake() => _flameY = System.Array.ConvertAll(flames, flame => flame.rectTransform.anchoredPosition.y);
 
         /// <param name="best">His best height before this run, or 0.</param>
         public void Begin(ClimbRun run, int best)
@@ -60,6 +75,7 @@ namespace EmberHook
 
             _flames = run.Flames;
             _sinceLost = LostFlameTime;
+            _sinceNew = NewFlameTime;
             _coins = 0;
             coinText.text = "0";
             _height = _chain = _heat = _pot = -1;
@@ -69,17 +85,23 @@ namespace EmberHook
             noteText.text = _hint ? "TILT TO MOVE" : "";
             noteText.color = Plain;
             noteText.fontSize = Small;
+            noteDetail.text = "";
+            noteIcon.enabled = false;
         }
 
         public void Draw(ClimbRun run)
         {
             _sinceLost = run.Flames < _flames ? 0f : _sinceLost + Time.deltaTime;
+            _sinceNew = run.Flames > _flames ? 0f : _sinceNew + Time.deltaTime;
             _flames = run.Flames;
+            float hop = Mathf.Round(NewFlameHop * Mathf.Sin(Mathf.Clamp01(_sinceNew / NewFlameTime) * Mathf.PI));
             bool blink = _sinceLost < LostFlameTime && Mathf.Repeat(_sinceLost * LostFlameRate, 2f) >= 1f;
             for (int i = 0; i < flames.Length; i++)
             {
                 flames[i].sprite = i < _flames || blink && i == _flames ? flameLit : flameLost;
                 flames[i].enabled = i < run.MostFlames;
+                RectTransform place = flames[i].rectTransform;
+                place.anchoredPosition = new Vector2(place.anchoredPosition.x, _flameY[i] + (i == _flames - 1 ? hop : 0f));
             }
             // One coin counts at once, a pot runs in.
             int more = Mathf.CeilToInt((run.Pot.Banked - _coins) * Time.deltaTime * CoinRate);
@@ -105,7 +127,13 @@ namespace EmberHook
             {
                 noteText.text = Words(run);
                 noteText.color = run.Note is NoteKind.PotLost or NoteKind.RopeBounced or NoteKind.Stolen ? Danger : run.Note is NoteKind.Singed or NoteKind.LetGo or NoteKind.NewFloor ? Plain : Gold;
-                noteText.fontSize = run.Note == NoteKind.NewFloor ? Title : Small;
+                (string detail, Sprite icon) = Gift(run);
+                noteText.fontSize = run.Note == NoteKind.NewFloor || icon != null ? Title : Small;
+                noteDetail.text = detail;
+                noteIcon.enabled = icon != null;
+                noteIcon.sprite = icon;
+                if (icon != null) noteIcon.rectTransform.sizeDelta = icon.rect.size;
+                noteIcon.rectTransform.anchoredPosition = new Vector2(-Mathf.Round(noteText.preferredWidth / 2f) - IconGap, noteIcon.rectTransform.anchoredPosition.y);
                 _noteLeft = run.Note is NoteKind.WickLit or NoteKind.Fused or NoteKind.Borrowed ? WickNoteTime : run.Note == NoteKind.NewFloor ? FloorNoteTime : NoteTime;
             }
             else if (run.Height > _toBeat && _noteLeft <= 0f && !fighting)
@@ -114,39 +142,53 @@ namespace EmberHook
                 noteText.text = "NEW BEST!";
                 noteText.color = Gold;
                 noteText.fontSize = Title;
+                noteDetail.text = "";
+                noteIcon.enabled = false;
                 _noteLeft = FloorNoteTime;
             }
             bossName.enabled = _noteLeft <= 0f;
             if (_noteLeft <= 0f) return;
             _noteLeft -= Time.deltaTime;
-            if (_noteLeft <= 0f) noteText.text = "";
+            if (_noteLeft > 0f) return;
+            noteText.text = noteDetail.text = "";
+            noteIcon.enabled = false;
         }
+
+        /// <summary>What it does and its picture. Nothing for a note about one moment.</summary>
+        private (string, Sprite) Gift(ClimbRun run) => run.Note switch
+        {
+            NoteKind.WickLit => (WickWords.Effect(run.NoteWick, tuning).Replace('\n', ' '), wickIcons[(int)run.NoteWick]),
+            NoteKind.Fused => (WickWords.Effect(run.NoteFusion), fusionIcon),
+            NoteKind.Borrowed => (LanternWords.Sparks(run.Lantern.Kind) + ", THIS FLOOR", lanternIcons[(int)run.Lantern.Kind]),
+            _ => ("", null)
+        };
 
         private static string Words(ClimbRun run) => run.Note switch
         {
             NoteKind.NewFloor => run.Floor.name.ToUpperInvariant(),
             NoteKind.BossBeaten => run.Tower.Boss.Name.ToUpperInvariant() + " BEATEN +" + run.NoteCoins,
-            NoteKind.Brazier => (run.Wicks.Has(Wick.ShortFuse) ? "BRAZIER X4: " : "BRAZIER X2: ") + run.NoteCoins,
-            NoteKind.Borrowed => LanternWords.Name(run.Lantern.Kind) + " LANTERN\n" + LanternWords.Sparks(run.Lantern.Kind) + ", THIS FLOOR",
-            NoteKind.Fused => WickWords.Name(run.NoteFusion) + "!\n" + WickWords.Effect(run.NoteFusion),
+            NoteKind.Brazier => (run.Wicks.Has(Wick.ShortFuse) ? "BRAZIER X4 +" : "BRAZIER X2 +") + run.NoteCoins,
+            NoteKind.Borrowed => LanternWords.Name(run.Lantern.Kind),
+            NoteKind.Fused => WickWords.Name(run.NoteFusion) + "!",
             _ => Words(run.Note, run.NoteCoins, run.NoteWick)
         };
 
         private static string Words(NoteKind note, int coins, Wick wick) => note switch
         {
             NoteKind.Banked => "BANKED " + coins,
-            NoteKind.PotLost => "POT LOST: " + coins,
+            NoteKind.PotLost => "POT LOST -" + coins,
             NoteKind.HurlHit => "HURL +" + coins,
             NoteKind.Treasure => "TREASURE +" + coins,
-            NoteKind.FallenLantern => "YOUR LANTERN +" + coins,
+            NoteKind.FallenLantern => "LANTERN +" + coins,
             NoteKind.ToppleHit => "CRUSH +" + coins,
             NoteKind.Singed => "SINGED! +" + coins,
             NoteKind.SecretDoor => "SECRET DOOR +" + coins,
-            NoteKind.WickLit => WickWords.Name(wick) + "\n" + WickWords.Effect(wick),
+            NoteKind.WickLit => WickWords.Name(wick),
             NoteKind.CandleSpent => "SPARE CANDLE!",
             NoteKind.SecondWind => "SECOND WIND!",
-            NoteKind.Stolen => "STOLEN: " + coins,
+            NoteKind.Stolen => "STOLEN -" + coins,
             NoteKind.LetGo => "TOO EARLY!",
+            NoteKind.Candle => coins > 0 ? "FULL! +" + coins : "+1 FLAME",
             _ => "ROPE BLOCKED"
         };
 

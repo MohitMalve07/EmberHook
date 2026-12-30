@@ -794,11 +794,11 @@ namespace EmberHook.Tests
             yield return Tap(Middle("Lower Floor"));
             Assert.AreEqual("KITCHENS 2/10", GameObject.Find("Floor").GetComponent<Text>().text);
             yield return Tap(Middle("Goal 2"));
-            Assert.AreEqual("REACH A CHAIN OF X8", GameObject.Find("Goal Words").GetComponent<Text>().text);
+            Assert.AreEqual("X8 CHAIN", GameObject.Find("Goal Words").GetComponent<Text>().text);
             yield return Tap(Middle("Goal 1"));
             Assert.AreEqual("LIT", GameObject.Find("Goal Count").GetComponent<Text>().text);
             yield return Tap(Middle("Higher Floor"));
-            Assert.AreEqual("CLIMB 1,000 M IN ONE RUN", GameObject.Find("Goal Words").GetComponent<Text>().text);
+            Assert.AreEqual("REACH 1,000 M", GameObject.Find("Goal Words").GetComponent<Text>().text);
             yield return Tap(Middle("Goals Done"));
             Assert.AreEqual(GameScreen.Menu, _game.Shown);
             Assert.IsFalse(GameObject.Find("Goals/Dot").GetComponent<Image>().enabled, "he looked");

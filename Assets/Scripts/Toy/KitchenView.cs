@@ -50,7 +50,9 @@ namespace EmberHook
         [SerializeField] private Sprite[] wickIcons;
         [SerializeField] private Color plainName;
         [SerializeField] private Color glowingName;
+        [SerializeField] private Color effectWords;
 
+        private WickRow _written;
         private SpritePool _bolts, _doors, _bodies, _cracks, _wicks, _icons, _lines, _glows, _oil, _arcs, _beams, _steadyBeams;
         private SpritePool[] _pools;
 
@@ -106,8 +108,18 @@ namespace EmberHook
             Line(cable, new Vector2(topple.Position.x, top), new Vector2(topple.Body.x, top));
         }
 
+        /// <summary>The name, and under it what the wick does: he chooses while he flies.</summary>
+        private void WriteRow(WickRow row)
+        {
+            _written = row;
+            if (row == null) return;
+            for (int lane = 0; lane < WickRow.Lanes; lane++)
+                wickNames[lane].text = $"{WickWords.Name(row.Wicks[lane]).Replace(' ', '\n')}\n<color=#{ColorUtility.ToHtmlStringRGB(effectWords)}>{WickWords.Effect(row.Wicks[lane], tuning)}</color>";
+        }
+
         private void DrawWicks(WickRow row, WickSet burning, float seconds)
         {
+            if (row != _written) WriteRow(row);
             for (int lane = 0; lane < WickRow.Lanes; lane++)
             {
                 wickNames[lane].enabled = row != null;
@@ -119,7 +131,6 @@ namespace EmberHook
                 _wicks.Place(at).sprite = wickFlame.Loop(seconds + lane * 0.1f);
                 _icons.Place(at + Vector2.up * WickIconHeight).sprite = wickIcons[(int)row.Wicks[lane]];
                 if (lane > 0) Post((WickRow.LaneX(lane - 1, ShaftHalfWidth) + at.x) / 2f, row.Y);
-                wickNames[lane].text = WickWords.Name(row.Wicks[lane]).Replace(' ', '\n');
                 Vector2 screen = viewCamera.WorldToScreenPoint(at + Vector2.down * 0.8f);
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(uiFrame, screen, null, out Vector2 local);
                 wickNames[lane].rectTransform.localPosition = new Vector2(Mathf.Round(local.x), Mathf.Round(local.y));

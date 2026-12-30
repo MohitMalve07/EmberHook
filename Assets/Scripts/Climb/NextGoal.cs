@@ -34,7 +34,7 @@ namespace EmberHook
             string name = tuning.FloorAt(fight).boss.ToString().ToUpperInvariant();
             return wicks < fight
                 ? new NextGoal(FormattableString.Invariant($"WICKS AT {wicks:N0} M"), (float)height / wicks, wicks)
-                : new NextGoal(FormattableString.Invariant($"THE {name} AT {fight:N0} M"), (float)height / fight, fight);
+                : new NextGoal(FormattableString.Invariant($"{name} AT {fight:N0} M"), (float)height / fight, fight);
         }
 
         private static int Above(int height, float first, float every) =>

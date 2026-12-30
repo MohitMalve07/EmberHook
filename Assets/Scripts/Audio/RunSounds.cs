@@ -6,6 +6,7 @@ namespace EmberHook
     /// <summary>Turns what happens in a climb into sound and picks the song. Reads the run and never changes it.</summary>
     public sealed class RunSounds : MonoBehaviour
     {
+        private const float HealPitch = 1.5f; // a small flame
         private const float StreakTime = 0.6f;
         private const float GrowlLoudness = 0.4f;
         private const float GrowlEase = 6f;
@@ -122,6 +123,9 @@ namespace EmberHook
                 case RunEvent.BrazierLit:
                     player.Play(SoundId.Brazier);
                     if (happening.Count > 0) player.Play(SoundId.CoinRun, 1f, EffectView.FirstCoinLands);
+                    break;
+                case RunEvent.Healed:
+                    player.Play(SoundId.Brazier, HealPitch);
                     break;
                 case RunEvent.Warning:
                     player.Play(SoundId.WarningSoup + 3 * (int)run.Floor.boss + happening.Count - 1);

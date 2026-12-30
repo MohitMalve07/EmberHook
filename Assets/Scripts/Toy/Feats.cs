@@ -51,36 +51,36 @@ namespace EmberHook
         /// <param name="where">IN ALL, or TODAY for a daily task. Only for feats that add up.</param>
         public static string Words(Feat feat, int needs, string where = "IN ALL")
         {
-            string n = AvatarWords.Number(needs), s = needs == 1 ? "" : "S", y = needs == 1 ? "Y" : "IES";
+            string n = AvatarWords.Number(needs), s = needs == 1 ? "" : "S", foes = needs == 1 ? "FOE" : "FOES";
             return feat switch
             {
-                Feat.Height => $"CLIMB {n} M IN ONE RUN",
-                Feat.Chain => $"REACH A CHAIN OF X{n}",
-                Feat.RunCoins => $"BANK {n} COINS IN ONE RUN",
-                Feat.Pot => $"LAND WITH A POT OF {n} COINS",
-                Feat.Hurled => $"HURL {n} ENEM{y} IN ONE RUN",
-                Feat.Throw => $"TAKE {n} ENEM{y} WITH ONE HOOK",
-                Feat.Crushed => $"CRUSH {n} ENEM{y} IN ONE RUN",
-                Feat.Braziers => $"LIGHT {n} BRAZIER{s} IN ONE RUN",
-                Feat.Singed => $"GET SINGED {n} TIMES IN ONE RUN",
-                Feat.Wicks => needs == 1 ? "LIGHT A WICK" : $"LIGHT {n} WICKS IN ONE RUN",
-                Feat.Fusions => needs == 1 ? "FUSE TWO WICKS" : $"MAKE {n} FUSIONS IN ONE RUN",
-                Feat.Catches => $"MAKE {n} CLEAN CATCHES IN ONE RUN",
-                Feat.Unhurt => $"CLIMB {n} M UNHURT",
-                Feat.Bosses => needs switch { 1 => "BEAT THE STOCKPOT", 2 => "BEAT THE OVERDUE", 3 => "BEAT THE REGULATOR", _ => $"BEAT {n} BOSSES IN ONE RUN" }, // none can be passed by
-                Feat.BossesUnhurt => needs == 1 ? "BEAT A BOSS UNHURT" : $"BEAT {n} BOSSES UNHURT IN ONE RUN",
+                Feat.Height => $"REACH {n} M",
+                Feat.Chain => $"X{n} CHAIN",
+                Feat.RunCoins => $"{n} COINS IN 1 RUN",
+                Feat.Pot => $"BANK A POT OF {n}",
+                Feat.Hurled => $"HURL {n} {foes} IN 1 RUN",
+                Feat.Throw => $"{n} {foes} WITH 1 HOOK",
+                Feat.Crushed => $"CRUSH {n} {foes} IN 1 RUN",
+                Feat.Braziers => $"{n} BRAZIER{s} IN 1 RUN",
+                Feat.Singed => $"SINGED X{n} IN 1 RUN",
+                Feat.Wicks => needs == 1 ? "LIGHT 1 WICK" : $"{n} WICKS IN 1 RUN",
+                Feat.Fusions => needs == 1 ? "FUSE 2 WICKS" : $"{n} FUSIONS IN 1 RUN",
+                Feat.Catches => $"{n} CLEAN CATCHES IN 1 RUN",
+                Feat.Unhurt => $"{n} M UNHURT",
+                Feat.Bosses => needs switch { 1 => "BEAT THE STOCKPOT", 2 => "BEAT THE OVERDUE", 3 => "BEAT THE REGULATOR", _ => $"{n} BOSSES IN 1 RUN" }, // none can be passed by
+                Feat.BossesUnhurt => needs == 1 ? "BEAT 1 BOSS UNHURT" : $"{n} BOSSES UNHURT IN 1 RUN",
                 Feat.Climbed => $"CLIMB {n} M {where}",
                 Feat.Banked => $"BANK {n} COINS {where}",
-                Feat.HurledInAll => $"HURL {n} ENEM{y} {where}",
-                Feat.SparkedInAll => $"BURN {n} ENEM{y} WITH SPARKS {where}",
-                Feat.CrushedInAll => $"CRUSH {n} ENEM{y} {where}",
-                Feat.BraziersInAll => needs == 1 ? "LIGHT A BRAZIER" : $"LIGHT {n} BRAZIERS {where}",
-                Feat.SingedInAll => needs == 1 ? "GET SINGED BY THE BLAZE" : $"GET SINGED {n} TIMES {where}",
-                Feat.CatchesInAll => $"MAKE {n} CLEAN CATCHES {where}",
-                Feat.DoorsInAll => needs == 1 ? "FIND A SECRET DOOR" : $"FIND {n} SECRET DOORS {where}",
-                Feat.LanternsInAll => needs == 1 ? "FETCH YOUR FALLEN LANTERN" : $"FETCH {n} FALLEN LANTERNS {where}",
+                Feat.HurledInAll => $"HURL {n} {foes} {where}",
+                Feat.SparkedInAll => $"SPARK {n} {foes} {where}",
+                Feat.CrushedInAll => $"CRUSH {n} {foes} {where}",
+                Feat.BraziersInAll => needs == 1 ? "LIGHT 1 BRAZIER" : $"{n} BRAZIERS {where}",
+                Feat.SingedInAll => needs == 1 ? "GET SINGED" : $"SINGED X{n} {where}",
+                Feat.CatchesInAll => $"{n} CLEAN CATCHES {where}",
+                Feat.DoorsInAll => needs == 1 ? "FIND 1 SECRET DOOR" : $"{n} SECRET DOORS {where}",
+                Feat.LanternsInAll => needs == 1 ? "FETCH YOUR LANTERN" : $"FETCH {n} LANTERNS {where}",
                 Feat.BossesInAll => $"BEAT {n} BOSS{(needs == 1 ? "" : "ES")} {where}",
-                Feat.Tasks => $"FINISH {n} DAILY TASKS",
+                Feat.Tasks => $"{n} DAILY TASKS",
                 _ => throw new ArgumentOutOfRangeException(nameof(feat), feat, "no words for this")
             };
         }

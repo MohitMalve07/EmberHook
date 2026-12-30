@@ -10,9 +10,9 @@ namespace EmberHook
         public static string Sparks(LanternKind kind) => kind switch
         {
             LanternKind.Tallow => "1 SPARK",
-            LanternKind.Fan => "3 SPREAD OUT",
-            LanternKind.Firework => "3 HEAVY ONES",
-            LanternKind.Prism => "2 THAT BOUNCE",
+            LanternKind.Fan => "3 WIDE SPARKS",
+            LanternKind.Firework => "3 HEAVY SPARKS",
+            LanternKind.Prism => "2 BOUNCY SPARKS",
             LanternKind.Bullseye => "STEADY BEAM",
             _ => throw new ArgumentOutOfRangeException()
         };

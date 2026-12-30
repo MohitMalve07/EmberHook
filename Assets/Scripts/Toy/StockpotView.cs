@@ -107,11 +107,12 @@ namespace EmberHook
             _hurt = boss.Health < _health ? HurtTime : _hurt - Time.deltaTime;
             _health = boss.Health;
             pot.sprite = _hurt > 0f ? hurt : (boss.Warning ? warn : boss.Angry ? angry : idle).Loop(seconds);
-            PlaceBody(boss.Center, seconds, boss.Open);
+            Vector2 at = PixelScreen.Snap(boss.Center); // one snap for all parts, or they shake against each other
+            PlaceBody(at, seconds, boss.Open);
 
             // The ring always sits on the part to hook.
             HookTarget part = boss.Open ? boss.Soup : boss.Lid;
-            ring.transform.position = part.Position;
+            ring.transform.position = at + (part.Position - boss.Center);
             ring.sprite = part.Available ? ringReady : ringNotNow;
             soup.sprite = soupBoil.Loop(seconds);
         }

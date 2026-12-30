@@ -66,6 +66,8 @@ namespace EmberHook
         public IReadOnlyList<HookTarget> SecretDoors => _doors;
         /// <summary>The boss of the arena built last, or null. Nothing is built above it until it is beaten.</summary>
         public Boss Boss { get; private set; }
+        /// <summary>Where the rooms that teach the hook end.</summary>
+        public float TaughtTo { get; }
 
         /// <param name="opening">Starts with the fixed rooms that teach the hook.</param>
         public Tower(uint seed, ClimbTuning tuning, bool opening = false)
@@ -81,6 +83,8 @@ namespace EmberHook
             }
             if (opening)
                 foreach (string name in tuning.rooms.opening) _opening.Enqueue(tuning.rooms.Find(name));
+            TaughtTo = _nextRoomY;
+            foreach (Room room in _opening) TaughtTo += room.height;
             _ledges.Add(new Ledge(Vector2.zero, tuning.shaftHalfWidth) { Landed = true, Passed = true });
             AddRing(new Vector2(0f, tuning.heroHalfHeight + 3f));
         }

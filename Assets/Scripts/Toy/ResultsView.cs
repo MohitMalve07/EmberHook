@@ -65,7 +65,7 @@ namespace EmberHook
 
             // The newest is last. A run without coins leaves none, but an older one may still hang there.
             List<FallenLantern> waiting = after.lanterns;
-            lanternText.text = waiting.Count > 0 ? $"YOUR LANTERN WAITS AT {AvatarWords.Number(waiting[waiting.Count - 1].height)} M" : "";
+            lanternText.text = waiting.Count > 0 ? $"LANTERN AT {AvatarWords.Number(waiting[waiting.Count - 1].height)} M" : "";
             lanternIcon.enabled = waiting.Count > 0 && _news.Lines.Count == 0; // no room for both
 
             title.text = _news.NewBest ? "NEW BEST!" : _aim.Close ? "SO CLOSE!" : "GOOD CLIMB!";
@@ -80,7 +80,7 @@ namespace EmberHook
                 (NewsKind kind, string words) = _news.Lines[i];
                 int more = _news.Lines.Count - newsTexts.Length;
                 bool rest = i == newsTexts.Length - 1 && more > 0;
-                newsTexts[i].text = rest ? $"AND {more + 1} MORE" : words;
+                newsTexts[i].text = rest ? $"+{more + 1} MORE" : words;
                 newsIcons[i].sprite = newsSprites[(int)kind];
             }
             _age = float.MaxValue;

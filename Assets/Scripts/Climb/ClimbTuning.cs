@@ -92,6 +92,13 @@ namespace EmberHook
         [Header("Health")]
         public int flames = 3;
         public float safeTime = 1.6f;
+        [Tooltip("A small candle that gives one flame back hangs in the tower about this often. 0 for none.")]
+        public float candleEveryMeters = 600f;
+        [Tooltip("The first one is no lower than this.")]
+        public float firstCandleMeters = 220f;
+        public float candlePickupRadius = 1.1f;
+        [Tooltip("What it pays when he has all his flames.")]
+        public int candleCoins = 5;
 
         [Header("Ad rewards")]
         [Tooltip("In the order of the AdPlace enum. 0 is no daily limit: the Second Wind comes once per run.")]
@@ -231,6 +238,10 @@ namespace EmberHook
         public float bossHealth = 60f;
         public float bossOpenTime = 5f;
         public float bossShutTime = 1.5f;
+        [Tooltip("How far a boss moves, as a share of the room it has. 0 keeps it still.")]
+        [Range(0f, 1f)] public float bossDrift = 1f;
+        [Tooltip("About the seconds it takes to get there. Higher is lazier.")]
+        public float bossDriftTime = 0.3f;
         [Range(0f, 1f)] public float bossAngryShare = 0.45f;
         [Tooltip("Speeds up everything, warnings too. No warning may end up shorter than the warning time.")]
         public float bossAngrySpeed = 1.25f;

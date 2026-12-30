@@ -76,7 +76,7 @@ namespace EmberHook.Tests
             Fusion[] fusions = ((Fusion[])Enum.GetValues(typeof(Fusion))).Where(f => f != Fusion.None).ToArray();
             Assert.AreEqual(15, wicks.Length);
             CollectionAssert.AllItemsAreUnique(wicks.Select(WickWords.Name).Concat(fusions.Select(WickWords.Name)));
-            CollectionAssert.AllItemsAreUnique(wicks.Select(WickWords.Effect).Concat(fusions.Select(WickWords.Effect)));
+            CollectionAssert.AllItemsAreUnique(wicks.Select(w => WickWords.Effect(w, _tuning)).Concat(fusions.Select(WickWords.Effect)));
             CollectionAssert.AreEquivalent(new[] { 4, 4, 3, 2, 2 }, wicks.GroupBy(WickSet.Group).Select(g => g.Count()));
         }
 

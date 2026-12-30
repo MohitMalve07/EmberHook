@@ -39,9 +39,13 @@ namespace EmberHook
         private float _swingLength;
 
         public override string Name => "Regulator";
-        public override Vector2 Center => new(0f, Bottom + BodyY);
         public override IReadOnlyList<HookTarget> Targets { get; }
-        public override Vector2 WayOut => Chest.Position;
+        public override Vector2 WayOut => Home;
+        protected override Vector2 Home => new(0f, Bottom + BodyY);
+        /// <summary>Hardly up: his eyes are right under the health bar.</summary>
+        protected override Vector2 MostShift => new(0.7f, 0.1f);
+        /// <summary>He looks where it starts, and follows the pendulum across.</summary>
+        protected override float Lean => Attack == OwlAttack.Weights ? -WeightWay : Attack == OwlAttack.Pendulum ? Warning ? -SwingWay : SwingWay : base.Lean;
         protected override float MostHealth => Tuning.regulatorHealth;
         protected override Vector2 HalfSize => new(2.6f, 2.2f);
 
@@ -79,6 +83,8 @@ namespace EmberHook
         }
 
         public Vector2 Bob => BobAt(Mathf.Clamp01(_attackTime / Tuning.regulatorSwingTime));
+
+        protected override void PlaceParts() => Chest.Position = Center;
 
         /// <summary>Nothing on it comes loose.</summary>
         public override void Pull(HookTarget part) { }

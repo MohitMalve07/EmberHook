@@ -9,7 +9,14 @@ namespace EmberHook
         public const float ColumnHalfWidth = 1.1f;
 
         protected readonly ClimbTuning Tuning;
+        private const float BobRate = 2.2f;
+        private const float BobShare = 0.35f;
+        private const float DriftShare = 0.8f; // it leans the rest of the way for an attack
+        private const float Recoil = 4f; // units a second, for a full strike
         private float _timer;
+        private Vector2 _speed;
+        private float _side = 1f;
+        private float _bob;
 
         /// <summary>The bottom of the arena, where the Blaze waits.</summary>
         public float Bottom { get; }
@@ -30,13 +37,25 @@ namespace EmberHook
         protected int Announced { get; private set; }
 
         public abstract string Name { get; }
-        public abstract Vector2 Center { get; }
+        /// <summary>Where it is now. Only its body moves: what its attacks fill never does.</summary>
+        public Vector2 Center => Home + Shift;
+        public Vector2 Shift { get; protected set; }
         /// <summary>Everything the hook can take from it.</summary>
         public abstract IReadOnlyList<HookTarget> Targets { get; }
         /// <summary>Where a ring appears when it is beaten.</summary>
         public abstract Vector2 WayOut { get; }
 
         protected abstract float MostHealth { get; }
+        protected abstract Vector2 Home { get; }
+        /// <summary>How far it can go to both sides, and up. Never down, where the attacks begin and a strike must be safe.</summary>
+        protected abstract Vector2 MostShift { get; }
+        /// <summary>Something holds it in the middle.</summary>
+        protected virtual bool Anchored => false;
+        /// <summary>The side it leans to for the current attack: -1, 0 or 1.</summary>
+        protected virtual float Lean => _side;
+        protected virtual bool Rearing => Warning;
+        /// <summary>How high it rears up for the current attack.</summary>
+        protected virtual float Rise => MostShift.y;
         protected abstract Vector2 HalfSize { get; }
 
         protected Boss(float bottom, ClimbTuning tuning)
@@ -53,6 +72,7 @@ namespace EmberHook
             if (Beaten) return;
             if (Angry) dt *= Tuning.bossAngrySpeed;
 
+            Move(hooked, dt);
             StepBody(hooked, dt);
             _timer -= dt;
             if (AttackNumber == 0)
@@ -73,6 +93,27 @@ namespace EmberHook
             }
         }
 
+        /// <summary>Drifts from side to side, rears up before an attack and leans into it. It holds still for a hero on the way in.</summary>
+        private void Move(HookTarget hooked, float dt)
+        {
+            if (Tuning.bossDrift <= 0f) return;
+            foreach (HookTarget part in Targets)
+                if (part == hooked)
+                {
+                    _speed = Vector2.zero;
+                    return;
+                }
+            _bob += dt * BobRate;
+            var goal = new Vector2(MostShift.x * (AttackNumber != 0 ? Lean : _side * DriftShare), Rearing ? Rise : MostShift.y * BobShare * (1f + Mathf.Sin(_bob)) / 2f);
+            if (Anchored) goal = Vector2.zero;
+            Vector2 shift = Vector2.SmoothDamp(Shift, goal * Tuning.bossDrift, ref _speed, Tuning.bossDriftTime, Mathf.Infinity, dt);
+            Shift = new Vector2(shift.x, Mathf.Max(0f, shift.y));
+            PlaceParts();
+        }
+
+        /// <summary>Puts everything the hook can take back on the body.</summary>
+        protected abstract void PlaceParts();
+
         /// <summary>The hook pulled something loose.</summary>
         public abstract void Pull(HookTarget part);
 
@@ -81,6 +122,7 @@ namespace EmberHook
         {
             if (Beaten) return false;
             Health -= amount;
+            _speed.y += Recoil * Tuning.bossDrift * Mathf.Min(1f, amount / Tuning.strikeDamage);
             if (!Beaten) return false;
             foreach (HookTarget part in Targets) part.Gone = true;
             AttackNumber = 0;
@@ -109,6 +151,7 @@ namespace EmberHook
         {
             AttackNumber = 0;
             Warning = false;
+            if (!Open) _side = -_side; // open, it stays where he can strike it
             _timer = Tuning.bossAttackEvery;
         }
 

@@ -67,17 +67,17 @@ namespace EmberHook
             _wicks = Rewards.FirstWicks(save, today);
 
             Draw(secondWind, AdPlace.SecondWind, true, "GO ON: 1 FLAME");
-            Draw(doubleCoins, AdPlace.DoubleCoins, _coins > 0, "DOUBLE COINS: +" + _coins);
+            Draw(doubleCoins, AdPlace.DoubleCoins, _coins > 0, "X2 COINS: +" + _coins);
             Draw(lanternLoan, AdPlace.LanternLoan, _loan != LanternKind.Tallow, "TRY " + LanternWords.Name(_loan) + ": 1 RUN");
-            Draw(nightCrate, AdPlace.NightCrate, true, "NIGHT CRATE: +" + tuning.crateCoins);
+            Draw(nightCrate, AdPlace.NightCrate, true, "CRATE: +" + tuning.crateCoins);
             // Not in the first runs: the fixed opening teaches the hook, and the first wick is met at its own height.
             bool wick = save.firstWicks.Count == 0 && save.runs >= tuning.openingRuns;
-            Draw(headStart, AdPlace.HeadStart, wick, "HEAD START: 1 WICK");
+            Draw(headStart, AdPlace.HeadStart, wick, "START: +1 WICK");
             for (int i = 0; i < wickButtons.Length; i++)
             {
                 Draw(wickButtons[i], AdPlace.HeadStart, wick, WickWords.Name(_wicks[i]));
                 wickIcons[i].sprite = icons[(int)_wicks[i]];
-                wickEffects[i].text = WickWords.Effect(_wicks[i]);
+                wickEffects[i].text = WickWords.Effect(_wicks[i], tuning).Replace('\n', ' ');
             }
 
             void Draw(AdButton button, AdPlace place, bool useful, string reward) => button.Fill(useful && IsOpen(place, save), _free, reward);

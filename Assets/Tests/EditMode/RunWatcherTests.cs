@@ -59,7 +59,7 @@ namespace EmberHook.Tests
                 Assert.AreEqual(run.Hero.CleanCatches, Count(RunEvent.CleanCatch), $"seed {seed}");
                 Assert.AreEqual(run.Hero.LetGos, Count(RunEvent.LetGo), $"seed {seed}");
                 Assert.AreEqual(run.Ended ? 1 : 0, Count(RunEvent.LastFlameOut), $"seed {seed}");
-                Assert.That(Count(RunEvent.HookHit), Is.InRange(run.Hero.Hooks - stats.HurtByBlaze - 1, run.Hero.Hooks), $"seed {seed}");
+                Assert.That(Count(RunEvent.HookHit), Is.InRange(run.Hero.Hooks - stats.HurtByBlaze - stats.HurtByBoss - 1, run.Hero.Hooks), $"seed {seed}: these hits drop a flying rope");
                 emptyBraziers += told.Count(h => h.What == RunEvent.BrazierLit && h.Count == 0);
                 seen.UnionWith(told.Select(h => h.What));
             }

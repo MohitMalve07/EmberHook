@@ -33,6 +33,8 @@ namespace EmberHook
         public float BossSeconds;
         public int HurtByBoss;
         public int SecondWinds;
+        /// <summary>Candles that gave a flame back.</summary>
+        public int CandlesTaken;
         /// <summary>The most enemies that one hook took: the one he threw and those it hit.</summary>
         public int BestThrow;
         /// <summary>The most coins he landed with at once.</summary>

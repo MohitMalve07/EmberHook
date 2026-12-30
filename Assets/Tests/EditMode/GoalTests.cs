@@ -169,7 +169,7 @@ namespace EmberHook.Tests
 
             NextAim near = NextAim.For(run, Rich(0, 60), Rich(0, 60), _tuning);
             Assert.IsTrue(near.Close);
-            StringAssert.Contains("61 M", near.Words);
+            StringAssert.Contains("60 M", near.Words);
 
             NextAim buy = NextAim.For(run, Rich(59, 400), Rich(60, 400), _tuning);
             Assert.AreEqual((GameScreen.Upgrades, "COIN MAGNET"), (buy.Shop.Value, buy.Words));
@@ -213,6 +213,15 @@ namespace EmberHook.Tests
                 Assert.LessOrEqual(width, most, words);
             }
 
+            foreach (Wick wick in System.Enum.GetValues(typeof(Wick)))
+            {
+                string[] lines = WickWords.Effect(wick, _tuning).Split('\n');
+                Assert.LessOrEqual(lines.Length, 3, "a few lines under the name");
+                foreach (string line in lines.Concat(WickWords.Name(wick).Split(' '))) Fits(line, 42); // a lane, and a gap to the next
+            }
+            foreach (Fusion fusion in System.Enum.GetValues(typeof(Fusion)))
+                if (fusion != Fusion.None) Fits(WickWords.Name(fusion) + "!", 73); // drawn at twice the size, with a picture on its left
+            CollectionAssert.AllItemsAreUnique(Enumerable.Range(0, Windows.All.Count).Select(Windows.Words), "one run, or all runs together");
             for (int i = 0; i < Windows.All.Count; i++)
             {
                 Fits(Windows.Words(i), 144); // the panel of the next goal

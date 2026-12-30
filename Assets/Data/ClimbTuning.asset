@@ -66,6 +66,10 @@ MonoBehaviour:
   mealsPerBurp: 5
   flames: 3
   safeTime: 1.6
+  candleEveryMeters: 600
+  firstCandleMeters: 220
+  candlePickupRadius: 1.1
+  candleCoins: 5
   adsPerDay: 0000000005000000030000000200000001000000i
   crateCoins: 150
   secondWindDrop: 10
@@ -183,6 +187,8 @@ MonoBehaviour:
   bossHealth: 60
   bossOpenTime: 5
   bossShutTime: 1.5
+  bossDrift: 1
+  bossDriftTime: 0.3
   bossAngryShare: 0.45
   bossAngrySpeed: 1.25
   bossAttackEvery: 2.4

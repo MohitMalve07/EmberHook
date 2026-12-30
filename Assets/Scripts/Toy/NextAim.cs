@@ -41,7 +41,7 @@ namespace EmberHook
             if (tower.Close) return tower;
             int missed = before.bestHeight - run.Height;
             if (before.runs > 0 && missed is >= 0 and <= CloseMeters)
-                return new NextAim("YOUR BEST", $"{AvatarWords.Number(before.bestHeight + 1)} M BEATS IT", "", (float)run.Height / (before.bestHeight + 1), true);
+                return new NextAim("YOUR BEST", $"BEAT {AvatarWords.Number(before.bestHeight)} M", "", (float)run.Height / (before.bestHeight + 1), true);
 
             foreach (UpgradeKind kind in Upgrades.All)
                 if (after.CanBuy(kind, tuning) && !before.CanBuy(kind, tuning)) return new NextAim("YOU CAN BUY", UpgradeWords.Name(kind), "", 1f, false, GameScreen.Upgrades);

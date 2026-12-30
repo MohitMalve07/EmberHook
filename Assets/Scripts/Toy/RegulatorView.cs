@@ -76,11 +76,12 @@ namespace EmberHook
             _hurt = boss.Health < _health ? HurtTime : _hurt - Time.deltaTime;
             _health = boss.Health;
             body.sprite = _hurt > 0f ? hurt : (boss.Warning ? warn : boss.Angry ? angry : idle).Loop(seconds);
-            body.transform.position = boss.Center;
+            Vector2 at = PixelScreen.Snap(boss.Center); // one snap for all parts, or they shake against each other
+            body.transform.position = at;
             float hour = -HourTurn * boss.Meetings;
-            hourHand.transform.SetPositionAndRotation(boss.Center, Quaternion.Euler(0f, 0f, hour));
-            minuteHand.transform.SetPositionAndRotation(boss.Center, Quaternion.Euler(0f, 0f, hour - 360f * boss.HandGap));
-            ring.transform.position = boss.Center;
+            hourHand.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, 0f, hour));
+            minuteHand.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, 0f, hour - 360f * boss.HandGap));
+            ring.transform.position = at;
             ring.sprite = boss.Chest.Available ? ringReady : ringNotNow;
         }
 

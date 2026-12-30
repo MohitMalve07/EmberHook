@@ -25,6 +25,7 @@ namespace EmberHook
         private const float PageSway = 0.5f;
         private const float PageSwayRate = 3f;
         private const float DiveFrom = 6f; // beyond the wall
+        private const float DiveRise = 2.5f;
         private const float LowestDive = 2f;
         private const float HighestDive = 11.5f;
 
@@ -34,9 +35,16 @@ namespace EmberHook
         private MothAttack _last;
 
         public override string Name => "Overdue";
-        public override Vector2 Center => new(0f, Bottom + BodyY);
         public override IReadOnlyList<HookTarget> Targets { get; }
-        public override Vector2 WayOut => Body.Position;
+        public override Vector2 WayOut => Home;
+        protected override Vector2 Home => new(0f, Bottom + BodyY);
+        protected override Vector2 MostShift => new(0.7f, 0.4f);
+        /// <summary>A bookcase on a wing holds it. The bookcases hang in the tower and never move.</summary>
+        protected override bool Anchored => _pinned[0] || _pinned[1];
+        protected override float Lean => Attack == MothAttack.PageStorm ? 0f : Attack == MothAttack.Dive ? -DiveWay : base.Lean;
+        /// <summary>It flies up before a dive, and comes back from up there.</summary>
+        protected override bool Rearing => Warning || Diving;
+        protected override float Rise => Attack == MothAttack.Dive ? DiveRise : base.Rise;
         protected override float MostHealth => Tuning.overdueHealth;
         protected override Vector2 HalfSize => new(3.6f, 1.6f);
 
@@ -62,6 +70,8 @@ namespace EmberHook
             Body = new HookTarget(new Vector2(0f, bottom + BodyY), TargetKind.BossWeakPoint) { Hidden = true };
             Targets = new[] { Bolts[0], Bolts[1], Body };
         }
+
+        protected override void PlaceParts() => Body.Position = Center;
 
         /// <param name="side">0 left, 1 right.</param>
         public bool Pinned(int side) => _pinned[side];

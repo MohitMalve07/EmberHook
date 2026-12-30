@@ -6,7 +6,7 @@ namespace EmberHook
     public enum NoteKind
     {
         Banked, Brazier, PotLost, HurlHit, Treasure, FallenLantern, RopeBounced,
-        ToppleHit, Singed, SecretDoor, WickLit, CandleSpent, Stolen, BossBeaten, LetGo, NewFloor, Fused, Borrowed, SecondWind
+        ToppleHit, Singed, SecretDoor, WickLit, CandleSpent, Stolen, BossBeaten, LetGo, NewFloor, Fused, Borrowed, SecondWind, Candle
     }
 
     /// <summary>A body the hero threw down.</summary>
@@ -63,6 +63,8 @@ namespace EmberHook
         private const float BuildAhead = 40f;
         private const float KeepBelow = 4f;
         private const float LentX = 2.6f; // to one side, or he would trade a lantern he paid for by accident
+        private const float CandleRange = 15f; // in units, where one looks for a free spot
+        private const float CandleClear = 1.8f;
         private const float KnockSpeed = 2f;
         private const float TreasureGravity = 10f;
         private const float TreasureRise = 5f;
@@ -76,6 +78,7 @@ namespace EmberHook
         private readonly List<Enemy> _sparked = new();
         private readonly List<HurledBody> _bodies = new();
         private readonly List<LooseCoin> _coins = new();
+        private readonly List<Vector2> _candles = new();
         private readonly List<Fireball> _fireballs = new();
         private readonly List<Vector2> _burst = new();
         private readonly List<OilDrop> _oil = new();
@@ -97,6 +100,8 @@ namespace EmberHook
         private readonly IReadOnlyList<LanternKind> _lendable;
         private readonly SeededRng _lending; // its own, or the towers would change with what he owns
         private int _nextLentFloor;
+        private readonly SeededRng _candleRng; // its own too, so the towers stay the same
+        private float _nextCandleY;
 
         public uint Seed { get; }
         public Tower Tower { get; }
@@ -116,6 +121,8 @@ namespace EmberHook
         public bool Opening { get; }
         public IReadOnlyList<HurledBody> Bodies => _bodies;
         public IReadOnlyList<LooseCoin> Coins => _coins;
+        /// <summary>Each gives a flame back when he touches it.</summary>
+        public IReadOnlyList<Vector2> Candles => _candles;
         public IReadOnlyList<Fireball> Fireballs => _fireballs;
         /// <summary>Where enemies ended in this step without being thrown down.</summary>
         public IReadOnlyList<Vector2> Burst => _burst;
@@ -173,6 +180,8 @@ namespace EmberHook
             _lendable = lendable ?? System.Array.Empty<LanternKind>();
             _lending = new SeededRng(seed ^ 0x1A27E121u);
             _nextLentFloor = opening ? 1 : 0; // the first rooms teach one thing at a time
+            _candleRng = new SeededRng(seed ^ 0xCA4D1E5u);
+            _nextCandleY = Mathf.Max(_startY + tuning.firstCandleMeters / tuning.metersPerUnit, Tower.TaughtTo);
 
             if (lanterns != null) Hang(lanterns);
             Build(BuildAhead);
@@ -194,13 +203,16 @@ namespace EmberHook
             Boss before = Tower.Boss;
             Tower.BuildTo(height);
             Lend(height);
+            HangCandle(height);
             if (Tower.Boss == before) return;
-            float top = Tower.Boss.Bottom + _tuning.FloorAt(Tower.Boss.Bottom * _tuning.metersPerUnit).arena.height;
+            float top = ArenaTop;
             // A run that ended in the arena would leave its lantern inside the boss. It waits below the arena instead.
             foreach (HookTarget lantern in _lanterns.Keys)
                 if (lantern.Position.y > Tower.Boss.Bottom && lantern.Position.y < top)
                     lantern.Position = new Vector2(lantern.Position.x, Tower.Boss.Bottom - 1f);
         }
+
+        private float ArenaTop => Tower.Boss.Bottom + _tuning.FloorAt(Tower.Boss.Bottom * _tuning.metersPerUnit).arena.height;
 
         /// <summary>Hangs one lantern low on each floor, once those rooms are built.</summary>
         private void Lend(float builtTo)
@@ -211,18 +223,46 @@ namespace EmberHook
             if (builtTo < to + Tower.WidestClear || Tower.Boss != null && !Tower.Boss.Beaten) return;
             _nextLentFloor++;
             LanternKind lantern = _lendable[_lending.NextInt(0, _lendable.Count)];
-            float start = _lending.NextFloat();
+            if (FreeSpot(_lending.NextFloat(), from, to, _nextLentFloor % 2 == 0 ? 1f : -1f, out Vector2 at)) Tower.AddTarget(new LentLantern(at, lantern));
+        }
+
+        /// <summary>Hangs the next candle, once those rooms are built. Never in an arena: beating the boss heals already.</summary>
+        private void HangCandle(float builtTo)
+        {
+            if (_tuning.candleEveryMeters <= 0f) return;
+            float to = _nextCandleY + CandleRange;
+            if (builtTo < to + Tower.WidestClear) return;
+            if (Tower.Boss != null && to > Tower.Boss.Bottom)
+            {
+                _nextCandleY = Mathf.Max(_nextCandleY, ArenaTop);
+                if (!Tower.Boss.Beaten || builtTo < _nextCandleY + CandleRange + Tower.WidestClear) return; // nothing is built up there yet
+                to = _nextCandleY + CandleRange;
+            }
+            if (FreeSpot(_candleRng.NextFloat(), _nextCandleY, to, _candleRng.NextFloat() < 0.5f ? -1f : 1f, out Vector2 at)) _candles.Add(at);
+            _nextCandleY += _tuning.candleEveryMeters / _tuning.metersPerUnit * Mathf.Lerp(0.8f, 1.2f, _candleRng.NextFloat());
+        }
+
+        /// <summary>The first place beside the middle that is clear of everything, searched upward from a random height.</summary>
+        private bool FreeSpot(float start, float from, float to, float firstSide, out Vector2 at)
+        {
             for (float up = 0f; up < 1f; up += 0.02f)
             {
                 float y = Mathf.Lerp(from, to, Mathf.Repeat(start + up, 1f));
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    var at = new Vector2(side * (_nextLentFloor % 2 == 0 ? 1f : -1f) * LentX, y);
-                    if (!Tower.RoomFor(at)) continue;
-                    Tower.AddTarget(new LentLantern(at, lantern));
-                    return;
+                    at = new Vector2(side * firstSide * LentX, y);
+                    if (Tower.RoomFor(at) && !IsNearCandle(at)) return true;
                 }
             }
+            at = default;
+            return false;
+        }
+
+        private bool IsNearCandle(Vector2 at)
+        {
+            foreach (Vector2 candle in _candles)
+                if (Vector2.Distance(candle, at) < CandleClear) return true;
+            return false;
         }
 
         /// <summary>Seconds of slow motion asked for since the last call. The simulation itself never slows.</summary>
@@ -267,6 +307,7 @@ namespace EmberHook
             if (Heat > Stats.BestHeat) Stats.BestHeat = Heat;
 
             StepCoins();
+            StepCandles();
             StepWicks();
             CountSkippedLedges();
             Height = Mathf.Max(Height, Mathf.FloorToInt((Hero.Position.y - _startY) * _tuning.metersPerUnit));
@@ -396,6 +437,24 @@ namespace EmberHook
                 Tower.TakeHiddenCoin(i);
                 if (gap <= _tuning.coinPickupRadius) Pot.Bank(1);
                 else _coins.Add(new LooseCoin { Position = at, Pulled = true });
+            }
+        }
+
+        private void StepCandles()
+        {
+            for (int i = _candles.Count - 1; i >= 0; i--)
+            {
+                bool taken = Vector2.Distance(_candles[i], Hero.Position) <= _tuning.candlePickupRadius;
+                if (taken || _candles[i].y < Blaze.Y) _candles.RemoveAt(i);
+                if (!taken) continue;
+                if (Flames == MostFlames)
+                {
+                    Pay(NoteKind.Candle, _tuning.candleCoins);
+                    continue;
+                }
+                Heal();
+                Stats.CandlesTaken++;
+                Tell(NoteKind.Candle, 0);
             }
         }
 

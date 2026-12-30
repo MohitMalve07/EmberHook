@@ -6,9 +6,9 @@ namespace EmberHook.Tests
     {
         [TestCase(0, "WICKS AT 300 M", 0f)]
         [TestCase(270, "WICKS AT 300 M", 0.9f)]
-        [TestCase(300, "THE STOCKPOT AT 1,100 M", 300f / 1100f)]
+        [TestCase(300, "STOCKPOT AT 1,100 M", 300f / 1100f)]
         [TestCase(1100, "WICKS AT 1,900 M", 1100f / 1900f)]
-        [TestCase(1950, "THE OVERDUE AT 2,700 M", 1950f / 2700f)]
+        [TestCase(1950, "OVERDUE AT 2,700 M", 1950f / 2700f)]
         public void NamesWhatWaitsFirstAboveHim(int height, string words, float share)
         {
             NextGoal goal = NextGoal.For(height, null, false, TestTuning.Load());
@@ -21,7 +21,7 @@ namespace EmberHook.Tests
         {
             ClimbTuning tuning = TestTuning.Load();
             var boss = new Stockpot(1120f / tuning.metersPerUnit, tuning);
-            Assert.AreEqual("THE STOCKPOT AT 1,120 M", NextGoal.For(1110, boss, false, tuning).Words, "where its arena really starts");
+            Assert.AreEqual("STOCKPOT AT 1,120 M", NextGoal.For(1110, boss, false, tuning).Words, "where its arena really starts");
 
             boss.Pull(boss.Lid);
             boss.Damage(tuning.bossHealth * 0.6f);

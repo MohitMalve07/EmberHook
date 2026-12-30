@@ -24,25 +24,28 @@ namespace EmberHook
             _ => throw new ArgumentOutOfRangeException()
         };
 
-        public static string Effect(Wick wick) => wick switch
+        /// <summary>Short lines, narrow enough for a lane.</summary>
+        public static string Effect(Wick wick, ClimbTuning tuning) => wick switch
         {
-            Wick.LongRope => "HOOK REACHES FARTHER",
-            Wick.DoubleKnot => "STRIKES HIT TWO",
-            Wick.Wildfire => "KILLS BURST INTO SPARKS",
-            Wick.TwinFlame => "ONE MORE SPARK",
-            Wick.BowlingBall => "THROWN FOES ROLL ON",
-            Wick.BadTaste => "BLAZE SINKS TWICE AS FAR",
-            Wick.SpareCandle => "SURVIVE ONE LAST HIT",
-            Wick.WarmHeart => "3RD BRAZIER HEALS",
-            Wick.SpringCoil => "HOOKS LAUNCH HIGHER",
-            Wick.MagnetTip => "HOOKS PULL COINS",
-            Wick.HotOil => "FALLING THINGS DRIP FIRE",
-            Wick.SlowBurn => "LANDING KEEPS SOME HEAT",
-            Wick.LooseChange => "THROWN FOES DROP COINS",
-            Wick.ShortFuse => "ONLY BRAZIERS PAY: X4",
-            Wick.GlassLamp => "STRONG SPARKS, 1 LESS FLAME",
+            Wick.LongRope => $"+{Percent(tuning.longRopeReach / tuning.hookReach)}%\nREACH",
+            Wick.DoubleKnot => "STRIKES\nHIT 2",
+            Wick.Wildfire => "+2 SPARKS\nPER KILL",
+            Wick.TwinFlame => "+1 SPARK",
+            Wick.BowlingBall => "THROWS\nPIERCE",
+            Wick.BadTaste => $"BLAZE\nSINKS X{tuning.badTasteShove:0}",
+            Wick.SpareCandle => "SURVIVE\n1 LAST HIT",
+            Wick.WarmHeart => $"{tuning.warmHeartEvery} BRAZIERS:\n+1 FLAME",
+            Wick.SpringCoil => $"+{Percent(tuning.springCoilLaunch / tuning.launchSpeed)}%\nLAUNCH",
+            Wick.MagnetTip => "HOOKS PULL\nCOINS",
+            Wick.HotOil => "FALLING\nJUNK BURNS",
+            Wick.SlowBurn => "LAND: KEEP\nSOME HEAT",
+            Wick.LooseChange => $"+{tuning.looseChangeCoins} COINS\nPER THROW",
+            Wick.ShortFuse => "LEDGES X0,\nBRAZIER X4",
+            Wick.GlassLamp => $"+{Percent(tuning.glassLampDamage - 1f)}%\nDAMAGE,\n-1 FLAME",
             _ => throw new ArgumentOutOfRangeException()
         };
+
+        private static int Percent(float share) => (int)Math.Round(share * 100f);
 
         public static string Name(Fusion fusion) => fusion switch
         {
@@ -55,10 +58,10 @@ namespace EmberHook
 
         public static string Effect(Fusion fusion) => fusion switch
         {
-            Fusion.ChainLightning => "STRIKES ARC TO ALL",
+            Fusion.ChainLightning => "STRIKES HIT ALL",
             Fusion.WreckingBall => "THROWN FOES GROW",
-            Fusion.GoldFishing => "HOOKS GRAB FAR GOLD",
-            Fusion.Lighthouse => "WHITE HEAT SWEEPS A BEAM",
+            Fusion.GoldFishing => "HOOKS GRAB GOLD",
+            Fusion.Lighthouse => "WHITE HEAT: +1 BEAM",
             _ => throw new ArgumentOutOfRangeException()
         };
     }

@@ -7,7 +7,7 @@ namespace EmberHook
     public enum RunEvent
     {
         HookHit, Strike, Hurled, Burst, BlazeMeal, BrazierLit, HeatUp, Singed, Hurt, LastFlameOut, BossBeaten, Warning, Coin, Spark, Step,
-        CleanCatch, LetGo, EnemyWarning, Fusion
+        CleanCatch, LetGo, EnemyWarning, Fusion, Healed
     }
 
     public readonly struct Happening
@@ -82,6 +82,7 @@ namespace EmberHook
             int paid = run.Pot.Banked - _banked;
             if (now.BraziersLit != _seen.BraziersLit) Add(RunEvent.BrazierLit, hero.LandedOn.Top, paid);
             else if (paid > 0) Add(RunEvent.Coin, hero.Position, paid);
+            if (now.CandlesTaken != _seen.CandlesTaken) Add(RunEvent.Healed, hero.Position);
             if (run.Lantern.Fired != _sparks) Add(RunEvent.Spark, hero.Position);
             Fusions(run);
             Walk(hero);
@@ -121,6 +122,7 @@ namespace EmberHook
             _beaming = run.Lantern.Beaming;
             _seen.HookKills = run.Stats.HookKills;
             _seen.HurlHits = run.Stats.HurlHits;
+            _seen.CandlesTaken = run.Stats.CandlesTaken;
             _seen.Singed = run.Stats.Singed;
             _seen.BraziersLit = run.Stats.BraziersLit;
             _seen.BossesBeaten = run.Stats.BossesBeaten;

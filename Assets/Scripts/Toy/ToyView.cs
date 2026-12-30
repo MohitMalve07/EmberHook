@@ -15,6 +15,7 @@ namespace EmberHook
             public Sprite hurled;
         }
 
+        private const float CandleBob = 1.5f, CandleBobRate = 4f; // art pixels
         private const float HeroAboveBottom = 8f;
         private const float CameraSpeed = 12f;
         private const float BelowArena = 1.5f;
@@ -55,6 +56,7 @@ namespace EmberHook
         [SerializeField] private SpriteRenderer sparkPrefab;
         [SerializeField] private SpriteRenderer coinPrefab;
         [SerializeField] private SpriteRenderer prizePrefab;
+        [SerializeField] private SpriteClip candle;
         [SerializeField] private SpriteRenderer fireballPrefab;
 
         [Header("Looks")]
@@ -150,6 +152,8 @@ namespace EmberHook
             DrawEnemies(run);
             for (int i = 0; i < run.Lantern.Sparks.Count; i++) DrawSpark(run.Lantern.Sparks[i]);
             for (int i = 0; i < run.Coins.Count; i++) _coins.Place(run.Coins[i].Position);
+            foreach (Vector2 at in run.Candles)
+                _prizes.Place(at + Vector2.up * (Mathf.Round(CandleBob * Mathf.Sin(run.Seconds * CandleBobRate)) / PixelScreen.PixelsPerUnit)).sprite = candle.Loop(run.Seconds);
             foreach (Fireball ball in run.Fireballs) _fireballs.Place(ball.Position).sprite = fireball.Loop(run.Seconds);
             foreach (SpritePool pool in _pools) pool.End();
 

@@ -31,6 +31,9 @@ namespace EmberHook.Tests
         /// <summary>Hooks an enemy he is about to touch, or steers around it.</summary>
         public bool Wary;
 
+        /// <summary>Steers to a candle nearby when he lost a flame.</summary>
+        public bool WantsCandles;
+
         public ClimbBot(ClimbTuning tuning) => _tuning = tuning;
 
         public ClimbRun Play(uint seed, float limit = 90f, System.Func<ClimbRun, bool> until = null, IReadOnlyList<FallenLantern> lanterns = null, bool opening = false)
@@ -76,6 +79,9 @@ namespace EmberHook.Tests
                 else if (run.Fight != null && Dodge(run, out float away)) steer = away;
                 else if (goal != null) steer = Mathf.Clamp((goal.Position.x - hero.Position.x) / 2f, -1f, 1f);
             }
+            if (WantsCandles && run.Fight == null && run.Flames < run.MostFlames)
+                foreach (Vector2 candle in run.Candles)
+                    if (candle.y - hero.Position.y is > -1.5f and < 5f) steer = Mathf.Clamp((candle.x - hero.Position.x) / 2f, -1f, 1f);
             if (Blind)
             {
                 if (_sinceTap < TapGap) return new ClimbInput { Steer = steer };

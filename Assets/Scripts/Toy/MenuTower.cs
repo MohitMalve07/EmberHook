@@ -59,7 +59,7 @@ namespace EmberHook
 
         private void Draw()
         {
-            count.text = $"WINDOWS RELIT {_lit}/{windows.Length}";
+            count.text = $"WINDOWS {_lit}/{windows.Length}";
             foreach (Image window in windows) window.enabled = false;
             for (int i = 0; i < _lit; i++)
             {
