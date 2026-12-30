@@ -114,8 +114,14 @@ namespace EmberHook
         [Tooltip("In the order of the LanternKind enum.")]
         public LanternNumbers[] lanterns =
         {
-            new(0, 0, 1f, 0.24f), new(200, 250, 1f, 0.52f), new(600, 600, 1.7f, 0.64f), new(1600, 1200, 1f, 0.36f), new(3200, 2400, 0.35f, 0.08f)
+            new(0, 0, 1f, 0.24f), new(200, 250, 1f, 0.52f), new(600, 700, 1.7f, 0.64f), new(1600, 1800, 1f, 0.36f), new(3200, 4000, 0.35f, 0.08f)
         };
+        [Tooltip("Each mastery step makes a lantern fire faster by this share. Speed and not damage, because small steps of damage vanish: a foe needs whole sparks.")]
+        public float masteryHaste = 0.05f;
+        [Tooltip("Foes that the sparks of one lantern must defeat before each step of its mastery is for sale. All runs together, counted from the first one.")]
+        public int[] masteryFoes = { 30, 120, 300 };
+        [Tooltip("As many as Mastery Foes. The same for each lantern.")]
+        public int[] masteryPrices = { 250, 600, 1400 };
         [Tooltip("Degrees between two sparks of the Fan.")]
         public float fanAngle = 14f;
         [Tooltip("Degrees from straight up. Wide enough to reach a wall from the middle of the shaft and come back.")]
@@ -133,11 +139,11 @@ namespace EmberHook
         public float brightFireRate = 1.3f;
 
         [Header("Upgrades")]
-        [Tooltip("In the order of the UpgradeKind enum. The first and last prices are the GDD's, each step between them grows by the same factor.")]
+        [Tooltip("In the order of the UpgradeKind enum. The first prices are the GDD's, the later ones rise by how much a level helps. Never fewer prices than before: a save keeps the level.")]
         public UpgradeNumbers[] upgrades =
         {
-            new(0.45f, 0, 60, 110, 210, 400), new(0.08f, 0, 90, 180, 360, 720, 1450), new(1f, 0, 150, 420, 1200), new(0.3f, 5, 100, 200, 400, 800),
-            new(1f, 10, 100, 200, 400, 800), new(0.5f, 3, 120, 240, 480, 950), new(0.08f, 3, 130, 270, 550, 1120, 2300), new(3f, 1, 3000)
+            new(0.45f, 0, 60, 110, 300, 700), new(0.08f, 0, 90, 180, 360, 720, 1450), new(1f, 0, 150, 600, 3000), new(0.3f, 5, 100, 200, 600, 1400),
+            new(1f, 10, 100, 200, 600, 1400), new(0.5f, 3, 120, 240, 480, 950), new(0.08f, 3, 130, 270, 800, 1900, 3500), new(3f, 1, 4000)
         };
         [Tooltip("Share added to every pot. Only the Deep Pot raises it.")]
         public float potBonus;
@@ -148,7 +154,7 @@ namespace EmberHook
 
         [Header("Avatars")]
         [Tooltip("What unlocks each, in the order of the AvatarKind enum: nothing, meters in all, bosses, coins in all, runs past the first floor, bosses, coins in all, meters in one run.")]
-        public int[] avatarNeeds = { 0, 5000, 1, 4000, 10, 25, 30000, 4000 };
+        public int[] avatarNeeds = { 0, 5000, 1, 6000, 20, 50, 45000, 4000 };
 
         [Header("Windows and daily tasks")]
         [Tooltip("Coins for lighting a window, one number for each floor of the tower on the menu. To be set again when real income is known.")]

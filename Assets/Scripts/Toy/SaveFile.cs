@@ -26,6 +26,11 @@ namespace EmberHook
         /// <summary>The upgrades he earned the right to buy.</summary>
         public List<UpgradeKind> earned = new();
 
+        /// <summary>Foes that each lantern of his defeated. In the order of the LanternKind enum, and it may be shorter. Ask Sparked instead.</summary>
+        public List<int> sparked = new();
+        /// <summary>Steps of mastery, in the same order. Ask Mastery instead.</summary>
+        public List<int> mastery = new();
+
         // All his runs together. None of these ever goes down.
         /// <summary>In meters.</summary>
         public int climbed;
@@ -91,6 +96,18 @@ namespace EmberHook
         public bool CanBuy(LanternKind kind, ClimbTuning tuning) =>
             !Owns(kind) && bestHeight >= tuning.lanterns[(int)kind].unlockMeters && coins >= tuning.lanterns[(int)kind].price;
 
+        public int Sparked(LanternKind kind) => (int)kind < sparked.Count ? sparked[(int)kind] : 0;
+
+        public int Mastery(LanternKind kind, ClimbTuning tuning) => (int)kind < mastery.Count ? Mathf.Clamp(mastery[(int)kind], 0, tuning.masteryPrices.Length) : 0;
+
+        public bool IsMastered(LanternKind kind, ClimbTuning tuning) => Mastery(kind, tuning) == tuning.masteryPrices.Length;
+
+        /// <summary>He used it enough for the next step, and may pay for it.</summary>
+        public bool IsMasteryOpen(LanternKind kind, ClimbTuning tuning) =>
+            Owns(kind) && !IsMastered(kind, tuning) && Sparked(kind) >= tuning.masteryFoes[Mastery(kind, tuning)];
+
+        public bool CanMaster(LanternKind kind, ClimbTuning tuning) => IsMasteryOpen(kind, tuning) && coins >= tuning.masteryPrices[Mastery(kind, tuning)];
+
         /// <summary>What the next run starts with.</summary>
         public LanternKind NextLantern => loan != LanternKind.Tallow ? loan : Carried;
 
@@ -115,7 +132,10 @@ namespace EmberHook
         public bool CanBuy(UpgradeKind kind, ClimbTuning tuning) =>
             IsOpen(kind, tuning) && !IsFull(kind, tuning) && coins >= Price(kind, tuning);
 
-        public int AdsUsed(AdPlace place, int today) => today == adDay && (int)place < adCounts.Count ? adCounts[(int)place] : 0;
+        /// <summary>Turned back by one day the counts stay, like the tasks, so a clock deals no new ads that way.</summary>
+        private int AdDayAt(int today) => today == adDay - 1 ? adDay : today;
+
+        public int AdsUsed(AdPlace place, int today) => AdDayAt(today) == adDay && (int)place < adCounts.Count ? adCounts[(int)place] : 0;
 
         public int AdsLeft(AdPlace place, ClimbTuning tuning, int today)
         {
@@ -141,6 +161,7 @@ namespace EmberHook
             next.climbed += run.Height;
             next.banked += run.Pot.Banked;
             next.bosses += run.Stats.BossesBeaten;
+            if (Owns(run.Carried)) next.sparked = Changed(sparked, (int)run.Carried, Sparked(run.Carried) + run.Stats.CarriedKills); // a lent one teaches him nothing
             if (run.Height >= tuning.floorMeters) next.goodRuns++;
             next.Count(run);
             next.EarnAvatars(tuning);
@@ -204,6 +225,14 @@ namespace EmberHook
                 if (!Has(kind) && Avatars.Done(kind, this) >= tuning.avatarNeeds[(int)kind]) avatars.Add(kind);
         }
 
+        // What those players paid. Today's prices would give them avatars they never earned.
+        private static readonly int[] FirstLanternPrices = { 0, 250, 600, 1200, 2400 };
+        private static readonly int[][] FirstUpgradePrices =
+        {
+            new[] { 60, 110, 210, 400 }, new[] { 90, 180, 360, 720, 1450 }, new[] { 150, 420, 1200 }, new[] { 100, 200, 400, 800 },
+            new[] { 100, 200, 400, 800 }, new[] { 120, 240, 480, 950 }, new[] { 130, 270, 550, 1120, 2300 }, new[] { 3000 }
+        };
+
         /// <summary>A save from before the avatars gets credit for what it can prove. Any other comes back as it is.</summary>
         public PlayerSave CaughtUp(ClimbTuning tuning)
         {
@@ -212,9 +241,9 @@ namespace EmberHook
             {
                 next.climbed = bestHeight;
                 next.banked = coins;
-                foreach (LanternKind kind in bought) next.banked += tuning.lanterns[(int)kind].price;
+                foreach (LanternKind kind in bought) next.banked += FirstLanternPrices[(int)kind];
                 foreach (UpgradeKind kind in Upgrades.All)
-                    for (int i = 0; i < Level(kind, tuning); i++) next.banked += tuning.upgrades[(int)kind].prices[i];
+                    for (int i = 0; i < Level(kind, tuning); i++) next.banked += FirstUpgradePrices[(int)kind][i];
                 next.bosses = tuning.FloorNumber(bestHeight); // one guards the end of every floor
                 next.goodRuns = Mathf.Min(1, next.bosses);
             }
@@ -261,26 +290,44 @@ namespace EmberHook
             if (!CanBuy(kind, tuning)) return null;
             var next = (PlayerSave)MemberwiseClone();
             next.coins -= Price(kind, tuning);
-            next.upgrades = new List<int>(upgrades);
-            while (next.upgrades.Count <= (int)kind) next.upgrades.Add(0);
-            next.upgrades[(int)kind] = Level(kind, tuning) + 1;
+            next.upgrades = Changed(upgrades, (int)kind, Level(kind, tuning) + 1);
             return next;
         }
 
-        /// <summary>With the reward of one ad, which counts for today. The Second Wind belongs to the run, not to the save.</summary>
-        /// <param name="what">The coins, the lantern or the wick.</param>
-        /// <returns>Null when today's are used up.</returns>
-        public PlayerSave With(AdPlace place, int what, ClimbTuning tuning, int today)
+        /// <summary>With one more step of mastery.</summary>
+        /// <returns>Null when he has not used the lantern enough or cannot pay.</returns>
+        public PlayerSave WithMastery(LanternKind kind, ClimbTuning tuning)
         {
-            if (AdsLeft(place, tuning, today) <= 0) return null;
+            if (!CanMaster(kind, tuning)) return null;
             var next = (PlayerSave)MemberwiseClone();
-            next.adDay = today;
-            next.adCounts = today == adDay ? new List<int>(adCounts) : new List<int>();
-            while (next.adCounts.Count <= (int)place) next.adCounts.Add(0);
-            next.adCounts[(int)place]++;
-            if (place is AdPlace.DoubleCoins or AdPlace.NightCrate) next.coins += what;
-            if (place == AdPlace.LanternLoan) next.loan = (LanternKind)what;
-            if (place == AdPlace.HeadStart) next.firstWicks = new List<Wick> { (Wick)what };
+            next.coins -= tuning.masteryPrices[Mastery(kind, tuning)];
+            next.mastery = Changed(mastery, (int)kind, Mastery(kind, tuning) + 1);
+            return next;
+        }
+
+        /// <summary>
+        /// With the reward of one ad, which counts for the day it was offered on. The Second Wind belongs to the run, not to the save.
+        /// It adds to nothing that unlocks: not to the banked coins, and not to any count of what he did.
+        /// </summary>
+        /// <returns>Null when that day's are used up.</returns>
+        public PlayerSave With(Reward reward, ClimbTuning tuning)
+        {
+            if (AdsLeft(reward.Place, tuning, reward.Day) <= 0) return null;
+            var next = (PlayerSave)MemberwiseClone();
+            next.adDay = AdDayAt(reward.Day);
+            next.adCounts = Changed(next.adDay == adDay ? adCounts : new List<int>(), (int)reward.Place, AdsUsed(reward.Place, reward.Day) + 1);
+            if (reward.Place is AdPlace.DoubleCoins or AdPlace.NightCrate) next.coins += reward.What;
+            if (reward.Place == AdPlace.LanternLoan) next.loan = (LanternKind)reward.What;
+            if (reward.Place == AdPlace.HeadStart) next.firstWicks = new List<Wick> { (Wick)reward.What };
+            return next;
+        }
+
+        /// <summary>A copy with one number changed. Older saves have shorter lists.</summary>
+        private static List<int> Changed(List<int> list, int at, int value)
+        {
+            var next = new List<int>(list);
+            while (next.Count <= at) next.Add(0);
+            next[at] = value;
             return next;
         }
     }

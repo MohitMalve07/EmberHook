@@ -15,6 +15,8 @@ namespace EmberHook
         public int Strikes;
         public int HookKills;
         public int SparkKills;
+        /// <summary>Those of them with the lantern he came with, not with one that a room lent him.</summary>
+        public int CarriedKills;
         public int HurlHits;
         public int RopeBounces;
         public int HurtByBlaze;

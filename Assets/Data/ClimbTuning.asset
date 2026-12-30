@@ -85,17 +85,20 @@ MonoBehaviour:
     damage: 1
     interval: 0.52
   - unlockMeters: 600
-    price: 600
+    price: 700
     damage: 1.7
     interval: 0.64
   - unlockMeters: 1600
-    price: 1200
+    price: 1800
     damage: 1
     interval: 0.36
   - unlockMeters: 3200
-    price: 2400
+    price: 4000
     damage: 0.35
     interval: 0.08
+  masteryHaste: 0.05
+  masteryFoes: 1e000000780000002c010000i
+  masteryPrices: fa0000005802000078050000i
   fanAngle: 14
   prismAngle: 40
   fireworkGap: 0.065
@@ -108,32 +111,32 @@ MonoBehaviour:
   upgrades:
   - perLevel: 0.45
     needs: 0
-    prices: 3c0000006e000000d200000090010000i
+    prices: 3c0000006e0000002c010000bc020000i
   - perLevel: 0.08
     needs: 0
     prices: 5a000000b400000068010000d0020000aa050000i
   - perLevel: 1
     needs: 0
-    prices: 96000000a4010000b0040000i
+    prices: 9600000058020000b80b0000i
   - perLevel: 0.3
     needs: 5
-    prices: 64000000c80000009001000020030000i
+    prices: 64000000c80000005802000078050000i
   - perLevel: 1
     needs: 10
-    prices: 64000000c80000009001000020030000i
+    prices: 64000000c80000005802000078050000i
   - perLevel: 0.5
     needs: 3
     prices: 78000000f0000000e0010000b6030000i
   - perLevel: 0.08
     needs: 3
-    prices: 820000000e0100002602000060040000fc080000i
+    prices: 820000000e010000200300006c070000ac0d0000i
   - perLevel: 3
     needs: 1
-    prices: b80b0000i
+    prices: a00f0000i
   potBonus: 0
   coinMagnet: 0
   startChain: 0
-  avatarNeeds: 000000008813000001000000a00f00000a0000001900000030750000a00f0000i
+  avatarNeeds: 000000008813000001000000701700001400000032000000c8af0000a00f0000i
   windowCoins: 14000000280000003c00000064000000i
   dailyCoins: 3c0000005a00000096000000i
   strikeDamage: 4

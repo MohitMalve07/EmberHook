@@ -147,6 +147,76 @@ namespace EmberHook.Tests
                 }
         }
 
+        // ---- Mastery
+
+        private ClimbTuning Mastered(int step)
+        {
+            var save = new PlayerSave();
+            foreach (LanternKind _ in Kinds) save.mastery.Add(step);
+            return Upgrades.Raise(_tuning, save);
+        }
+
+        [Test]
+        public void EachStepOfMasteryFiresFasterAndNothingElseChanges()
+        {
+            float[] before = _tuning.lanterns.Select(l => l.interval).ToArray();
+            ClimbTuning full = Mastered(3);
+            for (int i = 0; i < Kinds.Length; i++)
+            {
+                Assert.AreEqual(before[i] / 1.15f, full.lanterns[i].interval, 0.0001f);
+                Assert.AreEqual(before[i], _tuning.lanterns[i].interval, "the shared numbers stay as they are");
+                full.lanterns[i].interval = before[i];
+            }
+            Assert.AreEqual(JsonUtility.ToJson(_tuning), JsonUtility.ToJson(full));
+            UnityEngine.Object.DestroyImmediate(full);
+        }
+
+        [Test]
+        public void MasteredLanternsAreStillBestAtTheirOwnJob()
+        {
+            _tuning = Mastered(3);
+            EachLanternIsBestAtItsOwnJob();
+            OneFireworkRowFinishesAGuardWithoutItsShield();
+            UnityEngine.Object.DestroyImmediate(_tuning);
+        }
+
+        [Test]
+        public void AStepNeedsItsFoesAndItsPriceAndEndsAtTheLast()
+        {
+            int foes = _tuning.masteryFoes[0], price = _tuning.masteryPrices[0];
+            Assert.IsNull(new PlayerSave { coins = 99999, sparked = { foes - 1 } }.WithMastery(LanternKind.Tallow, _tuning));
+            Assert.IsNull(new PlayerSave { coins = price - 1, sparked = { foes } }.WithMastery(LanternKind.Tallow, _tuning));
+            Assert.IsNull(new PlayerSave { coins = 99999, sparked = { 0, 9999 } }.WithMastery(LanternKind.Fan, _tuning), "not his");
+
+            var save = new PlayerSave { coins = 99999, sparked = { 9999 } };
+            PlayerSave once = save.WithMastery(LanternKind.Tallow, _tuning);
+            Assert.AreEqual((99999 - price, 1, 0), (once.coins, once.Mastery(LanternKind.Tallow, _tuning), save.Mastery(LanternKind.Tallow, _tuning)));
+            foreach (int _ in _tuning.masteryPrices) save = save.WithMastery(LanternKind.Tallow, _tuning);
+            Assert.AreEqual(99999 - _tuning.masteryPrices.Sum(), save.coins);
+            Assert.IsNull(save.WithMastery(LanternKind.Tallow, _tuning));
+            Assert.AreEqual(0, save.Mastery(LanternKind.Bullseye, _tuning));
+            Assert.AreEqual(0, JsonUtility.FromJson<PlayerSave>("{\"version\":2,\"runs\":9}").Mastery(LanternKind.Tallow, _tuning), "an older save");
+        }
+
+        [Test]
+        public void OnlyHisOwnLanternTeachesAndARunCountsOnce()
+        {
+            ClimbRun Play(LanternKind carried) => Enumerable.Range(1, 40).Select(seed =>
+            {
+                var run = new ClimbRun((uint)seed, _tuning, null, false, carried);
+                new ClimbBot(_tuning) { Rhythm = 0.5f }.Play(run, 90f);
+                return run;
+            }).First(r => r.Stats.SparkKills > 2);
+
+            ClimbRun fan = Play(LanternKind.Fan);
+            Assert.AreEqual(fan.Stats.SparkKills, fan.Stats.CarriedKills, "no room lent him one");
+            var save = new PlayerSave { bought = { LanternKind.Fan }, sparked = { 7, 10 } };
+            save.After(fan, _tuning);
+            CollectionAssert.AreEqual(new[] { 7, 10 + fan.Stats.CarriedKills }, save.After(fan, _tuning).sparked);
+            CollectionAssert.AreEqual(new[] { 7, 10 }, save.sparked);
+            CollectionAssert.AreEqual(new[] { 7 }, new PlayerSave { loan = LanternKind.Fan, sparked = { 7 } }.After(fan, _tuning).sparked, "an ad lent it");
+        }
+
         // ---- Lent for a floor
 
         [Test]

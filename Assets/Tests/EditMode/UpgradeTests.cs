@@ -67,10 +67,14 @@ namespace EmberHook.Tests
         public void ThePricesAreTheOnesOfTheDesign()
         {
             Assert.AreEqual(Upgrades.All.Count, _tuning.upgrades.Length);
-            CollectionAssert.AreEqual(new[] { (4, 60, 400), (5, 90, 1450), (3, 150, 1200), (4, 100, 800), (4, 100, 800), (4, 120, 950), (5, 130, 2300), (1, 3000, 3000) },
+            CollectionAssert.AreEqual(new[] { (4, 60, 700), (5, 90, 1450), (3, 150, 3000), (4, 100, 1400), (4, 100, 1400), (4, 120, 950), (5, 130, 3500), (1, 4000, 4000) },
                 _tuning.upgrades.Select(u => (u.prices.Length, u.prices[0], u.prices[^1])));
             foreach (UpgradeNumbers upgrade in _tuning.upgrades) CollectionAssert.IsOrdered(upgrade.prices);
-            Assert.AreEqual(22000, _tuning.upgrades.Sum(u => u.prices.Sum()) + _tuning.lanterns.Sum(l => l.price), 300);
+            CollectionAssert.IsOrdered(_tuning.masteryPrices);
+            CollectionAssert.IsOrdered(_tuning.masteryFoes);
+            Assert.AreEqual(_tuning.masteryFoes.Length, _tuning.masteryPrices.Length);
+            int all = _tuning.upgrades.Sum(u => u.prices.Sum()) + _tuning.lanterns.Sum(l => l.price) + _tuning.lanterns.Length * _tuning.masteryPrices.Sum();
+            Assert.That(all, Is.InRange(40000, 45000), "the GDD allows the whole shop 45,000 coins, or about 185 regular runs");
         }
 
         [Test]

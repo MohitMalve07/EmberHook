@@ -608,7 +608,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 ### 4B. Progression and economy
 - 5 lanterns: Tallow, Fan, Firework, Prism, Bullseye, and borrowed lanterns in rooms. **Done, see "The lanterns".**
 - 8 upgrades, each unlocked by using what it improves: Coin Magnet, Spark Power, Extra Flame, Long Arm, Hard Hitter, Heavy Throw, Deep Pot, Warm Start. **Done, see "The upgrades".**
-- Lantern mastery and starting wicks, priced after measuring real income from Phase 3.
+- Lantern mastery. **Done, see "Help, harder progress and a ready place for ads".** Starting wicks: still open.
 - Full save with versioning, backup and damage recovery. **Done, see "The save file".**
 - Economy simulation: the shop costs about 45,000 coins, or about 185 regular runs.
 
@@ -622,7 +622,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 - **Not there yet:** if the app is killed in the middle of a run without being left first, that run is lost.
 - **Checks:** 246 EditMode and 18 PlayMode tests, with cut, empty and altered files, both copies damaged, a disk that refuses, and an app closed in the middle of a run. A real-time run was left and continued: 39 coins saved when leaving, 104 at the end, one run counted. **Not checked:** a phone.
 
-**The lanterns** (29 December 2026)
+**The lanterns** (29 December 2026). The prices below are the first ones. The newer ones are in "Help, harder progress and a ready place for ads".
 
 | Lantern | Sparks | Damage of each | Every | Unlocks at | Price |
 |---|---|---|---|---|---|
@@ -649,7 +649,7 @@ Asked for on 29 December 2026, after the first try of 3E on a phone. It replaces
 
 **Checks:** 259 EditMode and 19 PlayMode tests. One of them buys a lantern before the first climb, climbs, closes the game and finds it still owned and paid. A bench of 400 towers for each floor found a place to hang one in 398, 400 and 393 of them. In a real-time run a bought Fan was swapped for a lent Prism and came back on the next floor, two bosses were beaten, and there were no errors. The shop was looked at on a short and a tall screen. **Not checked:** a phone, people, and whether the prices fit real income.
 
-**The upgrades** (29 December 2026)
+**The upgrades** (29 December 2026). The prices and counts below are the first ones. The newer ones are in "Help, harder progress and a ready place for ads".
 
 | Upgrade | One level | Levels | Prices | For sale after |
 |---|---|---|---|---|
@@ -710,9 +710,9 @@ Boss fights, skilled bot, median of 60 runs for each boss (Stockpot, Overdue, Re
 - Lamplighter Pass: every ad reward instantly, within the same caps. No forced ads and no paid random boxes.
 - Player measurement for day 1 and day 7, consent screens, privacy policy.
 
-**State** (29 December 2026): the five rewards and the pass are in the code but **switched off and not verified**. You asked to leave ads for later. No ad button shows and no reward can be reached.
+**State** (30 December 2026): the five rewards and the pass are in the code, tested, and **switched off**. No ad button shows and no reward can be reached. There is no ad SDK in the project.
 - **To switch on:** `Play Test Ads` on the `RewardOffers` component in the Game scene. It plays a stand-in ad, only in the Editor and in builds whose app ID ends in `.dev`. A real service needs one class with the `IAdService` interface, after D9.
-- **Tests that wait:** `RewardTests` and four in `ToySceneTests` are marked Explicit, so a normal run leaves them out. In the only run of `RewardTests` 11 of 12 passed. The Second Wind one failed because no bot died in the Blaze, so that case is not tested. The four scene tests have never passed yet. Look at the new screens too.
+- **How it is built, and the rules:** see "Help, harder progress and a ready place for ads".
 - **To confirm then:** the shop offers one lantern to borrow at a time, by turns. The Head Start is not offered in the first two runs. The pass has no price in the GDD.
 
 **The tester build** (29 December 2026): `EmberHook-testers.apk` with `Docs/TESTER_GUIDE.md`, for the questions of Gates 1 to 3.
@@ -723,7 +723,7 @@ Boss fights, skilled bot, median of 60 runs for each boss (Stockpot, Overdue, Re
 **The UI and art audit** (29 December 2026): 13 findings, all fixed. The list, what stays as it is, and the checks are in `Docs/UI_ART_AUDIT.md`. The rules of the climb did not change.
 - **To confirm:** the pot under the coins instead of under the chain, DONE in stone instead of gold, and the copper bricks of the Clockwork.
 
-**The eight avatars** (29 December 2026). The user asked for them, so they come before Phase 5 and unlock by milestones, not by rows of windows as the GDD says. A look never changes power. Each has all frames of the first hero in the same places: 46 for the body, 16 for the arm, 16 for the scarf, 15 for the lantern, and one asleep for the locked alcove.
+**The eight avatars** (29 December 2026; four goals are higher now, see "Help, harder progress and a ready place for ads"). The user asked for them, so they come before Phase 5 and unlock by milestones, not by rows of windows as the GDD says. A look never changes power. Each has all frames of the first hero in the same places: 46 for the body, 16 for the arm, 16 for the scarf, 15 for the lantern, and one asleep for the locked alcove.
 
 | Avatar | Unlocks when he | New bot, at run | Regular bot | Skilled bot |
 |---|---|---|---|---|
@@ -785,7 +785,7 @@ What was weak, and what was done:
 - A full row gives no hood or scarf, as the GDD wants: the eight avatars have milestones already.
 - The title is one sprite. If the name check (D2) finds another name, only its letters change.
 - **Taken from Hell Fall:** numbers that run up, the new best moment, one next goal chosen by rules, dots on the menu, the shake of a refused tap, a line at the best height, tasks picked by the day. **Not taken:** its dailies can be rolled again by turning the clock back one day, its game over screen hides unlocks, and one class runs all screens.
-- **Left out:** the Daily Tower (needs D13 and D14), lantern mastery and starting wicks (prices wait for real income), a picture to share.
+- **Left out:** the Daily Tower (needs D13 and D14), starting wicks (their price waits for real income), a picture to share.
 - The scene is built by `Tools/scene_builder/ArtBuilder.cs`. It lies in the repository now, outside `Assets`, so no build contains it.
 - **To confirm:** the 40 goals, the coins (20, 40, 60, 100 and 60, 90, 150), the tasks, and the drawn title.
 - **Checked:** all 335 tests pass (308 of the rules, 27 in the real scene). The climb gives the same result bit for bit as before. The scripts compile for Android. Two real runs in real time, one given up and one lost to the Blaze, from the climb over the results to the menu: 0 errors, 16.7 ms a frame in the Editor. Screenshots of the menu, goals, results and upgrades at 1080x1920, 720x1280, 1080x2400 and 1812x2176.
@@ -831,6 +831,76 @@ What was weak, and what was done:
 - The playtest log is `playtest_log_7.csv` now, with `candles` at the end. `EmberHook-candles.apk` is the first build with it, and `TESTER_GUIDE.md` describes that one.
 - **Checked:** all tests pass (320 of the rules, 27 in the real scene). With candles and boss movement at 0 the climb is bit for bit the same as before. One fight with each boss in real time: 0 errors, 16.7 ms a frame in the Editor. Screenshots at 1080x1920, 720x1280 and 1080x2400. The scripts compile for Android.
 - **Not checked:** on a phone, and nobody has listened to the candle's sound.
+
+**Help, harder progress and a ready place for ads** (30 December 2026). The user asked for all three.
+
+*How to play*
+- A "?" at the top left of the menu opens it. Five pages: Tilt, Hook, Fight, Flames, Goal. Each has a small moving picture made of the game's own sprites, and three or four short lines with icons.
+- It never opens by itself, because the first runs teach by playing. The "?" has a dot until the first run is over or he has looked.
+- The words are in `HowToWords`, the pages in the Game scene. The only new pictures are the phone that tilts.
+
+*Harder progress*
+
+| Upgrade | Prices before | Prices now |
+|---|---|---|
+| Coin Magnet | 60, 110, 210, 400 | 60, 110, 300, 700 |
+| Spark Power | 90, 180, 360, 720, 1,450 | same |
+| Extra Flame | 150, 420, 1,200 | 150, 600, 3,000 |
+| Long Arm | 100, 200, 400, 800 | 100, 200, 600, 1,400 |
+| Hard Hitter | 100, 200, 400, 800 | 100, 200, 600, 1,400 |
+| Heavy Throw | 120, 240, 480, 950 | same |
+| Deep Pot | 130, 270, 550, 1,120, 2,300 | 130, 270, 800, 1,900, 3,500 |
+| Warm Start | 3,000 | 4,000 |
+
+| Lantern | Price before / now | | Avatar | Goal before / now |
+|---|---|---|---|---|
+| Fan | 250 | | Librarian | 4,000 / 6,000 coins banked in all |
+| Firework | 600 / 700 | | Clockmaker | 10 / 20 runs past 1,600 m |
+| Prism | 1,200 / 1,800 | | Knight | 25 / 50 bosses in all |
+| Bullseye | 2,400 / 4,000 | | Moonkeeper | 30,000 / 45,000 coins banked in all |
+
+- Heights that unlock lanterns, what opens an upgrade, and the Sweep, Cook and Ember King stay. Higher counts to open upgrades were tried and taken back: they only held weak players up.
+- **Lantern mastery is new.** Each lantern has three steps. A step needs foes that this lantern's sparks beat (30, 120, 300 in all runs together) and then coins (250, 600, 1,400). Each step makes that lantern fire 5% faster, 15% at most. A lantern from a room or from an ad teaches nothing.
+- **The whole shop costs 42,710 coins** (it was 21,960). The GDD allows 45,000. At the GDD's 243 coins for a regular run that is about 176 runs, without goals and daily tasks.
+- **Nobody loses anything:** levels, lanterns, avatars and open upgrades stay in the save. Coins that he spent count at the old prices.
+
+Three careers of each kind of bot, old numbers / new numbers. The bot is the same for both:
+
+| | New | Regular | Skilled |
+|---|---|---|---|
+| Runs with something new, first 10 | 7.0 / 6.7 | 9.7 / 9.7 | 8.7 / 9.0 |
+| Runs with something new, first 20 | 13.3 / 12.3 | 17.0 / 17.0 | 16.3 / 17.0 |
+| Runs with something new, first 40 | 24 / 24 | 28 / 29 | 23 / 27 |
+| Whole shop finished at run | not in 64 | 53 in one of three / 88 in two of three | 33 to 39 / 81 to 85 |
+| Librarian at run | 23 to 30 / 34 to 43 | 12 to 18 / 18 to 22 | 10 to 13 / 16 to 19 |
+| Clockmaker at run | not in 64 | 19 to 30 / 39 to 40 | 16 to 20 / 30 to 31 |
+| Knight at run | not in 64 | 29 to 38 / 58 to 64 | 22 to 30 / 48 to 54 |
+| Moonkeeper at run | not in 64 | 65 to 77 / not in 96 | 47 to 53 / 67 to 79 |
+
+- A new player sees about one new thing less in the first 20 runs. A regular one can only finish the shop after 3,200 m, where the Bullseye goes on sale.
+- The bots earn more than the GDD's players, so people will need more runs than the table says.
+- At full mastery of the Tallow a skilled bot with 3 flames wins 67% of boss fights instead of 61%. The other four were not measured against bosses. Each lantern stays best at its own job, a test keeps that so.
+
+*Ready for ads, without ads*
+
+| Place | What it is for | Pays | Most in a day |
+|---|---|---|---|
+| Second Wind | revive | goes on with 1 flame, once in a run | no daily limit |
+| Double Coins | bonus after a run | the run's banked coins once more | 5 |
+| Night Crate | extra daily reward | 150 coins | 1 |
+| Head Start | bonus before a run | one of three wicks, not in the first two runs | 3 |
+| Lantern Loan | try before he buys | one lantern for one run | 2 |
+
+- **To plug in a service later:** write one class with `IAdService` (`Ready`, and `Show`, which answers true only when the ad was seen to its end), and give it to `RewardOffers.Ads`. Nothing else in the game knows about ads.
+- **Validation:** `Reward.Offer` is the only place that makes a reward, and it decides the amount and checks the rules. `PlayerSave.With` checks the daily count again when it pays. A service that answers twice pays once. An ad that ends after midnight still pays. A clock turned back by one day gives no new ads.
+- **Ads never unlock:** a test takes every ad of 400 days and finds avatars, goals, mastery, records and banked coins unchanged. All of it can be reached by playing, and the careers above were played without ads.
+- **Limit:** all of this is checked on the phone only, like the save file. A game server would be needed against cheaters.
+
+- The playtest log is `playtest_log_8.csv` now, with `mastery` at the end. `TESTER_GUIDE.md` still describes `EmberHook-candles.apk`, which does not have any of this. It changes with the next build.
+- **Decided** (30 December 2026): lantern mastery stays as built: +5% fire rate per step, after 30, 120 and 300 foes, for 250, 600 and 1,400 coins. The GDD names lantern mastery but not what it does.
+- **To confirm:** the new upgrade and lantern prices and the higher avatar goals. Many of them differ from the GDD.
+- **Checked:** all tests pass (341 of the rules, 35 in the real scene). The 16 ad tests that waited run with the others now. Without mastery the climb is bit for bit the same as before. One run in real time to 1,053 m: 0 errors, 16.7 ms a frame in the Editor. Screenshots at 720x1280, 1080x1920 and 1080x2400. The scripts compile for Android.
+- **Not checked:** on a phone, and with people. Bots do not say whether the later prices feel fair. No real ad service has been tried.
 
 ### 4D. Mobile, testing and store
 - Performance on a low, middle and high Android phone. Proposed targets: steady 60 fps on the middle phone, 30 fps minimum on the low one, no memory growth over 30 minutes.
@@ -910,7 +980,7 @@ None of these block Phase 0 or Phase 1.
 | D5 | Boss attack patterns | Phase 3 for the Stockpot, Phase 4 for the rest | **Decided for The Regulator:** falling weights and a pendulum, then three feathers below 45% health. **Decided for the Stockpot:** Soup Lob and Arm Slam, then Boil Over below 45% health. **Decided for The Overdue:** loose pages and a dive, then a page storm below 45% |
 | D6 | Fish Audio's role and plan | Phase 3 | Its public API lists no music or sound effect endpoint, and Hell Fall's notes say the free plan is non-commercial. Use it only for creature voices on a paid plan, or not at all. 3D did not need it |
 | D7 | How often do wick choices appear? | Phase 4 | **Decided:** one row per floor (300, 1,900 and 3,500 m). With half of a pair burning, the next row always offers the other half |
-| D8 | Middle upgrade levels, mastery and starting wick prices | Phase 4 | Upgrade levels: for now each step grows by the same factor between the GDD's two prices. Mastery and starting wicks: set them from income data |
+| D8 | Middle upgrade levels, mastery and starting wick prices | Phase 4 | Upgrade levels: raised on 30 December 2026, to confirm. Mastery: **decided**, +5% fire rate per step. Starting wicks: set them from income data |
 | D9 | Ad, purchase and measurement services | Phase 4 | Choose together, since they share consent rules |
 | D10 | Store accounts and permanent app ID | Phase 4 | The ID cannot change after the first upload |
 | D11 | "Lighthouse" is both a lantern and a fusion | Phase 4 | **Decided:** the fusion keeps the name. The lantern is the Bullseye |

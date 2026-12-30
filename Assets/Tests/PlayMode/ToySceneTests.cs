@@ -12,6 +12,13 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace EmberHook.Tests
 {
+    internal static class RunTuning
+    {
+        /// <summary>The numbers this run climbs with.</summary>
+        public static ClimbTuning Tuning(this ClimbRun run) =>
+            (ClimbTuning)typeof(ClimbRun).GetField("_tuning", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(run);
+    }
+
     /// <summary>Plays the real scene with a real touch device.</summary>
     public class ToySceneTests
     {
@@ -590,7 +597,7 @@ namespace EmberHook.Tests
         [UnityTest]
         public IEnumerator AnOldSaveShowsAllItEarnedOneAfterTheOther()
         {
-            const string json = "{\"version\":1,\"number\":3,\"coins\":5000,\"bestHeight\":1700,\"runs\":20}";
+            const string json = "{\"version\":1,\"number\":3,\"coins\":7000,\"bestHeight\":1700,\"runs\":20}";
             File.WriteAllText(SaveFile.PathOf(0), Hash128.Compute(json) + "\n" + json);
             yield return Restart();
             Assert.AreEqual(GameScreen.NewAvatar, _game.Shown);
@@ -605,7 +612,7 @@ namespace EmberHook.Tests
             yield return Restart();
             Assert.AreEqual(GameScreen.Menu, _game.Shown);
             PlayerSave save = SaveFile.Load();
-            Assert.AreEqual((AvatarKind.Librarian, 2, 5000, 1700), (save.Worn, save.avatars.Count, FromRuns(save), save.bestHeight));
+            Assert.AreEqual((AvatarKind.Librarian, 2, 7000, 1700), (save.Worn, save.avatars.Count, FromRuns(save), save.bestHeight));
         }
 
         [UnityTest]
@@ -617,7 +624,7 @@ namespace EmberHook.Tests
             Assert.AreEqual(GameScreen.Avatars, _game.Shown);
             yield return Tap(Middle("Knight Alcove"));
             Assert.AreEqual("KNIGHT", GameObject.Find("Avatars Screen/Panel/Name").GetComponent<Text>().text);
-            Assert.AreEqual("0/25", GameObject.Find("Avatars Screen/Panel/Progress").GetComponent<Text>().text);
+            Assert.AreEqual("0/50", GameObject.Find("Avatars Screen/Panel/Progress").GetComponent<Text>().text);
             yield return Tap(Middle("Wear"));
             Assert.AreEqual(AvatarKind.Lamplighter, SaveFile.Load().Worn, "still locked");
             yield return Tap(Middle("Sweep Alcove"));
@@ -651,7 +658,7 @@ namespace EmberHook.Tests
             yield return Tap(Middle("Close Ad"));
         }
 
-        [UnityTest, Explicit("The ads are switched off for now")]
+        [UnityTest]
         public IEnumerator ASecondWindGoesOnWithTheSameRunOnceAndItCountsOnce()
         {
             _offers.Ads = _testAd;
@@ -682,7 +689,106 @@ namespace EmberHook.Tests
             Assert.AreEqual(2, File.ReadAllLines(PlaytestLog.FilePath).Length, "a header and one run");
         }
 
-        [UnityTest, Explicit("The ads are switched off for now")]
+        /// <summary>Answers at once, and twice.</summary>
+        private sealed class HastyAds : IAdService
+        {
+            public bool Seen = true;
+            public bool Ready => true;
+            public int Shown;
+
+            public void Show(AdPlace place, System.Action<bool> done)
+            {
+                Shown++;
+                done(Seen);
+                done(true);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator AnAdPaysOnceAlsoWhenItsServiceAnswersTwiceAndNothingWhenItFailed()
+        {
+            var ads = new HastyAds { Seen = false };
+            _offers.Ads = ads;
+            yield return Tap(Middle("Upgrades"));
+            yield return Tap(Middle("Upgrades Done")); // the menu fills its buttons as it opens
+            yield return Tap(Middle("Night Crate"));
+            Assert.AreEqual((1, 0, false), (ads.Shown, SaveFile.Load().coins, _offers.Watching));
+            ads.Seen = true;
+            yield return Tap(Middle("Night Crate"));
+            Assert.AreEqual((2, 150), (ads.Shown, SaveFile.Load().coins));
+            Assert.IsNull(GameObject.Find("Night Crate"), "until tomorrow");
+        }
+
+        /// <summary>The game as it ships: no service, so no button and no offer anywhere.</summary>
+        [UnityTest]
+        public IEnumerator WithoutAnAdServiceNothingAsksForAnAd()
+        {
+            Assert.IsNull(_offers.Ads);
+            AdButton[] all = Object.FindObjectsByType<AdButton>(FindObjectsInactive.Include);
+            Assert.AreEqual(8, all.Length);
+            void None() => Assert.IsFalse(all.Any(button => button.isActiveAndEnabled), _game.Shown.ToString());
+            None();
+            yield return Tap(Middle("Lanterns"));
+            None();
+            yield return Tap(Middle("Lanterns Done"));
+            yield return Tap(Middle("Climb"));
+            yield return ClimbUntilTheEnd();
+            Assert.AreEqual(GameScreen.Results, _game.Shown);
+            None();
+        }
+
+        [UnityTest]
+        public IEnumerator HowToPlayOpensFromTheMenuTurnsItsPagesAndCloses()
+        {
+            Image dot = GameObject.Find("How To Play/Dot").GetComponent<Image>();
+            Assert.IsTrue(dot.enabled, "a new player is told where help is");
+            Assert.IsEmpty(Object.FindObjectsByType<FlipBook>());
+            var pages = (HowToPage[])System.Enum.GetValues(typeof(HowToPage));
+            for (int time = 0; time < 2; time++)
+            {
+                yield return Tap(Middle("How To Play"));
+                Assert.AreEqual(GameScreen.HowTo, _game.Shown);
+                Assert.IsNull(GameObject.Find("Help Back"));
+                foreach (HowToPage page in pages)
+                {
+                    Assert.AreEqual(HowToWords.Title(page), GameObject.Find("Topic").GetComponent<Text>().text);
+                    Assert.AreEqual(1, Object.FindObjectsByType<FlipBook>().Length);
+                    Assert.IsNotNull(GameObject.Find(page + " Page"));
+                    if (page != pages[^1]) yield return Tap(Middle("Help Next"));
+                }
+                Assert.IsNull(GameObject.Find("Help Next"));
+                yield return Tap(Middle("Help Back"));
+                Assert.IsNotNull(GameObject.Find(pages[^2] + " Page"));
+                if (time == 0) yield return Tap(Middle("Help Done"));
+                else
+                {
+                    Hold(Key.Escape);
+                    yield return null;
+                    Hold();
+                    yield return null;
+                }
+                Assert.AreEqual(GameScreen.Menu, _game.Shown);
+                Assert.IsFalse(dot.enabled);
+                Assert.IsEmpty(Object.FindObjectsByType<FlipBook>(), "nothing moves behind the other screens");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator AStepOfMasteryIsPaidInTheLanternShopAndFiresFaster()
+        {
+            ClimbTuning tuning = _game.Run.Tuning();
+            SaveFile.Write(new PlayerSave { runs = 5, coins = 300, sparked = { 30 }, windows = Enumerable.Range(0, 40).ToList(), windowsShown = 40 });
+            yield return Restart();
+            float slow = tuning.lanterns[0].interval;
+            Assert.IsTrue(GameObject.Find("Lanterns/Dot").GetComponent<Image>().enabled);
+            yield return Tap(Middle("Lanterns"));
+            yield return Tap(Middle("Mastery Button"));
+            yield return Tap(Middle("Mastery Button"));
+            Assert.AreEqual((50, 1), (SaveFile.Load().coins, SaveFile.Load().mastery[0]), "the next step needs more foes");
+            Assert.Less(_game.Run.Tuning().lanterns[0].interval, slow);
+        }
+
+        [UnityTest]
         public IEnumerator SayingNoToASecondWindShowsTheResults()
         {
             _offers.Ads = _testAd;
@@ -694,7 +800,7 @@ namespace EmberHook.Tests
             StringAssert.Contains(",Blaze,", File.ReadAllLines(PlaytestLog.FilePath)[1]);
         }
 
-        [UnityTest, Explicit("The ads are switched off for now")]
+        [UnityTest]
         public IEnumerator TheNightCratePaysOnceADayAndAHeadStartBurnsFromTheStart()
         {
             _offers.Ads = _testAd;
@@ -716,14 +822,14 @@ namespace EmberHook.Tests
             yield return Tap(Middle("Head Start"));
             Assert.AreEqual(GameScreen.HeadStart, _game.Shown);
             Wick wanted = Rewards.FirstWicks(SaveFile.Load(), Rewards.Today)[1];
-            yield return Tap(Middle("Wick 1"));
+            yield return Tap(Middle("Panel/Wick 1")); // the play screen has labels of that name
             yield return WatchTheAd();
             Assert.IsTrue(_game.Playing);
             CollectionAssert.AreEqual(new[] { wanted }, _game.Run.Wicks.Burning);
             Assert.AreEqual(150, SaveFile.Load().coins, "the crate is still there");
         }
 
-        [UnityTest, Explicit("The ads are switched off for now")]
+        [UnityTest]
         public IEnumerator WithThePassTheResultsDoubleTheCoinsAtOnceAndOnlyOnce()
         {
             SaveFile.Write(new PlayerSave { pass = true, runs = 5, lanterns = { new FallenLantern { height = 8, bonus = 40, runsLeft = 2 } } });

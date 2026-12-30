@@ -30,6 +30,8 @@ namespace EmberHook
                 int at = tuning.lanterns[i].unlockMeters;
                 if (at > before.bestHeight && at <= after.bestHeight) _lines.Add((NewsKind.Lantern, $"FOR SALE: {LanternWords.Name((LanternKind)i)}"));
             }
+            LanternKind used = after.Carried;
+            if (after.IsMasteryOpen(used, tuning) && !before.IsMasteryOpen(used, tuning)) _lines.Add((NewsKind.Lantern, $"FOR SALE: {LanternWords.Mastery(used)}"));
             for (int i = before.earned.Count; i < after.earned.Count; i++)
                 _lines.Add((NewsKind.Upgrade, $"FOR SALE: {UpgradeWords.Name(after.earned[i])}"));
         }

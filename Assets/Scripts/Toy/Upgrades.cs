@@ -22,6 +22,7 @@ namespace EmberHook
             raised.blazeShove += By(UpgradeKind.HeavyThrow);
             raised.potBonus += By(UpgradeKind.DeepPot);
             raised.startChain += Mathf.RoundToInt(By(UpgradeKind.WarmStart));
+            foreach (LanternKind kind in Enum.GetValues(typeof(LanternKind))) raised.lanterns[(int)kind].interval /= 1f + tuning.masteryHaste * save.Mastery(kind, tuning);
             return raised;
 
             float By(UpgradeKind kind) => tuning.upgrades[(int)kind].perLevel * save.Level(kind, tuning);

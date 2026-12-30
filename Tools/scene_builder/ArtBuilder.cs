@@ -333,7 +333,7 @@ public static class ArtBuilder
         var menuHero = climber.GetComponent<MenuHero>(); Wire(menuHero, ("heroes", heroes), ("figure", hFigure), ("arm", hArm), ("scarf", hScarf), ("lantern", hLantern), ("rope", strand), ("length", 40f));
         var fire = Pic("Blaze", night, lowMid, new Vector2(0f, -80f), new Vector2(480f, 112f), S("Blaze/blaze_bands_burn_01")); fire.type = Image.Type.Tiled; Wire(fire.gameObject.AddComponent<ClipImage>(), ("clip", "Blaze/blaze_bands_burn"));
 
-        var menu = Group("Menu", ui); Pic("Logo", menu.transform, topMid, new Vector2(-1f, -4f), new Vector2(124f, 27f), S("Menu/menu_logo"));
+        var menu = Group("Menu", ui); Pic("Logo", menu.transform, topMid, new Vector2(0f, -4f), new Vector2(124f, 27f), S("Menu/menu_logo"));
         var relit = Label("Relit", menu.transform, topMid, new Vector2(-1f, -34f), new Vector2(150f, 8f), "", 1, W6, TextAnchor.UpperCenter);
         var bestEver = Label("Best", menu.transform, topLeft, new Vector2(5f, -44f), new Vector2(50f, 16f), "", 1, W6, TextAnchor.UpperLeft);
         Pic("Purse Coin", menu.transform, Vector2.one, new Vector2(-5f, -43f), new Vector2(8f, 8f), S("Pickups/pickup_coin")); var savings = Label("Purse", menu.transform, Vector2.one, new Vector2(-15f, -44f), new Vector2(50f, 8f), "", 1, E3, TextAnchor.UpperRight);
@@ -348,7 +348,8 @@ public static class ArtBuilder
         var lanternsButton = Door("Lanterns", "LANTERNS", "lanterns", -22f); var upgradesButton = Door("Upgrades", "UPGRADES", "upgrades", 22f); var avatarsButton = Door("Avatars", "AVATARS", "avatars", 66f);
         var goalsDot = Dot(goalsButton); var lanternsDot = Dot(lanternsButton); var upgradesDot = Dot(upgradesButton);
         var menuTower = keep.gameObject.AddComponent<MenuTower>(); Wire(menuTower, ("windows", lights), ("burning", F("Menu/menu_window_lit")), ("catching", S("Menu/menu_window_catch")), ("count", relit), ("best", bestEver), ("coins", savings), ("sounds", player));
-        var gear = Push("Menu Settings", menu.transform, Vector2.one, new Vector2(-4f, -8f), new Vector2(24f, 24f), "stone", W6, ""); Pic("Icon", gear.transform, mid, new Vector2(0f, 1f), new Vector2(16f, 16f), S("Interface/ui_icon_gear"));
+        var gear = Push("Menu Settings", menu.transform, Vector2.one, new Vector2(-2f, -8f), new Vector2(24f, 24f), "stone", W6, ""); Pic("Icon", gear.transform, mid, new Vector2(0f, 1f), new Vector2(16f, 16f), S("Interface/ui_icon_gear"));
+        var help = Push("How To Play", menu.transform, topLeft, new Vector2(2f, -8f), new Vector2(24f, 24f), "stone", W6, "?"); help.GetComponentInChildren<Text>().fontSize = 16; var helpDot = Dot(help); helpDot.rectTransform.anchoredPosition = new Vector2(3f, 3f);
         var crate = AdPush("Night Crate", menu.transform, lowMid, new Vector2(-45f, 74f), new Vector2(88f, 24f)); var headStart = AdPush("Head Start", menu.transform, lowMid, new Vector2(45f, 74f), new Vector2(88f, 24f));
 
         Transform Panel(string name, CanvasGroup group, float top, float tall, float wide, string title)
@@ -389,14 +390,16 @@ public static class ArtBuilder
         var purse = Purse(lp); int lanternKinds = Enum.GetNames(typeof(LanternKind)).Length; var buys = new Object[lanternKinds]; var states = new Object[lanternKinds];
         for (int i = 0; i < lanternKinds; i++)
         {
-            var kind = (LanternKind)i; float y = -31f - 36f * i;
-            Pic(kind + " Icon", lp, topLeft, new Vector2(8f, y - 8f), new Vector2(16f, 16f), S("Interface/ui_lantern_" + kind.ToString().ToLowerInvariant()));
-            Label(kind + " Name", lp, topLeft, new Vector2(28f, y - 7f), new Vector2(80f, 8f), LanternWords.Name(kind), 1, W6, TextAnchor.UpperLeft, false);
-            Label(kind + " Sparks", lp, topLeft, new Vector2(28f, y - 18f), new Vector2(80f, 8f), LanternWords.Sparks(kind), 1, T5, TextAnchor.UpperLeft, false);
-            var b = Push(kind + " Button", lp, Vector2.one, new Vector2(-8f, y - 2f), new Vector2(54f, 28f), "gold", K0, ""); buys[i] = b; states[i] = Priced(b);
+            var kind = (LanternKind)i; float y = -29f - 29f * i;
+            Pic(kind + " Icon", lp, topLeft, new Vector2(8f, y - 4f), new Vector2(16f, 16f), S("Interface/ui_lantern_" + kind.ToString().ToLowerInvariant()));
+            Label(kind + " Name", lp, topLeft, new Vector2(28f, y - 4f), new Vector2(80f, 8f), LanternWords.Name(kind), 1, W6, TextAnchor.UpperLeft, false);
+            Label(kind + " Sparks", lp, topLeft, new Vector2(28f, y - 15f), new Vector2(80f, 8f), LanternWords.Sparks(kind), 1, T5, TextAnchor.UpperLeft, false);
+            var b = Push(kind + " Button", lp, Vector2.one, new Vector2(-8f, y), new Vector2(54f, 25f), "gold", K0, ""); buys[i] = b; states[i] = Priced(b);
         }
+        Pic("Mastery Back", lp, topMid, new Vector2(0f, -177f), new Vector2(158f, 34f), S("Interface/ui_pixel_k0")); var masterName = Label("Mastery Name", lp, topLeft, new Vector2(10f, -182f), new Vector2(100f, 8f), "", 1, E3, TextAnchor.UpperLeft, false); var masterDetail = Label("Mastery Detail", lp, topLeft, new Vector2(10f, -198f), new Vector2(80f, 8f), "", 1, T5, TextAnchor.UpperLeft, false);
+        var masterPips = Enumerable.Range(0, tuning.masteryPrices.Length).Select(i => (Object)Pic("Mastery Pip " + (i + 1), lp, topLeft, new Vector2(85f + 6f * i, -197f), new Vector2(6f, 7f), S("Interface/ui_pip_02"))).ToArray(); var masterButton = Push("Mastery Button", lp, Vector2.one, new Vector2(-8f, -181f), new Vector2(54f, 26f), "gold", K0, ""); var masterState = Priced(masterButton);
         var loan = AdPush("Lantern Loan", shop.transform, lowMid, Down(280f, 24f), new Vector2(132f, 24f)); var shopDone = Push("Lanterns Done", lp, topMid, new Vector2(0f, -214f), new Vector2(132f, 28f), "stone", W6, "DONE");
-        Wire(toy.GetComponent<LanternShop>(), ("tuning", tuning), ("coins", purse), ("buttons", buys), ("states", states), ("looks.gold", F("Interface/ui_button_gold")[0]), ("looks.goldPressed", F("Interface/ui_button_gold")[1]), ("looks.stone", F("Interface/ui_button_stone")[0]), ("looks.onGold", (Color)K0), ("looks.onStone", (Color)W6), ("looks.onPanel", (Color)T5));
+        Wire(toy.GetComponent<LanternShop>(), ("masteryName", masterName), ("masteryDetail", masterDetail), ("pips", masterPips), ("pipFull", S("Interface/ui_pip_01")), ("pipEmpty", S("Interface/ui_pip_02")), ("masteryButton", masterButton), ("masteryState", masterState), ("tuning", tuning), ("coins", purse), ("buttons", buys), ("states", states), ("looks.gold", F("Interface/ui_button_gold")[0]), ("looks.goldPressed", F("Interface/ui_button_gold")[1]), ("looks.stone", F("Interface/ui_button_stone")[0]), ("looks.onGold", (Color)K0), ("looks.onStone", (Color)W6), ("looks.onPanel", (Color)T5));
 
         var lab = Group("Upgrades Screen", ui); var gp = Panel("Panel", lab, 16f, 286f, 168f, "UPGRADES");
         var purse2 = Purse(gp); const int Pips = 5; var pips = new List<Object>(); int many = Upgrades.All.Count; var raises = new Object[many]; var costs = new Object[many]; var details = new Object[many];
@@ -473,6 +476,66 @@ public static class ArtBuilder
         Wire(toy.GetComponent<GoalScreen>(), ("tuning", tuning), ("restText", renewed), ("taskWords", taskWords), ("taskCounts", taskCounts), ("taskFills", taskFills), ("taskWidth", 152f), ("floorText", floorName), ("lowerButton", lower), ("higherButton", higher), ("windows", panes), ("signs", signs), ("feats", signOf.Select(n => (Object)S("Interface/ui_sign_" + n)).ToArray()),
             ("lit", S("Interface/ui_goal_window_01")), ("dark", S("Interface/ui_goal_window_02")), ("signLit", (Color)Hex(0x7A3D14)), ("signDark", (Color)T5), ("frame", picked), ("goalText", aimWords), ("countText", aimCount), ("coinText", aimCoins), ("fill", aimFill), ("width", 152f));
 
+        // How to play: small pictures made of the game's own sprites, that turn like a flip book.
+        var guide = Group("How To Screen", ui); var hp = Panel("Panel", guide, 16f, 288f, 168f, "HOW TO PLAY"); int pageCount = Enum.GetNames(typeof(HowToPage)).Length;
+        var stageAt = Ui("Stage", hp, topMid, new Vector2(0f, -28f), new Vector2(152f, 106f), typeof(Image), typeof(RectMask2D)); stageAt.GetComponent<Image>().color = K0; stageAt.GetComponent<Image>().raycastTarget = false;
+        // Only the two plain rows of the first floor's wall: the texture holds every floor and every light.
+        for (int i = 0; i < 24; i++) { var row = Ui("Bricks " + (i + 1), stageAt, Vector2.zero, new Vector2(i % 4 * 40f, i / 4 * 20f), new Vector2(40f, 20f), typeof(RawImage)).GetComponent<RawImage>(); row.texture = S("Tower/tower_all_wall").texture; row.uvRect = new Rect(0f, 1f / 9f, 1f, 1f / 9f); row.raycastTarget = false; }
+        Image Prop(Transform on, float x, float y, string sprite) { var sp = S(sprite); return Pic(sp.name, on, Vector2.zero, new Vector2(x - Mathf.Floor(sp.rect.width / 2f), y - Mathf.Floor(sp.rect.height / 2f)), sp.rect.size, sp); }
+        void Say(Transform on, float x, float y, string words, Color ink) => Label("Words", on, Vector2.zero, new Vector2(x - 40f, y), new Vector2(80f, 8f), words, 1, ink, TextAnchor.MiddleCenter);
+        void Climber2(Transform on, float x, float y, HeroAction act, Vector2? hook = null)
+        {
+            var look = heroes.looks[0]; var at = new Vector2(x, y); var body = Ui("Climber", on, Vector2.zero, at, Vector2.zero, typeof(RectTransform)); var up = hook is { } h ? (h - at).normalized : Vector2.up;
+            Image Layer(string n, Sprite sp, Vector2 off) { var i = Pic(n, body, mid, off, sp.rect.size, sp); i.rectTransform.pivot = sp.pivot / sp.rect.size; return i; }
+            Layer("Scarf", look.scarves[10], HeroView.ScarfKnot * 16f); var arm = new Vector2(up.x < 0f ? -4f : 4f, -2f); if (hook != null) Layer("Arm", look.arms[HeroView.ArmFrame(up)], arm);
+            Layer("Figure", look.actions[(int)act].frames[0], Vector2.zero); Layer("Lantern", look.lanterns[7], HeroView.LanternHandle * 16f);
+            if (hook is not { } end) return; var hand = at + arm + up * 11f; int steps = Mathf.Max(1, Mathf.RoundToInt((end - hand).magnitude / 2f));
+            for (int i = 0; i <= steps; i++) { var spot = Vector2.Lerp(hand, end, (float)i / steps); var bit = Pic("Rope", on, Vector2.zero, new Vector2(Mathf.Round(spot.x), Mathf.Round(spot.y) - 1f), new Vector2(1f, 3f), null); bit.color = i % 2 == 0 ? (Color)H3 : (Color)Hex(0x1E9BB2); }
+        }
+        void Flames3(Transform on, int lit) { for (int i = 0; i < 3; i++) Prop(on, 10f + 11f * i, 96f, i < lit ? "Interface/ui_flame_01" : "Interface/ui_flame_02"); }
+        GameObject Book(HowToPage page, float seconds, params Action<Transform>[] drawn)
+        {
+            var book = Ui(page + " Page", stageAt, Vector2.zero, Vector2.zero, new Vector2(152f, 106f), typeof(RectTransform)).gameObject;
+            var sheets = drawn.Select((draw, i) => { var one = Ui("Picture " + (i + 1), book.transform, Vector2.zero, Vector2.zero, new Vector2(152f, 106f), typeof(RectTransform)); draw(one); return (Object)one.gameObject; }).ToArray();
+            Wire(book.AddComponent<FlipBook>(), ("pictures", sheets), ("seconds", seconds)); book.SetActive(false); return book;
+        }
+        void Thumb(Transform on, bool down) => Prop(on, 126f, 26f, down ? "Interface/ui_hook_button_02" : "Interface/ui_hook_button_01");
+        void Lean(Transform on, int way) { Prop(on, 76f, 20f, "Interface/ui_phone_0" + (way + 2)); if (way != 0) Prop(on, 76f + way * 24f, 20f, way < 0 ? "Interface/ui_icon_left" : "Interface/ui_icon_right"); Climber2(on, 76f + way * 40f, 66f, HeroAction.Rise); }
+        void Spikes(Transform on) { Prop(on, 128f, 28f, "Enemies/enemy_thornball_idle_01"); Say(on, 128f, 6f, "KEEP OFF", Hex(0xFF7A8A)); }
+        var ringSpot = new Vector2(60f, 62f); var books = new Object[]
+        {
+            Book(HowToPage.Tilt, .6f, on => Lean(on, 0), on => Lean(on, -1), on => Lean(on, 0), on => Lean(on, 1)),
+            Book(HowToPage.Hook, .55f,
+                on => { Prop(on, ringSpot.x, ringSpot.y, "Pickups/pickup_ring"); Prop(on, ringSpot.x, ringSpot.y, "Interface/ui_target_frame"); Climber2(on, 40f, 20f, HeroAction.Fall); Thumb(on, false); },
+                on => { Prop(on, ringSpot.x, ringSpot.y, "Pickups/pickup_ring"); Climber2(on, 40f, 20f, HeroAction.Throw, ringSpot); Thumb(on, true); },
+                on => { Prop(on, ringSpot.x, ringSpot.y, "Pickups/pickup_ring"); Climber2(on, 50f, 40f, HeroAction.Zip, ringSpot); Thumb(on, true); },
+                on => { Prop(on, ringSpot.x, ringSpot.y, "Pickups/pickup_ring"); Climber2(on, 66f, 86f, HeroAction.Rise); Thumb(on, false); }),
+            Book(HowToPage.Fight, .6f,
+                on => { Spikes(on); Climber2(on, 34f, 22f, HeroAction.Rise); Prop(on, 34f, 52f, "Pickups/pickup_spark"); Prop(on, 34f, 68f, "Pickups/pickup_spark"); Prop(on, 34f, 88f, "Enemies/enemy_soot_idle_01"); Prop(on, 76f, 60f, "Enemies/enemy_imp_idle_01"); Prop(on, 112f, 84f, "Enemies/enemy_soot_idle_02"); },
+                on => { Spikes(on); Climber2(on, 34f, 22f, HeroAction.Rise); Prop(on, 34f, 88f, "Effects/effect_enemy_burst_02"); Prop(on, 76f, 60f, "Enemies/enemy_imp_idle_02"); Prop(on, 76f, 60f, "Interface/ui_target_frame"); Prop(on, 112f, 84f, "Enemies/enemy_soot_idle_03"); },
+                on => { Spikes(on); Climber2(on, 44f, 32f, HeroAction.Throw, new Vector2(76f, 60f)); Prop(on, 76f, 60f, "Enemies/enemy_imp_warn_01"); Prop(on, 112f, 84f, "Enemies/enemy_soot_idle_04"); },
+                on => { Spikes(on); Climber2(on, 66f, 60f, HeroAction.Rise); Prop(on, 98f, 74f, "Enemies/enemy_imp_hurled_01"); Prop(on, 116f, 88f, "Effects/effect_enemy_burst_03"); }),
+            Book(HowToPage.Flames, .8f,
+                on => { Flames3(on, 3); Climber2(on, 44f, 34f, HeroAction.Fall); Prop(on, 70f, 44f, "Enemies/enemy_imp_warn_01"); Prop(on, 118f, 56f, "Pickups/pickup_candle_01"); },
+                on => { Flames3(on, 2); Climber2(on, 40f, 34f, HeroAction.Hurt); Prop(on, 70f, 44f, "Enemies/enemy_imp_idle_01"); Prop(on, 118f, 56f, "Pickups/pickup_candle_02"); Say(on, 40f, 56f, "-1", Hex(0xFF7A8A)); },
+                on => { Flames3(on, 2); Climber2(on, 92f, 48f, HeroAction.Rise); Prop(on, 118f, 56f, "Pickups/pickup_candle_03"); },
+                on => { Flames3(on, 3); Climber2(on, 114f, 56f, HeroAction.Rise); Say(on, 114f, 80f, "+1 FLAME", E3); }),
+            Book(HowToPage.Goal, .8f,
+                on => { Prop(on, 76f, -26f, "Blaze/blaze_bands_burn_01"); Prop(on, 112f, 48f, "Tower/tower_kitchens_ledge_01"); Climber2(on, 50f, 52f, HeroAction.Rise); Say(on, 50f, 74f, "POT 24", E3); },
+                on => { Prop(on, 76f, -22f, "Blaze/blaze_bands_burn_02"); Prop(on, 112f, 48f, "Tower/tower_kitchens_ledge_01"); Climber2(on, 112f, 68f, HeroAction.Land); Prop(on, 100f, 95f, "Pickups/pickup_coin"); Say(on, 120f, 91f, "+24", E3); },
+                on => { Prop(on, 76f, -26f, "Blaze/blaze_bands_burn_03"); Prop(on, 40f, 78f, "Wicks/wick_flame_01"); Prop(on, 40f, 98f, "Wicks/wick_twin-flame"); Climber2(on, 76f, 60f, HeroAction.Rise); },
+                on => { Prop(on, 76f, -30f, "Blaze/blaze_bands_burn_04"); Prop(on, 40f, 98f, "Wicks/wick_twin-flame"); Climber2(on, 42f, 72f, HeroAction.Rise); Say(on, 100f, 76f, "NEW POWER", E3); })
+        };
+        var topic = Label("Topic", hp, topMid, new Vector2(0f, -140f), new Vector2(150f, 12f), "", 2, E3, TextAnchor.UpperCenter, false); var guideLines = new Object[HowToWords.Rows]; var guideIcons = new Object[HowToWords.Rows];
+        for (int i = 0; i < HowToWords.Rows; i++) { var slot = Ui("Line " + (i + 1), hp, topLeft, new Vector2(8f, -156f - 16f * i), new Vector2(16f, 16f), typeof(RectTransform)); guideIcons[i] = Pic("Icon", slot, mid, Vector2.zero, new Vector2(16f, 16f), S("Pickups/pickup_ring")); guideLines[i] = Label("Text", hp, topLeft, new Vector2(30f, -160f - 16f * i), new Vector2(130f, 8f), "", 1, W6, TextAnchor.UpperLeft, false); }
+        string[] guideSprites = { "Interface/ui_icon_phone", "Interface/ui_sign_task", "Interface/ui_icon_gear", null, "Pickups/pickup_ring", "Wicks/wick_long-rope", "Wicks/wick_double-knot", null, "Pickups/pickup_spark", "Interface/ui_upgrade_heavy-throw", "Enemies/enemy_guard_shield", "Interface/ui_sign_boss", "Interface/ui_flame_02", "Pickups/pickup_candle_01", "Interface/ui_sign_boss", "Hero/hero_lantern_out_02", "Interface/ui_sign_height", "Pickups/pickup_coin", "Wicks/wick_flame_01", "Interface/ui_menu_upgrades" };
+        if (guideSprites.Length != pageCount * HowToWords.Rows || books.Length != pageCount) throw new Exception("help pages");
+        Button Leaf(string name, bool left) { var b = Push(name, hp, left ? topLeft : Vector2.one, new Vector2(left ? 8f : -8f, -224f), new Vector2(32f, 24f), "stone", W6, ""); Pic("Icon", b.transform, mid, new Vector2(0f, 1f), new Vector2(8f, 11f), S(left ? "Interface/ui_icon_left" : "Interface/ui_icon_right")); return b; }
+        var leafBack = Leaf("Help Back", true); var leafNext = Leaf("Help Next", false); var leafPips = Enumerable.Range(0, pageCount).Select(i => (Object)Pic("Help Pip " + (i + 1), hp, topMid, new Vector2(-16f + 8f * i, -233f), new Vector2(6f, 7f), S("Interface/ui_pip_02"))).ToArray();
+        var helpDone = Push("Help Done", hp, topMid, new Vector2(0f, -252f), new Vector2(132f, 28f), "stone", W6, "DONE");
+        var howTo = toy.GetComponent<HowToScreen>(); if (howTo == null) howTo = toy.gameObject.AddComponent<HowToScreen>();
+        Wire(howTo, ("tuning", tuning), ("pages", books), ("title", topic), ("lines", guideLines), ("icons", guideIcons), ("iconSprites", guideSprites.Select(n => n == null ? null : (Object)S(n)).ToArray()), ("backButton", leafBack), ("nextButton", leafNext), ("pips", leafPips), ("pipOn", S("Interface/ui_pip_01")), ("pipOff", S("Interface/ui_pip_02")));
+
         var wind = Group("Second Wind Screen", ui); var windAt = Panel("Panel", wind, 90f, 118f, 160f, "SECOND WIND");
         Label("Offer", windAt, topMid, new Vector2(0f, -32f), new Vector2(150f, 8f), "BLAZE DROPS BACK", 1, T5, TextAnchor.UpperCenter, false);
         var goOn = AdPush("Go On", windAt, topMid, new Vector2(0f, -46f), new Vector2(140f, 32f)); var noWind = Push("No Second Wind", windAt, topMid, new Vector2(0f, -84f), new Vector2(140f, 24f), "stone", W6, "END RUN");
@@ -503,9 +566,9 @@ public static class ArtBuilder
 
         Wire(toy.GetComponent<ToyHud>(), ("flames", flames), ("belowFlames", new Object[] { coinIcon.rectTransform, coins.rectTransform, pot.rectTransform }), ("flameLit", S("Interface/ui_flame_01")), ("flameLost", S("Interface/ui_flame_02")), ("coinText", coins), ("heightText", height), ("chainText", chain), ("heatText", heat), ("potText", pot), ("noteText", note), ("noteDetail", noteDetail), ("noteIcon", noteIcon), ("wickIcons", iconSet), ("lanternIcons", Enum.GetNames(typeof(LanternKind)).Select(n => (Object)S("Interface/ui_lantern_" + n.ToLowerInvariant())).ToArray()), ("fusionIcon", S("Interface/ui_sign_fusion")), ("tuning", tuning),
             ("bossBar", bossBar.gameObject), ("bossFill", bossFill), ("bossName", bossName), ("bossWidth", 100f), ("middle", middle.gameObject));
-        foreach (var g in new[] { hud, pausing, setting, results, shop, lab, wind, first, tower, fresh, aims }) { g.alpha = 0f; g.interactable = g.blocksRaycasts = false; }
+        foreach (var g in new[] { hud, pausing, setting, results, shop, lab, wind, first, tower, fresh, aims, guide }) { g.alpha = 0f; g.interactable = g.blocksRaycasts = false; }
         Wire(toy.GetComponent<ToyGame>(), ("tuning", tuning), ("view", view), ("kitchen", toy.GetComponent<KitchenView>()), ("stockpot", toy.GetComponent<StockpotView>()), ("overdue", toy.GetComponent<OverdueView>()), ("regulator", toy.GetComponent<RegulatorView>()), ("hud", toy.GetComponent<ToyHud>()), ("results", toy.GetComponent<ResultsView>()), ("effects", fx), ("sounds", sounds), ("tilt", toy.GetComponent<TiltInput>()), ("hookButton", hookButton),
-            ("screens", new Object[] { menu, hud, pausing, setting, results, shop, lab, wind, first, tower, fresh, aims }), ("goalScreen", toy.GetComponent<GoalScreen>()), ("menuTower", menuTower), ("menuHero", menuHero), ("goalsButton", goalsButton), ("goalsDoneButton", aimsDone), ("goalsDot", goalsDot), ("lanternsDot", lanternsDot), ("upgradesDot", upgradesDot), ("offers", offers), ("noSecondWindButton", noWind), ("noHeadStartButton", noStart), ("menuBackdrop", night.gameObject), ("change", toy.GetComponent<ScreenChange>()), ("climbButton", climb), ("menuSettingsButton", gear), ("lanternShop", toy.GetComponent<LanternShop>()), ("upgradeShop", toy.GetComponent<UpgradeShop>()), ("avatarScreen", toy.GetComponent<AvatarScreen>()), ("avatarUnlock", toy.GetComponent<AvatarUnlock>()), ("avatarsButton", avatarsButton), ("avatarsDoneButton", avatarsDone), ("upgradesButton", upgradesButton), ("upgradesDoneButton", labDone), ("lanternsButton", lanternsButton), ("lanternsDoneButton", shopDone), ("pauseButton", pauseButton), ("resumeButton", resume), ("pauseSettingsButton", pauseSet), ("endRunButton", endRun),
+            ("screens", new Object[] { menu, hud, pausing, setting, results, shop, lab, wind, first, tower, fresh, aims, guide }), ("howToScreen", howTo), ("howToButton", help), ("howToDoneButton", helpDone), ("howToDot", helpDot), ("goalScreen", toy.GetComponent<GoalScreen>()), ("menuTower", menuTower), ("menuHero", menuHero), ("goalsButton", goalsButton), ("goalsDoneButton", aimsDone), ("goalsDot", goalsDot), ("lanternsDot", lanternsDot), ("upgradesDot", upgradesDot), ("offers", offers), ("noSecondWindButton", noWind), ("noHeadStartButton", noStart), ("menuBackdrop", night.gameObject), ("change", toy.GetComponent<ScreenChange>()), ("climbButton", climb), ("menuSettingsButton", gear), ("lanternShop", toy.GetComponent<LanternShop>()), ("upgradeShop", toy.GetComponent<UpgradeShop>()), ("avatarScreen", toy.GetComponent<AvatarScreen>()), ("avatarUnlock", toy.GetComponent<AvatarUnlock>()), ("avatarsButton", avatarsButton), ("avatarsDoneButton", avatarsDone), ("upgradesButton", upgradesButton), ("upgradesDoneButton", labDone), ("lanternsButton", lanternsButton), ("lanternsDoneButton", shopDone), ("pauseButton", pauseButton), ("resumeButton", resume), ("pauseSettingsButton", pauseSet), ("endRunButton", endRun),
             ("settingsDoneButton", done), ("climbAgainButton", again), ("resultsMenuButton", home));
         EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
         return "saved, " + toy.childCount + " parts";

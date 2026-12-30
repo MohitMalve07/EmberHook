@@ -10,7 +10,7 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 namespace EmberHook
 {
     /// <summary>In the order of the groups in ToyGame.</summary>
-    public enum GameScreen { Menu, Climb, Pause, Settings, Results, Lanterns, Upgrades, SecondWind, HeadStart, Avatars, NewAvatar, Goals }
+    public enum GameScreen { Menu, Climb, Pause, Settings, Results, Lanterns, Upgrades, SecondWind, HeadStart, Avatars, NewAvatar, Goals, HowTo }
 
     /// <summary>Runs the climb and decides which screen shows.</summary>
     public sealed class ToyGame : MonoBehaviour
@@ -41,6 +41,7 @@ namespace EmberHook
         [SerializeField] private AvatarUnlock avatarUnlock;
         [SerializeField] private RewardOffers offers;
         [SerializeField] private GoalScreen goalScreen;
+        [SerializeField] private HowToScreen howToScreen;
         [SerializeField] private MenuTower menuTower;
         [SerializeField] private MenuHero menuHero;
 
@@ -60,10 +61,14 @@ namespace EmberHook
         [SerializeField] private Button avatarsDoneButton;
         [SerializeField] private Button goalsButton;
         [SerializeField] private Button goalsDoneButton;
+        [SerializeField] private Button howToButton;
+        [SerializeField] private Button howToDoneButton;
         [Tooltip("On a menu button that has something new behind it.")]
         [SerializeField] private Image goalsDot;
         [SerializeField] private Image lanternsDot;
         [SerializeField] private Image upgradesDot;
+        [Tooltip("Until the first run, when he has not looked there.")]
+        [SerializeField] private Image howToDot;
         [SerializeField] private Button pauseButton;
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button pauseSettingsButton;
@@ -113,10 +118,13 @@ namespace EmberHook
             lanternsDoneButton.onClick.AddListener(() => Show(GameScreen.Menu));
             upgradesDoneButton.onClick.AddListener(() => Show(GameScreen.Menu));
             lanternShop.Chosen += kind => Buy(_latest.With(kind, tuning));
+            lanternShop.Mastered += kind => Buy(_latest.WithMastery(kind, tuning));
             upgradeShop.Chosen += kind => Buy(_latest.With(kind, tuning));
             results.ShopOpened += OpenShop;
             goalsButton.onClick.AddListener(OpenGoals);
             goalsDoneButton.onClick.AddListener(() => Show(GameScreen.Menu));
+            howToButton.onClick.AddListener(OpenHowTo);
+            howToDoneButton.onClick.AddListener(() => Show(GameScreen.Menu));
             avatarsButton.onClick.AddListener(OpenAvatars);
             avatarsDoneButton.onClick.AddListener(() => Show(GameScreen.Menu));
             avatarScreen.Picked += Wear;
@@ -244,6 +252,13 @@ namespace EmberHook
             Show(GameScreen.Goals);
         }
 
+        private void OpenHowTo()
+        {
+            _seen.Add(GameScreen.HowTo);
+            howToScreen.Open();
+            Show(GameScreen.HowTo);
+        }
+
         private void OpenAvatars()
         {
             avatarScreen.Open(_latest);
@@ -309,31 +324,33 @@ namespace EmberHook
             FillOffers(); // he may own now what an ad would lend him
         }
 
-        private void TakeReward(AdPlace place, int what)
+        private void TakeReward(Reward reward)
         {
-            if (place == AdPlace.SecondWind)
+            if (reward.Place == AdPlace.SecondWind)
             {
+                if (Shown != GameScreen.SecondWind || !Run.Ended) return;
                 Run.Revive();
                 Resume();
                 return;
             }
-            PlayerSave next = _latest.With(place, what, tuning, Rewards.Today);
+            if (_playing || reward.Place == AdPlace.DoubleCoins && _doubled) return;
+            PlayerSave next = _latest.With(reward, tuning);
             if (next == null) return;
-            if (place == AdPlace.DoubleCoins)
+            if (reward.Place == AdPlace.DoubleCoins)
             {
                 // Not through Keep: a new run would change the wall and the song behind the results.
                 _doubled = true;
                 _latest = next;
                 SaveFile.Write(_latest);
-                results.ShowCoins(Run.Pot.Banked + what);
+                results.ShowCoins(Run.Pot.Banked + reward.What);
                 FillOffers();
                 return;
             }
             Keep(next);
-            if (place == AdPlace.HeadStart) Play();
+            if (reward.Place == AdPlace.HeadStart) Play();
         }
 
-        private void FillOffers() => offers.Fill(_latest, !_playing && Run.Started && !_doubled ? Run.Pot.Banked : 0);
+        private void FillOffers() => offers.Fill(_latest, Run.Started && !_doubled ? Run : null);
 
         private void LetItEnd()
         {
@@ -348,7 +365,7 @@ namespace EmberHook
             if (Shown == GameScreen.Climb) Pause();
             else if (Shown == GameScreen.Pause) Resume();
             else if (Shown == GameScreen.Settings) CloseSettings();
-            else if (Shown is GameScreen.Lanterns or GameScreen.Upgrades or GameScreen.HeadStart or GameScreen.Avatars or GameScreen.Goals) Show(GameScreen.Menu);
+            else if (Shown is GameScreen.Lanterns or GameScreen.Upgrades or GameScreen.HeadStart or GameScreen.Avatars or GameScreen.Goals or GameScreen.HowTo) Show(GameScreen.Menu);
             else if (Shown == GameScreen.NewAvatar) avatarUnlock.Close(false);
             else if (Shown == GameScreen.SecondWind && ScreenOf(GameScreen.SecondWind).interactable) LetItEnd();
             else if (Shown == GameScreen.Results && ScreenOf(GameScreen.Results).interactable) Show(GameScreen.Menu);
@@ -416,11 +433,12 @@ namespace EmberHook
             FillOffers();
             view.CoverPlay(_covered);
             if (_covered) effects.Clear();
-            menuBackdrop.SetActive(next is GameScreen.Menu or GameScreen.Lanterns or GameScreen.Upgrades or GameScreen.HeadStart or GameScreen.Avatars or GameScreen.Goals ||
+            menuBackdrop.SetActive(next is GameScreen.Menu or GameScreen.Lanterns or GameScreen.Upgrades or GameScreen.HeadStart or GameScreen.Avatars or GameScreen.Goals or GameScreen.HowTo ||
                 next == GameScreen.Settings && !_playing || next == GameScreen.NewAvatar && !Run.Started);
             if (menuBackdrop.activeSelf) sounds.ShowMenu();
             else if (_playing) sounds.Hold(next != GameScreen.Climb);
             if (next == GameScreen.Results) results.Begin();
+            if (next != GameScreen.HowTo) howToScreen.Close();
             change.Show((RectTransform)ScreenOf(next).transform, next != GameScreen.Climb, wasTower != menuBackdrop.activeSelf || wasCovered != _covered);
             foreach (GameScreen screen in Enum.GetValues(typeof(GameScreen)))
             {
@@ -447,7 +465,8 @@ namespace EmberHook
             if (today.windowsShown < today.windows.Count) today = today.WithWindowsShown();
             if (today != _latest) KeepLook(today);
             goalsDot.enabled = !_seen.Contains(GameScreen.Goals) && today.tasks.Exists(task => !task.Finished);
-            lanternsDot.enabled = !_seen.Contains(GameScreen.Lanterns) && Array.Exists((LanternKind[])Enum.GetValues(typeof(LanternKind)), kind => today.CanBuy(kind, tuning));
+            lanternsDot.enabled = !_seen.Contains(GameScreen.Lanterns) && Array.Exists((LanternKind[])Enum.GetValues(typeof(LanternKind)), kind => today.CanBuy(kind, tuning) || kind == today.Carried && today.CanMaster(kind, tuning));
+            howToDot.enabled = !_seen.Contains(GameScreen.HowTo) && today.runs == 0;
             upgradesDot.enabled = !_seen.Contains(GameScreen.Upgrades) && Array.Exists((UpgradeKind[])Upgrades.All, kind => today.CanBuy(kind, tuning));
         }
 
@@ -515,7 +534,7 @@ namespace EmberHook
             }
             hookButton.Draw(Run.Hero, held, failed);
             if (!Run.Ended) return;
-            if (Run.Stats.SecondWinds == 0 && offers.IsOpen(AdPlace.SecondWind, _latest))
+            if (offers.IsOpen(AdPlace.SecondWind, _latest, Run))
             {
                 hookButton.Rest();
                 _endedAt = Time.unscaledTime; // the offer comes when the flame is out

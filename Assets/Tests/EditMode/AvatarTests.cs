@@ -101,9 +101,9 @@ namespace EmberHook.Tests
         [Test]
         public void ASaveFromBeforeTheAvatarsGetsCreditOnce()
         {
-            var old = new PlayerSave { version = 1, coins = 50, bestHeight = 1700, runs = 20, bought = { LanternKind.Fan }, upgrades = { 1 } };
+            var old = new PlayerSave { version = 1, coins = 50, bestHeight = 1700, runs = 20, bought = { LanternKind.Fan, LanternKind.Firework }, upgrades = { 1, 0, 3 } };
             PlayerSave save = old.CaughtUp(_tuning);
-            int spent = _tuning.lanterns[(int)LanternKind.Fan].price + _tuning.upgrades[0].prices[0];
+            const int spent = 250 + 600 + 60 + 150 + 420 + 1200; // what they cost then
             Assert.AreEqual((1700, 50 + spent, 1, 1), (save.climbed, save.banked, save.bosses, save.goodRuns));
             Assert.AreEqual(AvatarKind.Cook, save.NewAvatar, "he passed a boss");
 
@@ -113,9 +113,23 @@ namespace EmberHook.Tests
         }
 
         [Test]
+        public void HigherGoalsTakeNothingAwayFromAPlayerWhoHasIt()
+        {
+            var old = new PlayerSave
+            {
+                version = SaveFile.Version, bestHeight = 1700, bosses = 25, banked = 30000, goodRuns = 10, upgrades = { 4, 5, 3, 4, 4, 4, 5, 1 }, earned = { UpgradeKind.LongArm },
+                bought = { LanternKind.Fan, LanternKind.Firework }, avatars = { AvatarKind.Cook, AvatarKind.Clockmaker, AvatarKind.Knight, AvatarKind.Moonkeeper }
+            };
+            PlayerSave save = JsonUtility.FromJson<PlayerSave>(JsonUtility.ToJson(old)).CaughtUp(_tuning);
+            foreach (AvatarKind kind in old.avatars) Assert.IsTrue(save.Has(kind), $"{kind}");
+            foreach (UpgradeKind kind in Upgrades.All) Assert.IsTrue(save.IsFull(kind, _tuning), $"{kind}");
+            Assert.IsTrue(save.IsOpen(UpgradeKind.LongArm, _tuning) && save.Owns(LanternKind.Firework));
+        }
+
+        [Test]
         public void NewOnesAreShownOneAfterTheOther()
         {
-            PlayerSave save = With(AvatarKind.Knight, 25).CaughtUp(_tuning);
+            PlayerSave save = With(AvatarKind.Knight, _tuning.avatarNeeds[(int)AvatarKind.Knight]).CaughtUp(_tuning);
             Assert.AreEqual(AvatarKind.Cook, save.NewAvatar);
             save = save.WithAvatarShown();
             Assert.AreEqual(AvatarKind.Knight, save.NewAvatar);

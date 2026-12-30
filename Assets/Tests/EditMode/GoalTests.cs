@@ -227,6 +227,19 @@ namespace EmberHook.Tests
                 Fits(Windows.Words(i), 144); // the panel of the next goal
                 Fits($"+{Windows.Coins(i, _tuning)}  {Windows.Words(i)}", 162); // the news over the results
             }
+            foreach (HowToPage page in System.Enum.GetValues(typeof(HowToPage)))
+            {
+                string[] lines = HowToWords.Lines(page, _tuning);
+                Assert.That(lines.Length, Is.InRange(3, HowToWords.Rows));
+                foreach (string line in lines) Fits(line, 130);
+            }
+            foreach (LanternKind kind in System.Enum.GetValues(typeof(LanternKind)))
+            {
+                Fits(LanternWords.Mastery(kind), 90);
+                Fits("FOR SALE: " + LanternWords.Mastery(kind), 162);
+            }
+            foreach (int foes in _tuning.masteryFoes) Fits(LanternWords.MasteryTask(foes), 74); // before its pips
+            Fits(LanternWords.MasteryEffect(_tuning), 74);
             foreach (int best in new[] { 0, 700, 1600 })
                 for (int day = Day; day < Day + 200; day++)
                     foreach (DailyTask task in DailyTasks.Of(day, best, _tuning))

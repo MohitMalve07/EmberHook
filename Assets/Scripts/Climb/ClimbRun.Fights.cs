@@ -143,6 +143,7 @@ namespace EmberHook
             {
                 bool hooked = enemy.SinceHooked <= _tuning.hookKillTime;
                 if (!hooked) Stats.SparkKills++;
+                if (!hooked && Lantern.Kind == Carried) Stats.CarriedKills++;
                 Kill(enemy, hooked);
             }
         }

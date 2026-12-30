@@ -47,6 +47,8 @@ namespace EmberHook
                 if (after.CanBuy(kind, tuning) && !before.CanBuy(kind, tuning)) return new NextAim("YOU CAN BUY", UpgradeWords.Name(kind), "", 1f, false, GameScreen.Upgrades);
             foreach (LanternKind kind in Enum.GetValues(typeof(LanternKind)))
                 if (after.CanBuy(kind, tuning) && !before.CanBuy(kind, tuning)) return new NextAim("YOU CAN BUY", LanternWords.Name(kind) + " LANTERN", "", 1f, false, GameScreen.Lanterns);
+            if (after.CanMaster(after.Carried, tuning) && !before.CanMaster(after.Carried, tuning))
+                return new NextAim("YOU CAN BUY", LanternWords.Mastery(after.Carried), "", 1f, false, GameScreen.Lanterns);
             return Nearest(tower, after, tuning);
         }
 
@@ -63,6 +65,10 @@ namespace EmberHook
             foreach (LanternKind kind in Enum.GetValues(typeof(LanternKind)))
                 if (!save.Owns(kind) && save.bestHeight >= tuning.lanterns[(int)kind].unlockMeters)
                     Offer("NEXT LANTERN", LanternWords.Name(kind) + " LANTERN", save.coins, tuning.lanterns[(int)kind].price);
+            LanternKind used = save.Carried;
+            int step = save.Mastery(used, tuning);
+            if (save.IsMasteryOpen(used, tuning)) Offer("NEXT MASTERY", LanternWords.Mastery(used), save.coins, tuning.masteryPrices[step]);
+            else if (!save.IsMastered(used, tuning)) Offer(LanternWords.Mastery(used), LanternWords.MasteryTask(tuning.masteryFoes[step]), save.Sparked(used), tuning.masteryFoes[step]);
             foreach (AvatarKind kind in Avatars.All)
                 if (!save.Has(kind)) Offer("NEXT AVATAR", AvatarWords.Task(kind, tuning), Avatars.Done(kind, save), tuning.avatarNeeds[(int)kind]);
             if (Windows.Closest(save) is { } window) Offer("NEXT WINDOW", Windows.Words(window), save.Done(Windows.All[window].feat), Windows.All[window].needs);
