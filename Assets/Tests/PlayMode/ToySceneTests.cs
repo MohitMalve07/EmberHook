@@ -8,6 +8,7 @@ using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using UnityEngine.Video;
 using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace EmberHook.Tests
@@ -632,6 +633,47 @@ namespace EmberHook.Tests
             Assert.AreEqual(AvatarKind.Sweep, SaveFile.Load().Worn);
             yield return Tap(Middle("Avatars Done"));
             Assert.AreEqual(GameScreen.Menu, _game.Shown);
+        }
+
+        [UnityTest]
+        public IEnumerator TheStudioVideoPlaysInItsOwnShapeAndLeadsToTheMenu()
+        {
+            yield return SceneManager.LoadSceneAsync("Intro");
+            var video = Object.FindAnyObjectByType<VideoPlayer>();
+            var picture = Object.FindAnyObjectByType<RawImage>();
+            for (float t = 0f; t < 4f && !(picture.enabled && video.time > 1.6f); t += Time.deltaTime) yield return null;
+            Assert.IsTrue(picture.enabled);
+            Rect rect = picture.rectTransform.rect, screen = ((RectTransform)picture.transform.parent).rect;
+            Assert.AreEqual((float)video.width / video.height, rect.width / rect.height, 0.001f);
+            Assert.IsTrue(rect.width >= screen.width - 0.01f && rect.height >= screen.height - 0.01f, "no bars beside it");
+            yield return UntilTheGame(6f);
+            Assert.AreEqual(GameScreen.Menu, _game.Shown);
+        }
+
+        [UnityTest]
+        public IEnumerator APhoneThatCannotPlayTheVideoGetsTheGame()
+        {
+            LogAssert.ignoreFailingMessages = true; // the player complains about the file, as it should
+            void Break(Scene scene, LoadSceneMode mode)
+            {
+                var video = Object.FindAnyObjectByType<VideoPlayer>();
+                video.source = VideoSource.Url;
+                video.url = "file:///nowhere.mp4";
+            }
+            SceneManager.sceneLoaded += Break; // comes before its Start
+            AsyncOperation loading = SceneManager.LoadSceneAsync("Intro");
+            loading.completed += _ => SceneManager.sceneLoaded -= Break;
+            yield return loading;
+            yield return UntilTheGame(3.5f);
+            LogAssert.ignoreFailingMessages = false;
+        }
+
+        private IEnumerator UntilTheGame(float most)
+        {
+            for (float t = 0f; t < most && SceneManager.GetActiveScene().name != "Game"; t += Time.deltaTime) yield return null;
+            Assert.AreEqual("Game", SceneManager.GetActiveScene().name);
+            yield return null;
+            _game = Object.FindAnyObjectByType<ToyGame>();
         }
 
         private IEnumerator Restart()

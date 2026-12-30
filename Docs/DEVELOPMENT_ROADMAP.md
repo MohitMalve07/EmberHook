@@ -3,7 +3,7 @@
 **Date:** 2026-12-30
 **Project:** EmberHook, Unity 6000.6.5f1, URP 2D
 **Sources of truth:** *Hook & Ember: game design document* and *Hook & Ember: art bible* (both Dec 28, 2026)
-**Status:** Phases 0 to 3 built and tested in the Editor, except the app icon, which waits for the name check (D2). Phase 4: three floors, shop, upgrades, save and avatars are built, and from Phase 5 the 40 windows and the daily tasks. Ads are built but off, mastery and starting wicks wait for income data, and of 4D only the part that needs no phone is done. M0 and M1b need a real phone. Gates 1, 2 and 3 need people to play and were passed over without that, by the user's choice
+**Status:** Phases 0 to 3 built and tested in the Editor. Phase 4: three floors, shop, upgrades, save and avatars are built, and from Phase 5 the 40 windows and the daily tasks. Ads are built but off, starting wicks wait for income data, and of 4D only the part that needs no phone is done. M0 and M1b need a real phone. Gates 1, 2 and 3 need people to play and were passed over without that, by the user's choice
 
 Items marked **(proposed)** are not in the GDD or Art Bible and need approval.
 
@@ -248,7 +248,7 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 | Cyan and purple buttons | Drawn. Purple waits for the ads (Phase 4). Nothing uses cyan yet |
 | 8 effects, steam | Drawn, in the game since 3D |
 | Furious Blaze | Drawn, waits for the Second Night (Phase 5) |
-| App icon, title lettering | **Not made.** Waits for the name check (D2) |
+| App icon, title lettering | Made on 30 December 2026. The icon has no letters, so another name (D2) would not change it |
 | Page Moth | In the game since 4A |
 
 **Choices (please confirm or change):**
@@ -896,11 +896,30 @@ Three careers of each kind of bot, old numbers / new numbers. The bot is the sam
 - **Ads never unlock:** a test takes every ad of 400 days and finds avatars, goals, mastery, records and banked coins unchanged. All of it can be reached by playing, and the careers above were played without ads.
 - **Limit:** all of this is checked on the phone only, like the save file. A game server would be needed against cheaters.
 
-- The playtest log is `playtest_log_8.csv` now, with `mastery` at the end. `TESTER_GUIDE.md` still describes `EmberHook-candles.apk`, which does not have any of this. It changes with the next build.
+- The playtest log is `playtest_log_8.csv` now, with `mastery` at the end. `TESTER_GUIDE.md` still describes `EmberHook-candles.apk`, which does not have any of this. (Since the next build, `EmberHook-branding.apk`, it does.)
 - **Decided** (30 December 2026): lantern mastery stays as built: +5% fire rate per step, after 30, 120 and 300 foes, for 250, 600 and 1,400 coins. The GDD names lantern mastery but not what it does.
 - **To confirm:** the new upgrade and lantern prices and the higher avatar goals. Many of them differ from the GDD.
 - **Checked:** all tests pass (341 of the rules, 35 in the real scene). The 16 ad tests that waited run with the others now. Without mastery the climb is bit for bit the same as before. One run in real time to 1,053 m: 0 errors, 16.7 ms a frame in the Editor. Screenshots at 720x1280, 1080x1920 and 1080x2400. The scripts compile for Android.
 - **Not checked:** on a phone, and with people. Bots do not say whether the later prices feel fair. No real ad service has been tried.
+
+**App icon and studio intro** (30 December 2026). The user asked for both.
+
+*Icon*
+- The Art Bible's picture: the hooded hero on a cyan rope, his lantern glowing, the Blaze below. 32 colors, hard edges, no letters.
+- Drawn by `generators/14-icon.mjs` in the emberhook-generator on 54 x 54 pixels, so it grows by whole numbers to 432, 324, 216, 162 and 108. Only 81, for very old screens, is averaged.
+- Two layers, as Android wants: hero, rope and lantern in front, night and Blaze behind. Android 8 is the oldest we support, so no older icon kind is needed.
+- `Assets/Branding/Icon/icon_store_512.png` is for the store page.
+
+*Startup*
+- `Intro.unity` is the first scene now. It plays the portrait video from `Pixel-core/48Bit-Studios-Intro` as it was delivered: 4.4 s with its sound, from black to black. It fills every screen shape, and only plain red is cut off.
+- The game loads from 2.35 s on, while the logo stands still. Then a dark cover flies up off the menu, the same as between other screens.
+- A phone that cannot open the video goes to the game after 2 s at most. A test breaks the video on purpose. If the video opens but then hangs, the game comes about 6.4 s after the video should have started. That case has no test.
+- Unity's own splash is off, which this Unity version allows with the free license. The game names Unity nowhere on screen.
+- `Tools/scene_builder/BrandingBuilder.cs` sets the icons, turns the splash off and builds the scene.
+- It plays at every start and cannot be skipped.
+
+- **Checked:** all tests pass (343 of the rules, 37 in the real scenes). The whole start was watched in real time in the Editor at 720x1280, 1080x2400 and 1536x2048: 4.6 s to the menu, 0 errors. `EmberHook-branding.apk` was built (37.5 MB, 0 errors) and opened: all 12 icon layers are in it pixel for pixel, the video is in it unchanged, the intro is the first scene, the start window is black, and Unity's video shaders for Android are in it. The splash and its logo are off in the settings this build used. The APK itself does not show that: a search for splash names finds nothing in older builds with the splash either.
+- **Not checked:** on a phone. Look at the icon on a real home screen, at how smoothly the video runs, and at the moment before it: Android itself shows the app icon first, and the engine loads behind black.
 
 ### 4D. Mobile, testing and store
 - Performance on a low, middle and high Android phone. Proposed targets: steady 60 fps on the middle phone, 30 fps minimum on the low one, no memory growth over 30 minutes.
@@ -922,7 +941,7 @@ Three careers of each kind of bot, old numbers / new numbers. The bot is the sam
 
 **Still open before the store**
 - **Needs a phone:** frame rate, heat, battery, touch and tilt feel, tilt after coming back to the app, a real call, a real headset, low battery mode.
-- **Needs you:** the final app ID (D10; a new ID is a new app, without the old saves), store account and upload key, the name check, icon and title art (D2), the company name (still `DefaultCompany`; it also moves the Editor's own save), and whether Unity's engine diagnostics stay on, which the data safety form must say.
+- **Needs you:** the final app ID (D10; a new ID is a new app, without the old saves), store account and upload key, the name check (D2), the company name (still `DefaultCompany`; it also moves the Editor's own save), and whether Unity's engine diagnostics stay on, which the data safety form must say.
 - **Needs a build change:** Play takes an app bundle (AAB), not an APK, and a higher version code for every upload.
 - **Extra weight in the APK:** AI Assistant, Tutorials, Visual Scripting and the Welcome page are in the build, and the game uses none of them. Decide with the next build.
 - **Play's own limits:** icon 512 x 512, feature graphic 1024 x 500, 2 to 8 phone screenshots whose long side is at most 2.3 times the short one, name 30, short text 80, full text 4,000 characters.

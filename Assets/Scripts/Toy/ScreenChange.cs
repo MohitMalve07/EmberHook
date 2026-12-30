@@ -30,7 +30,7 @@ namespace EmberHook
         private void Update()
         {
             if (_screen == null && !cover.gameObject.activeSelf) return;
-            _age += Time.unscaledDeltaTime;
+            _age += Mathf.Min(Time.unscaledDeltaTime, 0.05f); // the frame after loading is long, and would skip it all
             Move();
         }
 

@@ -1,11 +1,11 @@
 # Hook & Ember: guide for testers
 
-Climb a tower with a hook. A living fire, the Blaze, climbs after you. This is a test version: 3 floors, 3 bosses, 5 lanterns, 8 upgrades, 8 climbers to unlock, 40 windows to light and 3 tasks a day. There are no ads and nothing to buy with money.
+Climb a tower with a hook. A living fire, the Blaze, climbs after you. This is a test version: 3 floors, 3 bosses, 5 lanterns to master, 8 upgrades, 8 climbers to unlock, 40 windows to light and 3 tasks a day. There are no ads and nothing to buy with money.
 
 ## Install (Android)
 
 1. **Remove any older EmberHook first.** Its save would stay, and you would miss the first lessons.
-2. Open `EmberHook-candles.apk` on the phone and allow the install when Android asks.
+2. Open `EmberHook-branding.apk` on the phone and allow the install when Android asks.
 3. Play with sound if you can.
 
 ## Controls
@@ -14,6 +14,7 @@ Climb a tower with a hook. A living fire, the Blaze, climbs after you. This is a
 - **Tap the hook button** to hook what the four light blue corners show.
 - **Keep holding** to swing on it, let go to fly off.
 - Hooks in a row make a chain. Coins wait in a pot until you land on a ledge. Land on a brazier with a chain of 3 or more and it pays double. A hit loses the pot.
+- The **?** in the menu shows all this in pictures.
 - **A small candle** gives one flame back. With all flames it pays 5 coins.
 
 ## Please play
@@ -34,10 +35,11 @@ Climb a tower with a hook. A living fire, the Blaze, climbs after you. This is a
 8. After a run, did you know what to try next? Did you look at GOALS on your own?
 9. Did you see the small candles, and go for them? Were there too many or too few?
 10. When three wicks hung in front of you, could you read what they do in time?
-11. Your best height, your phone model, and anything that stuttered, looked wrong or got hot.
+11. Did the studio video at the start play smoothly, with sound? Is the app icon easy to find on your phone?
+12. Your best height, your phone model, and anything that stuttered, looked wrong or got hot.
 
 A screen recording of one run helps more than anything else.
 
 ## For the one who collects the results
 
-The game writes one line per run on the phone: `Android/data/com.emberhook.dev/files/playtest_log_7.csv`. Many phones hide that folder from their own file app. With a USB cable and file transfer on, a computer can usually copy it. The game does not send this file. (Unity's own engine diagnostics are on in this build, so the app may send technical and crash data to Unity.) Removing the app deletes the file.
+The game writes one line per run on the phone: `Android/data/com.emberhook.dev/files/playtest_log_8.csv`. Many phones hide that folder from their own file app. With a USB cable and file transfer on, a computer can usually copy it. The game does not send this file. (Unity's own engine diagnostics are on in this build, so the app may send technical and crash data to Unity.) Removing the app deletes the file.

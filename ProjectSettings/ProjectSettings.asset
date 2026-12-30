@@ -16,9 +16,9 @@ PlayerSettings:
   productName: EmberHook
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
-  m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
-  m_ShowUnitySplashScreen: 1
-  m_ShowUnitySplashLogo: 1
+  m_SplashScreenBackgroundColor: {r: 0, g: 0, b: 0, a: 1}
+  m_ShowUnitySplashScreen: 0
+  m_ShowUnitySplashLogo: 0
   m_SplashScreenOverlayOpacity: 1
   m_SplashScreenAnimation: 1
   m_SplashScreenLogoStyle: 1
@@ -299,36 +299,55 @@ PlayerSettings:
   AndroidAppBundleSizeToValidate: 150
   AndroidReportGooglePlayAppDependencies: 1
   androidSymbolsSizeThreshold: 800
-  m_BuildTargetIcons: []
+  m_BuildTargetIcons:
+  - m_BuildTarget: 
+    m_Icons:
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: d59bcb7a10f836240b7517c43a9c425b, type: 3}
+      m_Width: 128
+      m_Height: 128
+      m_Kind: 0
   m_BuildTargetPlatformIcons:
   - m_BuildTarget: Android
     m_Icons:
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 82d036e0c6fb813448bc094ebc6496e4, type: 3}
+      - {fileID: 2800000, guid: 89e915766240b0e4695e581d1c7dae5e, type: 3}
       m_Width: 432
       m_Height: 432
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 0af283a92f8d0ac4b8369a43f922d0eb, type: 3}
+      - {fileID: 2800000, guid: 92364f89f7bda1e41b06e59e4a1b578e, type: 3}
       m_Width: 324
       m_Height: 324
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 67624edda9df80447821ae3bcfab42a7, type: 3}
+      - {fileID: 2800000, guid: 87cf75e062e664148873106f519992b7, type: 3}
       m_Width: 216
       m_Height: 216
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: c0205d3bce1b9464ba6d2a1c91d5e6d8, type: 3}
+      - {fileID: 2800000, guid: 33371412881afd84dbe448e980baa92a, type: 3}
       m_Width: 162
       m_Height: 162
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 49c475905511edf4aaa9fbf94e581de7, type: 3}
+      - {fileID: 2800000, guid: 0aa1ef3854a85ff47a00aefc2646e407, type: 3}
       m_Width: 108
       m_Height: 108
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 725b3ae519f97704087d29c9686b9b34, type: 3}
+      - {fileID: 2800000, guid: 3c1a08b636ae40e4ebc90f55fbe7dff4, type: 3}
       m_Width: 81
       m_Height: 81
       m_Kind: 2

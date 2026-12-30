@@ -138,7 +138,11 @@ namespace EmberHook
             NewRun();
         }
 
-        private void Start() => ShowNext(); // the songs are ready by now
+        private void Start() // the songs are ready by now
+        {
+            menuBackdrop.SetActive(false); // so the first screen comes out of the dark, as the studio's video ends in black
+            ShowNext();
+        }
 
         private void OnEnable()
         {
