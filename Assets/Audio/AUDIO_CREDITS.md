@@ -1,4 +1,4 @@
-# Hook & Ember: audio credits
+# Ember-Hook: audio credits
 
 Written by `Tools/audio_pipeline/build_audio.py`. Every song and sound was made for this game with that script.
 Some have a real recording mixed in. All recordings are CC0 1.0 (public domain): commercial use is allowed and no credit is required.

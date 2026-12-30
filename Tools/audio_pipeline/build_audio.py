@@ -1,4 +1,4 @@
-"""Makes every sound and song of Hook & Ember. Run: python build_audio.py [songs] [sounds]   (needs numpy, scipy, ffmpeg)
+"""Makes every sound and song of Ember-Hook. Run: python build_audio.py [songs] [sounds]   (needs numpy, scipy, ffmpeg)
 
 Songs and retro sounds are synthesized here. The real metal, wood and fire come from the CC0 clips in sources/.
 Writes Assets/Audio/{Music,Sounds} and Assets/Audio/AUDIO_CREDITS.md, then checks its own work.
@@ -595,7 +595,7 @@ def files():
 
 
 def credits():
-    lines = ["# Hook & Ember: audio credits", "",
+    lines = ["# Ember-Hook: audio credits", "",
              "Written by `Tools/audio_pipeline/build_audio.py`. Every song and sound was made for this game with that script.",
              "Some have a real recording mixed in. All recordings are CC0 1.0 (public domain): commercial use is allowed and no credit is required.", "",
              "| File | Made from | License |", "| :--- | :--- | :--- |"]

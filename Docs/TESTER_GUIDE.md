@@ -1,11 +1,11 @@
-# Hook & Ember: guide for testers
+# Ember-Hook: guide for testers
 
 Climb a tower with a hook. A living fire, the Blaze, climbs after you. This is a test version: 3 floors, 3 bosses, 5 lanterns to master, 8 upgrades, 8 climbers to unlock, 40 windows to light and 3 tasks a day. There are no ads and nothing to buy with money.
 
 ## Install (Android)
 
 1. **Remove any older EmberHook first.** Its save would stay, and you would miss the first lessons.
-2. Open `EmberHook-branding.apk` on the phone and allow the install when Android asks.
+2. Open `EmberHook-title.apk` on the phone and allow the install when Android asks.
 3. Play with sound if you can.
 
 ## Controls

@@ -1,8 +1,8 @@
-# Hook & Ember: development roadmap
+# Ember-Hook: development roadmap
 
 **Date:** 2026-12-30
 **Project:** EmberHook, Unity 6000.6.5f1, URP 2D
-**Sources of truth:** *Hook & Ember: game design document* and *Hook & Ember: art bible* (both Dec 28, 2026)
+**Sources of truth:** *Hook & Ember: game design document* and *Hook & Ember: art bible* (both Dec 28, 2026). The game was called Hook & Ember until 30 December 2026, and both documents still say so
 **Status:** Phases 0 to 3 built and tested in the Editor. Phase 4: three floors, shop, upgrades, save and avatars are built, and from Phase 5 the 40 windows and the daily tasks. Ads are built but off, starting wicks wait for income data, and of 4D only the part that needs no phone is done. M0 and M1b need a real phone. Gates 1, 2 and 3 need people to play and were passed over without that, by the user's choice
 
 Items marked **(proposed)** are not in the GDD or Art Bible and need approval.
@@ -248,7 +248,7 @@ The GDD expects a new player to climb 550 m and reach the boss in 5% of runs, an
 | Cyan and purple buttons | Drawn. Purple waits for the ads (Phase 4). Nothing uses cyan yet |
 | 8 effects, steam | Drawn, in the game since 3D |
 | Furious Blaze | Drawn, waits for the Second Night (Phase 5) |
-| App icon, title lettering | Made on 30 December 2026. The icon has no letters, so another name (D2) would not change it |
+| App icon, title lettering | Made on 30 December 2026. The lettering says EMBER-HOOK since the new title of the same day. The icon has no letters |
 | Page Moth | In the game since 4A |
 
 **Choices (please confirm or change):**
@@ -993,7 +993,7 @@ None of these block Phase 0 or Phase 1.
 | # | Decision | Needed by | Recommendation |
 |---|---|---|---|
 | D1 | Android first, or both platforms together? | Phase 4 | Android first. This PC has no iOS module for this Unity version, and iOS builds need a Mac or a cloud build service |
-| D2 | Is the name free to use? | Phase 3 | Do the trademark check before the title art and icon |
+| D2 | Is the name (now Ember-Hook) free to use? | Phase 3 | Do the trademark check before the title art and icon |
 | D3 | What happens above the last finished floor? | Phase 3 | Repeat finished floors at the harder tier until the next one exists. **Built this way, not yet confirmed** |
 | D4 | Which 8 wicks go in the slice, and what is behind secret doors? | Phase 3 | **Decided:** Long Rope, Double Knot, Wildfire, Twin Flame, Bowling Ball, Bad Taste, Spare Candle, Warm Heart. A secret door pays 25 coins |
 | D5 | Boss attack patterns | Phase 3 for the Stockpot, Phase 4 for the rest | **Decided for The Regulator:** falling weights and a pendulum, then three feathers below 45% health. **Decided for the Stockpot:** Soup Lob and Arm Slam, then Boil Over below 45% health. **Decided for The Overdue:** loose pages and a dive, then a page storm below 45% |
